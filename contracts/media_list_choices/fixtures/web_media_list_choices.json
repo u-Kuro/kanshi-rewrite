@@ -1,0 +1,213 @@
+{
+  "default_filters": {
+    "title": {
+      "condition_kind": "text",
+      "needle": ""
+    },
+    "type": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "format": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "release_status": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "country_of_origin": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "season": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "relative_seasons": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "source": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "genres": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "tags": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "tag_categories": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "studios": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "studio_role": "any_credited",
+    "relation_types": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "user_status": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "shown_list": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
+    "episodes": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "chapters": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "volumes": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "duration": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "weighted_score": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "popularity": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "trending": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "favourites": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "season_year": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "start_year": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "end_year": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "genre_count": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "tag_count": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "relation_count": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "tag_rank": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "user_score": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "licensed": {
+      "condition_kind": "switch",
+      "state": "any"
+    },
+    "has_trailer": {
+      "condition_kind": "switch",
+      "state": "any"
+    },
+    "unseen_prequel": {
+      "condition_kind": "switch",
+      "state": "any"
+    },
+    "next_sequel": {
+      "condition_kind": "switch",
+      "state": "any"
+    },
+    "anime_adapted": {
+      "condition_kind": "switch",
+      "state": "any"
+    },
+    "unseen_progress": {
+      "condition_kind": "switch",
+      "state": "any"
+    }
+  },
+  "sort_keys": [
+    "adjusted_score",
+    "score",
+    "weighted_score",
+    "user_score",
+    "popularity",
+    "trending",
+    "favourites",
+    "date_updated",
+    "date_added",
+    "date"
+  ],
+  "sort_directions": [
+    "descending",
+    "ascending"
+  ]
+}

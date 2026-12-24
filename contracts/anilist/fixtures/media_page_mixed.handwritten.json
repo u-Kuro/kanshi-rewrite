@@ -1,0 +1,67 @@
+{
+  "Page": {
+    "pageInfo": { "hasNextPage": true },
+    "media": [
+      {
+        "id": 1,
+        "updatedAt": 1700000001,
+        "title": { "romaji": "Cowboy Bebop", "english": "Cowboy Bebop", "native": "カウボーイビバップ" },
+        "type": "ANIME",
+        "format": "TV",
+        "status": "FINISHED",
+        "source": "ORIGINAL",
+        "genres": ["Action", "Sci-Fi"],
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-example.png" }
+      },
+      null,
+      {
+        "id": 2,
+        "updatedAt": 1700000002,
+        "type": "ANIME",
+        "format": "TV",
+        "status": "FINISHED",
+        "coverImage": { "large": null }
+      },
+      {
+        "id": 3,
+        "updatedAt": 1700000003,
+        "type": "ANIME",
+        "format": "TV",
+        "status": "FINISHED",
+        "source": "TELEPATHY",
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx3-example.png" }
+      },
+      {
+        "updatedAt": 1700000004,
+        "type": "ANIME",
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx0-example.png" }
+      },
+      {
+        "id": 4,
+        "updatedAt": 1700000005,
+        "type": "ANIME",
+        "format": "MOVIE",
+        "status": "RELEASING",
+        "source": "TELEPATHY",
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx4-example.png" }
+      },
+      {
+        "id": 5,
+        "updatedAt": 1700000006,
+        "format": "TV",
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx5-example.png" }
+      },
+      {
+        "id": 6,
+        "updatedAt": "yesterday",
+        "type": "ANIME",
+        "coverImage": { "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx6-example.png" }
+      },
+      {
+        "id": 7,
+        "updatedAt": 1700000007,
+        "type": "ANIME"
+      }
+    ]
+  }
+}

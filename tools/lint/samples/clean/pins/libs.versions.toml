@@ -1,0 +1,10 @@
+[versions]
+release = "1.2.3"
+prerelease = "2.0.0-alpha.7" # trailing comment
+
+[libraries]
+by_reference = { module = "sample:library", version.ref = "release" }
+inline = { module = "sample:other", version = "1.2.3" }
+
+[plugins]
+plugin = { id = "sample.plugin", version.ref = "prerelease" }

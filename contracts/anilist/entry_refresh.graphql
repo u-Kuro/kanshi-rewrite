@@ -1,0 +1,50 @@
+# query_revision: 1
+# variant: current_names
+query EntryRefresh($mediaIds: [Int], $perPage: Int!, $isSignedIn: Boolean!) {
+  Page(perPage: $perPage) {
+    media(id_in: $mediaIds) {
+      id
+      status(version: 2)
+      episodes
+      previousAiringEpisode {
+        episode
+      }
+      chapters
+      volumes
+      weightedScore
+      popularity
+      mediaListEntry @include(if: $isSignedIn) {
+        media {
+          id
+        }
+        status
+        score(format: POINT_100)
+        progress
+        progressVolumes
+      }
+    }
+  }
+}
+# variant: previous_names
+query EntryRefresh($mediaIds: [Int], $perPage: Int!, $isSignedIn: Boolean!) {
+  Page(perPage: $perPage) {
+    media(id_in: $mediaIds) {
+      id
+      status(version: 2)
+      episodes
+      chapters
+      volumes
+      weightedScore: averageScore
+      popularity
+      mediaListEntry @include(if: $isSignedIn) {
+        media {
+          id
+        }
+        status
+        score(format: POINT_100)
+        progress
+        progressVolumes
+      }
+    }
+  }
+}

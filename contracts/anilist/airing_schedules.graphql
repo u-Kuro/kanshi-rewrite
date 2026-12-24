@@ -1,0 +1,22 @@
+# query_revision: 1
+# variant: current_names
+query AiringSchedules($mediaIds: [Int], $airingAtGreater: Int, $airingAtLesser: Int, $excludedIds: [Int], $perPage: Int!) {
+  Page(perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    airingSchedules(
+      notYetAired: true
+      mediaId_in: $mediaIds
+      airingAt_greater: $airingAtGreater
+      airingAt_lesser: $airingAtLesser
+      id_not_in: $excludedIds
+      sort: TIME
+    ) {
+      id
+      mediaId
+      episode
+      airingAt
+    }
+  }
+}

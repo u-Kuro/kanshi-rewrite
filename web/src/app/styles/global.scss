@@ -1,0 +1,32 @@
+@use '../../kernel/styles/tokens';
+
+// "system" and a missing attribute keep both, so the device setting decides.
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-color_scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-color_scheme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: tokens.$space_none;
+  background: tokens.$color_surface;
+  color: tokens.$color_text;
+  font-family: system-ui, sans-serif;
+}
+
+.app_shell {
+  padding: tokens.$space_medium;
+}
+
+.app_shell_title {
+  margin: tokens.$space_none;
+  margin-block-end: tokens.$space_small;
+  font-size: tokens.$font_size_title;
+  color: tokens.$color_accent;
+}

@@ -1,0 +1,27 @@
+{
+  "media_page": {
+    "anime": { "query_file": "media_page.graphql", "variables": { "perPage": 5, "mediaType": "ANIME", "sort": ["ID"] } },
+    "manga": { "query_file": "media_page.graphql", "variables": { "perPage": 5, "mediaType": "MANGA", "sort": ["ID"] } }
+  },
+  "entry_refresh": {
+    "signed_out": { "query_file": "entry_refresh.graphql", "variables": { "mediaIds": [1], "perPage": 5, "isSignedIn": false } }
+  },
+  "airing_schedules": {
+    "upcoming": { "query_file": "airing_schedules.graphql", "variables": { "perPage": 5 } }
+  },
+  "latest_change": {
+    "newest": { "query_file": "latest_change.graphql", "variables": {} }
+  },
+  "highest_media_id": {
+    "anime": { "query_file": "highest_media_id.graphql", "variables": { "mediaType": "ANIME" } }
+  },
+  "changelog_comment": {
+    "newest": { "query_file": "changelog_comment.graphql", "variables": { "threadId": 3878 } }
+  },
+  "user_list": {
+    "anime": { "query_file": "user_list.graphql", "variables": { "userName": "{user_name}", "mediaType": "ANIME", "chunk": 1, "perChunk": 5 } }
+  },
+  "user_updated_at": {
+    "named": { "query_file": "user_updated_at.graphql", "variables": { "userName": "{user_name}" } }
+  }
+}

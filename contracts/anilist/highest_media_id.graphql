@@ -1,0 +1,9 @@
+# query_revision: 1
+# variant: current_names
+query HighestMediaId($mediaType: MediaType!) {
+  Page(perPage: 1) {
+    media(type: $mediaType, sort: ID_DESC) {
+      id
+    }
+  }
+}

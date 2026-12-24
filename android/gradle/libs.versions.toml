@@ -1,0 +1,31 @@
+[versions]
+android_gradle_plugin = "9.5.3"
+kotlin = "2.4.21"
+# No stable detekt reads Kotlin 2.4 yet.
+detekt = "2.0.0-alpha.7"
+compose = "1.13.1"
+compose_material3 = "1.5.0"
+activity = "1.13.1"
+lifecycle = "2.11.1"
+jna = "5.19.1"
+coil = "3.6.3"
+# work/laptop/setup_windows.ps1 installs the same two.
+android_ndk = "30.0.16248370"
+android_build_tools = "37.0.0"
+
+[libraries]
+kotlin_gradle_plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+compose_ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+compose_foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose_material3 = { module = "androidx.compose.material3:material3", version.ref = "compose_material3" }
+activity_compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+lifecycle_viewmodel_compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle_runtime_compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+coil_compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil_network_okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+
+[plugins]
+android_application = { id = "com.android.application", version.ref = "android_gradle_plugin" }
+compose_compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

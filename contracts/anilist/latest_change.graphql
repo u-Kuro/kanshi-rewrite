@@ -1,0 +1,9 @@
+# query_revision: 1
+# variant: current_names
+query LatestChange {
+  Page(perPage: 1) {
+    media(sort: UPDATED_AT_DESC) {
+      updatedAt
+    }
+  }
+}

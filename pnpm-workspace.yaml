@@ -1,0 +1,13 @@
+packages:
+  - web
+  - tools/lint
+  - tools/release
+  - tools/smoke
+allowBuilds:
+  '@parcel/watcher': false
+minimumReleaseAge: 20160
+permissions:
+  '@solidjs/web':
+    skills: false
+  solid-js:
+    skills: false

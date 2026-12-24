@@ -1,0 +1,7 @@
+import { SEVERITY_ERROR, SEVERITY_INFO, SEVERITY_WARNING } from '../severity/severity_constants';
+
+export const LOG_LEVEL_DEBUG = 'debug';
+export const LOG_LEVEL_INFO = SEVERITY_INFO;
+export const LOG_LEVEL_WARNING = SEVERITY_WARNING;
+export const LOG_LEVEL_ERROR = SEVERITY_ERROR;
+export const LOG_LEVELS = [LOG_LEVEL_DEBUG, LOG_LEVEL_INFO, LOG_LEVEL_WARNING, LOG_LEVEL_ERROR] as const;

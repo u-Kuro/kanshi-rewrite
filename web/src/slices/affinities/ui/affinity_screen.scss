@@ -1,0 +1,44 @@
+@use '../../../kernel/styles/mixins';
+@use '../../../kernel/styles/tokens';
+
+$color_disliked: light-dark(#b3392c, #ff8a7a);
+$bar_thickness: 8px;
+
+.affinity_screen {
+  @include mixins.stacked_column;
+}
+
+.affinity_graph {
+  @include mixins.stacked_list;
+}
+
+.affinity_bar {
+  @include mixins.trailing_column_grid;
+}
+
+.affinity_bar_value {
+  font-variant-numeric: tabular-nums;
+}
+
+.affinity_bar_track {
+  grid-column: 1 / -1;
+  height: $bar_thickness;
+}
+
+.affinity_bar_fill {
+  display: block;
+  height: inherit;
+  border-radius: $bar_thickness;
+}
+
+.affinity_bar_liked .affinity_bar_fill {
+  background: tokens.$color_accent;
+}
+
+.affinity_bar_disliked .affinity_bar_fill {
+  background: $color_disliked;
+}
+
+.affinity_bar_other .affinity_bar_fill {
+  background: tokens.$color_muted;
+}

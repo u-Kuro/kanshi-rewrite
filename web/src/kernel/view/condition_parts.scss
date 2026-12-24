@@ -1,0 +1,12 @@
+@use '../styles/tokens';
+
+$values_box_height: 12rem;
+
+// Tag lists are long, so the choices scroll inside their own box.
+.condition_values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$space_small;
+  max-height: $values_box_height;
+  overflow-y: auto;
+}

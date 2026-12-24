@@ -1,0 +1,27 @@
+@use '../styles/mixins';
+@use '../styles/tokens';
+
+// One swipeable line, so many choices do not push the content off a phone screen.
+.toggle_button_row {
+  display: flex;
+  gap: tokens.$space_small;
+  overflow-x: auto;
+}
+
+.toggle_button {
+  flex: none;
+  @include mixins.outlined_button;
+
+  &:not([aria-pressed='false']) {
+    border-color: tokens.$color_accent;
+  }
+
+  &[aria-pressed='mixed'] {
+    border-style: dashed;
+  }
+
+  &[aria-pressed='true'] {
+    background: tokens.$color_accent;
+    color: tokens.$color_surface;
+  }
+}

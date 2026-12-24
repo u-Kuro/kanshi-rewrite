@@ -1,0 +1,5 @@
+[dependencies]
+exact = "=1.0.0"
+table = { version = "=1.0.0", features = ["a"] }
+inherited.workspace = true
+local = { path = "../local" }

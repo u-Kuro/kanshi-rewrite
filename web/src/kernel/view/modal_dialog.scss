@@ -1,0 +1,7 @@
+// The Close button stays in reach while a long popup scrolls.
+.modal_dialog_close {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+}

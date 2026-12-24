@@ -1,0 +1,220 @@
+# query_revision: 2
+# variant: current_names
+query MediaPage($perPage: Int!, $mediaType: MediaType!, $mediaIds: [Int!], $excludedMediaIds: [Int], $sort: [MediaSort]!) {
+  Page(perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    media(id_in: $mediaIds, id_not_in: $excludedMediaIds, type: $mediaType, sort: $sort) {
+      id
+      updatedAt
+      title {
+        romaji
+        english
+        native
+      }
+      type
+      format
+      status(version: 2)
+      source(version: 3)
+      weightedScore
+      popularity
+      favourites
+      trending
+      idMal
+      isLicensed
+      countryOfOrigin
+      startDate {
+        year
+        month
+        day
+      }
+      endDate {
+        year
+        month
+        day
+      }
+      season
+      seasonYear
+      episodes
+      previousAiringEpisode {
+        episode
+      }
+      chapters
+      volumes
+      duration
+      genres
+      tags {
+        name
+        rank
+        category
+      }
+      studios {
+        edges {
+          isMain
+          node {
+            name
+            isAnimationStudio
+          }
+        }
+      }
+      relations {
+        edges {
+          relationType(version: 3)
+          node {
+            id
+          }
+        }
+      }
+      coverImage {
+        large
+      }
+      bannerImage
+      description(asHtml: false)
+      trailer {
+        id
+        site
+        thumbnail
+      }
+    }
+  }
+}
+# variant: previous_names
+query MediaPage($perPage: Int!, $mediaType: MediaType!, $mediaIds: [Int!], $excludedMediaIds: [Int], $sort: [MediaSort]!) {
+  Page(perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    media(id_in: $mediaIds, id_not_in: $excludedMediaIds, type: $mediaType, sort: $sort) {
+      id
+      updatedAt
+      title {
+        romaji
+        english
+        native
+      }
+      type
+      format
+      status(version: 2)
+      source(version: 3)
+      weightedScore: averageScore
+      popularity
+      favourites
+      trending
+      idMal
+      isLicensed
+      countryOfOrigin
+      startDate {
+        year
+        month
+        day
+      }
+      endDate {
+        year
+        month
+        day
+      }
+      season
+      seasonYear
+      episodes
+      chapters
+      volumes
+      duration
+      genres
+      tags {
+        name
+        rank
+        category
+      }
+      studios {
+        edges {
+          isMain
+          node {
+            name
+            isAnimationStudio
+          }
+        }
+      }
+      relations {
+        edges {
+          relationType(version: 3)
+          node {
+            id
+          }
+        }
+      }
+      coverImage {
+        large
+      }
+      bannerImage
+      description(asHtml: false)
+      trailer {
+        id
+        site
+        thumbnail
+      }
+    }
+  }
+}
+# variant: essential
+query MediaPage($perPage: Int!, $mediaType: MediaType!, $mediaIds: [Int!], $excludedMediaIds: [Int], $sort: [MediaSort]!) {
+  Page(perPage: $perPage) {
+    pageInfo {
+      hasNextPage
+    }
+    media(id_in: $mediaIds, id_not_in: $excludedMediaIds, type: $mediaType, sort: $sort) {
+      id
+      updatedAt
+      title {
+        romaji
+        english
+        native
+      }
+      type
+      format
+      status(version: 2)
+      popularity
+      startDate {
+        year
+        month
+        day
+      }
+      endDate {
+        year
+        month
+        day
+      }
+      season
+      seasonYear
+      episodes
+      chapters
+      volumes
+      genres
+      tags {
+        name
+        rank
+        category
+      }
+      studios {
+        edges {
+          isMain
+          node {
+            name
+            isAnimationStudio
+          }
+        }
+      }
+      relations {
+        edges {
+          relationType(version: 3)
+          node {
+            id
+          }
+        }
+      }
+      coverImage {
+        large
+      }
+    }
+  }
+}

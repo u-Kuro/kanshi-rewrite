@@ -1,0 +1,9 @@
+{
+  "name": "@kanshi/release",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node --test",
+    "release": "node release.mjs"
+  }
+}

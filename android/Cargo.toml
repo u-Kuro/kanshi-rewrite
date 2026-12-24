@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["core", "facade"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.93"
+publish = false
+
+[workspace.dependencies]
+flate2 = "=1.1.11"
+hessboost = { version = "=0.4.9", default-features = false }
+rayon = "=1.12.0"
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "fallible_uint", "functions"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["raw_value"] }
+unicode-normalization = "=0.1.26"
+uniffi = "=0.33.0"
+
+[workspace.lints.rust]
+# deny, not forbid: the UniFFI facade's generated scaffolding has to allow it.
+unsafe_code = "deny"
+unused_qualifications = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"

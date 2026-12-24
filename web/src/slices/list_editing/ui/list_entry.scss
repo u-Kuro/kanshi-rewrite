@@ -1,0 +1,42 @@
+@use '../../../kernel/styles/mixins';
+
+$handle_height: 1.5rem;
+$grip_width: 3rem;
+$grip_height: 0.25rem;
+
+.list_entry_summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $grip_height;
+}
+
+.list_entry_drawer {
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+
+  &[open] {
+    @include mixins.stacked_column;
+  }
+}
+
+// The whole strip is the grab area; the drawn grip inside it is only the hint.
+.list_entry_drawer_handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $handle_height;
+  cursor: grab;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    width: $grip_width;
+    height: $grip_height;
+    background: currentcolor;
+  }
+}
+
+.list_entry_drawer_field {
+  @include mixins.stacked_column;
+}

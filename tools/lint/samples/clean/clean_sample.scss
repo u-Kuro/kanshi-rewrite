@@ -1,0 +1,13 @@
+$sample_color: #112233;
+$sample_gap: 8px;
+$sample_layer: 10;
+
+@mixin sample_mixin {
+  margin: $sample_gap;
+}
+
+.sample_block {
+  color: $sample_color;
+  z-index: $sample_layer;
+  @include sample_mixin;
+}
