@@ -1,0 +1,7 @@
+[dependencies]
+cargo-caret-sample = "1.0.0"
+cargo-table-sample = { version = "1.0", features = ["a"] }
+cargo-git-sample = { git = "https://example.invalid/sample" }
+
+[dev-dependencies.cargo-split-sample]
+version = "=1.0.0"

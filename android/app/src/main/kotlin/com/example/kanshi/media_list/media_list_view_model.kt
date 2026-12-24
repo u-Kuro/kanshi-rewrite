@@ -1,0 +1,33 @@
+package com.example.kanshi.media_list
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.kanshi.catalog.CatalogLoadStateHolder
+import com.example.kanshi.catalog.InitialDataLoader
+import com.example.kanshi.categories.CategoryChanges
+import com.example.kanshi.categories.HiddenMediaChanges
+import com.example.kanshi.core.KanshiCoreInterface
+import com.example.kanshi.kernel.CoreRunner
+import kotlinx.coroutines.Dispatchers
+
+private const val ONE_CALL_AT_A_TIME = 1
+
+/** The one ViewModel of the lists and categories screens. The app owns `core` and keeps it open. */
+class MediaListViewModel(
+    core: KanshiCoreInterface,
+    default_category_name: String,
+    initial_data_loader: InitialDataLoader,
+) : ViewModel() {
+    val runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
+    val media_list = MediaListStateHolder(core, runner, default_category_name)
+    private val run_change: (() -> Unit) -> Unit = { change -> runner.launch(change) { media_list.reload() } }
+    val category_changes = CategoryChanges(core, run_change)
+    val hidden_media_changes = HiddenMediaChanges(core, run_change)
+    private val download_runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
+    val catalog_load = CatalogLoadStateHolder(initial_data_loader, download_runner, media_list::reload)
+
+    init {
+        media_list.reload()
+        catalog_load.load()
+    }
+}

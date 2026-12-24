@@ -1,0 +1,5 @@
+// A long press opens the options popup, so it must not select text or open the callout of the browser.
+.media_card_open {
+  user-select: none;
+  -webkit-touch-callout: none;
+}

@@ -1,0 +1,10 @@
+// Each color holds its light and its dark value; the color scheme of the root element picks one (app/styles/global.scss).
+$color_surface: light-dark(#f7f8fb, #101318);
+$color_text: light-dark(#1a1d24, #e8eaf0);
+$color_accent: light-dark(#2f5fd0, #7aa2ff);
+$color_muted: light-dark(#5b6375, #8b93a7);
+$corner_radius: 8px;
+$space_none: 0;
+$space_small: 8px;
+$space_medium: 16px;
+$font_size_title: 24px;

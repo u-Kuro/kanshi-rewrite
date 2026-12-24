@@ -1,0 +1,9 @@
+# query_revision: 1
+# variant: current_names
+query NewestChangelogComment($threadId: Int) {
+  Page(perPage: 1) {
+    threadComments(threadId: $threadId, sort: ID_DESC) {
+      id
+    }
+  }
+}

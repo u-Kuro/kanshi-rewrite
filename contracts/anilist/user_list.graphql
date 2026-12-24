@@ -1,0 +1,28 @@
+# query_revision: 1
+# variant: current_names
+query UserList($userName: String!, $mediaType: MediaType!, $chunk: Int!, $perChunk: Int!) {
+  MediaListCollection(
+    userName: $userName
+    type: $mediaType
+    chunk: $chunk
+    perChunk: $perChunk
+    forceSingleCompletedList: true
+  ) {
+    hasNextChunk
+    lists {
+      isCustomList
+      entries {
+        media {
+          id
+        }
+        progress
+        progressVolumes
+        score(format: POINT_100)
+        status
+      }
+    }
+    user {
+      updatedAt
+    }
+  }
+}

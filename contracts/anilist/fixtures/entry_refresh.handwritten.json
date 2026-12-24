@@ -1,0 +1,64 @@
+{
+  "signed_in": {
+    "Page": {
+      "media": [
+        {
+          "id": 11,
+          "status": "FINISHED",
+          "episodes": 12,
+          "previousAiringEpisode": {
+            "episode": 7
+          },
+          "chapters": null,
+          "volumes": null,
+          "weightedScore": 74,
+          "popularity": 500,
+          "mediaListEntry": {
+            "media": {
+              "id": 11
+            },
+            "status": "CURRENT",
+            "score": 80,
+            "progress": 3,
+            "progressVolumes": null
+          }
+        },
+        {
+          "id": 12,
+          "status": "FINISHED",
+          "episodes": 12,
+          "chapters": null,
+          "volumes": null,
+          "weightedScore": 74,
+          "popularity": 500,
+          "mediaListEntry": null
+        },
+        {
+          "id": 13,
+          "status": "FINISHED",
+          "episodes": 12,
+          "chapters": null,
+          "volumes": null,
+          "weightedScore": 74,
+          "popularity": null,
+          "mediaListEntry": null
+        }
+      ]
+    }
+  },
+  "signed_out": {
+    "Page": {
+      "media": [
+        {
+          "id": 11,
+          "status": "FINISHED",
+          "episodes": 12,
+          "chapters": null,
+          "volumes": null,
+          "weightedScore": 74,
+          "popularity": 500
+        }
+      ]
+    }
+  }
+}

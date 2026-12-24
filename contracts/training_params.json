@@ -1,0 +1,25 @@
+{
+  "num_round": 327,
+  "model_score_max": 10,
+  "booster_options": {
+    "max_depth": 5,
+    "max_leaves": 0,
+    "min_child_weight": 6,
+    "gamma": 1.3018468281211315,
+    "max_delta_step": 0,
+    "max_bin": 256,
+    "num_parallel_tree": 1,
+    "eta": 0.009790227282341874,
+    "subsample": 0.5564119282817628,
+    "colsample_bytree": 0.5280432704149454,
+    "colsample_bylevel": 1,
+    "colsample_bynode": 1,
+    "alpha": 0.901686114912304,
+    "lambda": 8.781422299068483,
+    "tree_method": "hist",
+    "grow_policy": "depthwise",
+    "sampling_method": "uniform",
+    "objective": "reg:squarederror",
+    "seed": 42
+  }
+}

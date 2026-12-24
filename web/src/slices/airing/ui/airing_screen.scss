@@ -1,0 +1,22 @@
+@use '../../../kernel/styles/mixins';
+@use '../../../kernel/styles/tokens';
+
+.airing_screen {
+  @include mixins.stacked_column;
+}
+
+.airing_rows {
+  @include mixins.stacked_list;
+}
+
+.airing_row {
+  @include mixins.outlined_row_button;
+
+  > * {
+    margin-inline-end: tokens.$space_small;
+  }
+}
+
+.airing_row_title {
+  display: block;
+}

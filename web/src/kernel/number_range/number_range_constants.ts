@@ -1,0 +1,3 @@
+export const NUMBER_RANGE_MODE_INSIDE = 'inside';
+export const NUMBER_RANGE_MODE_OUTSIDE = 'outside';
+export const NUMBER_RANGE_MODES = [NUMBER_RANGE_MODE_INSIDE, NUMBER_RANGE_MODE_OUTSIDE] as const;

@@ -1,0 +1,32 @@
+{
+  "name": "@kanshi/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "verify": "tsc -p tsconfig.json && tsc -p src/slices/catalog/node && tsc -p src/slices/api_drift/node",
+    "drift:check": "vite build --ssr src/slices/api_drift/node/drift_check_cli.ts --outDir dist-builder --logLevel warn && node dist-builder/drift_check_cli.js",
+    "fixtures:record": "vite build --ssr src/slices/api_drift/node/fixtures_record_cli.ts --outDir dist-builder --logLevel warn && node dist-builder/fixtures_record_cli.js",
+    "catalog:build": "vite build --ssr src/slices/catalog/node/catalog_build_cli.ts --outDir dist-builder --logLevel warn && node dist-builder/catalog_build_cli.js",
+    "catalog:validate": "vite build --ssr src/slices/catalog/node/catalog_validate_cli.ts --outDir dist-builder --logLevel warn && node dist-builder/catalog_validate_cli.js"
+  },
+  "devDependencies": {
+    "graphql": "17.1.0",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@types/node": "22.20.7",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1",
+    "sass": "1.108.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.4",
+    "@wlearn/core": "0.3.2",
+    "@wlearn/xgboost": "0.3.0",
+    "solid-js": "2.0.4",
+    "valibot": "1.6.0"
+  }
+}

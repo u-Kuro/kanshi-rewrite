@@ -1,0 +1,15 @@
+@use '../../../kernel/styles/mixins';
+
+.algorithm_filter_screen,
+.algorithm_filter_section {
+  @include mixins.stacked_column;
+}
+
+.algorithm_filter_section {
+  align-items: flex-start;
+
+  // Every feature stays visible: these rows wrap instead of scrolling.
+  .toggle_button_row {
+    flex-wrap: wrap;
+  }
+}

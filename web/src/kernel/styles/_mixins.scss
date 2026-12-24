@@ -1,0 +1,43 @@
+@use 'tokens';
+
+@mixin stacked_column {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space_medium;
+}
+
+@mixin outlined_button {
+  padding: tokens.$space_small tokens.$space_medium;
+  border: thin solid tokens.$color_muted;
+  border-radius: tokens.$corner_radius;
+  background: transparent;
+  color: tokens.$color_text;
+  font: inherit;
+}
+
+// A button that spans its row and reads from the start.
+@mixin outlined_row_button {
+  @include outlined_button;
+
+  width: 100%;
+  text-align: start;
+}
+
+// A list that carries its own layout, so the browser's markers and spacing are removed.
+@mixin plain_list {
+  margin: tokens.$space_none;
+  padding: tokens.$space_none;
+  list-style: none;
+}
+
+@mixin stacked_list {
+  @include stacked_column;
+  @include plain_list;
+}
+
+// The content takes the free width and one trailing value or button sits at the end.
+@mixin trailing_column_grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: tokens.$space_small;
+}

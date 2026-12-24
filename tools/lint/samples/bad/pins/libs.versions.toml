@@ -1,0 +1,10 @@
+[versions]
+gradle-plus-sample = "1.+"
+gradle-snapshot-sample = "1.0.0-SNAPSHOT"
+
+[libraries]
+gradle-unversioned-sample = { module = "sample:library" }
+gradle-string-sample = "sample:library:1.2.3"
+
+[libraries.gradle_table_sample]
+module = "sample:library"

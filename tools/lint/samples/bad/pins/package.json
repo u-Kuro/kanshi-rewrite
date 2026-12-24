@@ -1,0 +1,7 @@
+{
+  "name": "bad-pins-sample",
+  "private": true,
+  "packageManager": "pnpm@12",
+  "devEngines": { "runtime": { "name": "node", "version": ">=22", "onFail": "error" } },
+  "dependencies": { "caret-sample": "^1.3.0", "latest-sample": "latest", "tilde-sample": "~2.0.0", "star-sample": "*" }
+}

@@ -1,0 +1,32 @@
+@use '../../../kernel/styles/mixins';
+@use '../../../kernel/styles/tokens';
+
+.custom_dislikes_screen,
+.custom_dislikes_list {
+  @include mixins.stacked_column;
+}
+
+.custom_dislikes_list {
+  @include mixins.plain_list;
+}
+
+// The field and its condition stack on the left, the remove button stays on the right.
+.custom_dislike_entry {
+  @include mixins.trailing_column_grid;
+  align-items: center;
+}
+
+.custom_dislike_condition {
+  grid-column: 1;
+  color: tokens.$color_muted;
+}
+
+.custom_dislike_remove {
+  @include mixins.outlined_button;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.custom_dislike_editor {
+  @include mixins.stacked_column;
+}

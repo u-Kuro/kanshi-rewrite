@@ -1,0 +1,8 @@
+# query_revision: 1
+# variant: current_names
+query TagCollection {
+  MediaTagCollection {
+    name
+    description
+  }
+}

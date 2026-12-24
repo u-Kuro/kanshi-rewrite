@@ -1,0 +1,9 @@
+$bad-gap: 8px;
+
+@mixin bad-mixin {
+  margin: 0;
+}
+
+.bad-class {
+  @include bad-mixin;
+}

@@ -1,0 +1,11 @@
+export { read_backup_snapshot } from './browser/backup_snapshot_reader';
+export { restore_backup_snapshot } from './browser/backup_restore';
+export { write_backup_lines } from './core/backup_lines';
+export type { backup_release_identity } from './core/backup_lines';
+export { BACKUP_IMPORT_FAILURE_REASONS, backup_import_error } from './core/backup_import_error';
+export type { backup_import_failure, backup_import_failure_reason } from './core/backup_import_error';
+export { validate_backup_lines } from './core/backup_import_validation';
+export type { validated_backup } from './core/backup_import_validation';
+export { BACKUP_FORMAT_VERSION, BACKUP_RECORD_KINDS, PHONE_ONLY_BACKUP_RECORD_KINDS } from './core/backup_record_kinds';
+export type { backup_record_kind } from './core/backup_record_kinds';
+export type { backup_snapshot } from './core/backup_snapshot';

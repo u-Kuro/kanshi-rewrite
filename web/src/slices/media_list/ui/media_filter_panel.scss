@@ -1,0 +1,27 @@
+@use '../../../kernel/styles/mixins';
+@use '../../../kernel/styles/tokens';
+
+.media_filter_panel {
+  @include mixins.stacked_column;
+
+  gap: tokens.$space_small;
+}
+
+.media_filter_section_title {
+  @include mixins.outlined_row_button;
+
+  &[data-active='true'] {
+    border-color: tokens.$color_accent;
+    color: tokens.$color_accent;
+  }
+}
+
+.media_filter_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: tokens.$space_small;
+
+  button {
+    @include mixins.outlined_button;
+  }
+}

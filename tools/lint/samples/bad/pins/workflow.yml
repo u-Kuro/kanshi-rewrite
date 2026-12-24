@@ -1,0 +1,8 @@
+jobs:
+  sample:
+    steps:
+      - uses: sample/tag-sample@v7.0.1
+      - uses: sample/branch-sample@main
+      - name: short commit
+        uses: sample/short-commit-sample@3d3c42e
+      - { uses: sample/unversioned-sample }

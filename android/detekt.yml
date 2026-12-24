@@ -1,0 +1,20 @@
+naming:
+  # Files are snake_case everywhere in this repository, so they never match their class name.
+  MatchingDeclarationName:
+    active: false
+  # snake_case names and packages, PascalCase types and composables (the repository rule).
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][a-z0-9_]*)*'
+  FunctionNaming:
+    functionPattern: '[a-z][a-z0-9_]*'
+    ignoreAnnotated: ['Composable']
+  FunctionParameterNaming:
+    parameterPattern: '[a-z][a-z0-9_]*'
+  ConstructorParameterNaming:
+    parameterPattern: '[a-z][a-z0-9_]*'
+    privateParameterPattern: '[a-z][a-z0-9_]*'
+  VariableNaming:
+    variablePattern: '[a-z][a-z0-9_]*'
+    privateVariablePattern: '[a-z][a-z0-9_]*'
+  LambdaParameterNaming:
+    parameterPattern: '[a-z][a-z0-9_]*|_'
