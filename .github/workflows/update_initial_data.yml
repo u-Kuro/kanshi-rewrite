@@ -1,0 +1,58 @@
+name: Update initial data
+
+# Started by hand only for now. The weekly schedule comes back when the rewrite takes over.
+on:
+  workflow_dispatch:
+    inputs:
+      last_media_id:
+        description: Read only media up to this id, for a test run. Empty reads everything.
+        required: false
+        type: string
+
+concurrency:
+  group: update-initial-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update_initial_data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      LAST_MEDIA_ID: ${{ inputs.last_media_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      # A FAIL stops here, before anything is built or published; WARN and INFO go to the job summary.
+      - name: Drift check
+        run: pnpm --filter @kanshi/web run drift:check
+      # The publisher finds the earlier release asset by the file name, so both files are called initial_data.gzip.
+      - name: Name the data files
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous" "$RUNNER_TEMP/build"
+          echo "PREVIOUS_FILE=$RUNNER_TEMP/previous/initial_data.gzip" >> "$GITHUB_ENV"
+          echo "BUILD_DIRECTORY=$RUNNER_TEMP/build" >> "$GITHUB_ENV"
+      - name: Fetch the published file
+        run: node tools/release/publish.mjs fetch-previous --file "$PREVIOUS_FILE"
+      - name: Build
+        # A changed schema (drift check) reads the whole catalog again instead of only what changed.
+        run: |
+          build_arguments=(--previous-file "$PREVIOUS_FILE")
+          if [ "$DRIFT_FULL_BUILD" = "true" ]; then build_arguments=(); fi
+          if [ -n "$LAST_MEDIA_ID" ]; then build_arguments+=(--last-media-id "$LAST_MEDIA_ID"); fi
+          pnpm --filter @kanshi/web run catalog:build --output "$BUILD_DIRECTORY" "${build_arguments[@]}"
+      - name: Validate
+        run: pnpm --filter @kanshi/web run catalog:validate --file "$BUILD_DIRECTORY/initial_data.gzip" --previous-file "$PREVIOUS_FILE"
+      - name: Publish
+        # A limited run holds only part of the catalog, so on real GitHub it only reports what it would publish.
+        run: |
+          publish_arguments=(--file "$BUILD_DIRECTORY/initial_data.gzip")
+          if [ -n "$LAST_MEDIA_ID" ] && [ -z "$KANSHI_LOCAL_RELEASE_FOLDER" ]; then publish_arguments+=(--dry-run); fi
+          node tools/release/publish.mjs publish "${publish_arguments[@]}"

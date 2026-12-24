@@ -21,6 +21,14 @@ jobs:
         # The bash shell turns on pipefail, so a failed check still fails the step behind tee.
         shell: bash
         run: bash tools/android/verify_android.sh 2>&1 | tee "$RUNNER_TEMP/verify-report.txt"
+      # The error lines also show on the run page, so a failure can be read without downloading the report.
+      - name: Show the errors
+        if: failure()
+        run: |
+          excerpt=$(grep -E -A6 '^(e:|error(\[|:))|What went wrong|^FAIL |FAILED$|panicked at|\.kts?:[0-9]+' "$RUNNER_TEMP/verify-report.txt" | head -c 3500 || true)
+          excerpt=${excerpt//\%/%25}
+          excerpt=${excerpt//$'\n'/%0A}
+          echo "::error title=Android check::$excerpt"
       - name: Upload the report and the app
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
