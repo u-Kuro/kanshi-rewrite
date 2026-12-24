@@ -7,10 +7,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 
-/** The newest data release of the project. */
-const val RELEASE_INITIAL_DATA_URL =
-    "https://github.com/u-kuro/Kanshi-Anime-Recommender/releases/latest/download/initial_data.gzip"
-
 /** A download that brings no answer or no further bytes for this long is given up. */
 private const val DOWNLOAD_STALL_TIMEOUT_MILLISECONDS = 45_000
 private const val DOWNLOADED_FILE_NAME = "initial_data.gzip"

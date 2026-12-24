@@ -8,6 +8,9 @@ plugins {
 
 val applicationPackage = "com.example.kanshi"
 val applicationNameResource = "app_name"
+val initialDataUrlResource = "initial_data_url"
+fun latestInitialDataUrl(repository: String) =
+    "https://github.com/u-kuro/$repository/releases/latest/download/initial_data.gzip"
 val releaseRecord = JsonSlurper().parse(rootProject.file("../contracts/version/release.json")) as Map<*, *>
 // The Rust libraries and Kotlin bindings, generated before Gradle runs.
 val generatedCoreDirectory = rootProject.layout.projectDirectory.dir("target/kanshi-generated")
@@ -37,9 +40,12 @@ android {
         debug {
             applicationIdSuffix = ".next"
             resValue("string", applicationNameResource, "Kanshi Next")
+            // Test data comes from this repository until the rewrite takes over the public address.
+            resValue("string", initialDataUrlResource, latestInitialDataUrl("kanshi-rewrite"))
         }
         release {
             resValue("string", applicationNameResource, "Kanshi")
+            resValue("string", initialDataUrlResource, latestInitialDataUrl("Kanshi-Anime-Recommender"))
         }
     }
 

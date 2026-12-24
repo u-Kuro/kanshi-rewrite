@@ -8,7 +8,6 @@ import coil3.annotation.ExperimentalCoilApi
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.example.kanshi.catalog.InitialDataLoader
-import com.example.kanshi.catalog.RELEASE_INITIAL_DATA_URL
 import com.example.kanshi.core.KanshiCore
 import java.io.File
 
@@ -19,7 +18,9 @@ class KanshiApplication : Application(), SingletonImageLoader.Factory {
     private var opened_core: KanshiCore? = null
 
     /** One for the process, so that two screens never download into the same file at once. */
-    val initial_data_loader by lazy { InitialDataLoader(open_core(), cacheDir, listOf(RELEASE_INITIAL_DATA_URL)) }
+    val initial_data_loader by lazy {
+        InitialDataLoader(open_core(), cacheDir, listOf(getString(R.string.initial_data_url)))
+    }
 
     /**
      * The one core of the process, opened by the first caller and kept open, because a second handle
