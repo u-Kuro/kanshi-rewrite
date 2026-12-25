@@ -257,7 +257,17 @@ pub(super) fn outside(lower_edge: u32, upper_edge: u32) -> Value {
 
 fn range_choice(mode: &str, lower_edge: u32, upper_edge: u32) -> Value {
     json!({ "condition_kind": "number_range", "include_missing": false,
-        "range": { "lower_edge": lower_edge, "upper_edge": upper_edge, "mode": mode } })
+        "range": { "lower_edge": lower_edge, "upper_edge": upper_edge, "mode": mode, "is_exclusive": false } })
+}
+
+pub(super) fn exclusive(mut span_choice: Value) -> Value {
+    span_choice["range"]["is_exclusive"] = Value::Bool(true);
+    span_choice
+}
+
+pub(super) fn bound(mode: &str, edge: u32) -> Value {
+    json!({ "condition_kind": "number_range", "include_missing": false,
+        "range": { "edge": edge, "mode": mode } })
 }
 
 pub(super) fn or_missing(mut number_choice: Value) -> Value {

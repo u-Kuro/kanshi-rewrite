@@ -23,4 +23,4 @@ pub use filter_condition::{
 };
 pub use media_filter_record::{MediaFilterRecord, StudioRole};
 pub use media_sort_choice::{MediaSortChoice, SortDirection, SortKey};
-pub use number_range::{NumberRange, NumberRangeMode};
+pub use number_range::{NumberBound, NumberBoundMode, NumberRange, NumberSpan, NumberSpanMode};

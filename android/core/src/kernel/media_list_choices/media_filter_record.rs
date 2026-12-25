@@ -90,7 +90,7 @@ mod tests {
         };
         let range = |lower_edge: u32, upper_edge: u32| {
             json!({ "condition_kind": "number_range", "include_missing": true,
-                "range": { "lower_edge": lower_edge, "upper_edge": upper_edge, "mode": "outside" } })
+                "range": { "lower_edge": lower_edge, "upper_edge": upper_edge, "mode": "outside", "is_exclusive": false } })
         };
         assert!(changed("episodes", range(1, 12)).is_ok());
         assert!(changed("episodes", range(12, 1)).is_err());

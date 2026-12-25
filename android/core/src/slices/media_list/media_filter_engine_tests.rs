@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 
 use super::media_filter_test_support::{
-    Library, Subject, exclude, include, include_all, inside, or_missing, outside, subject, switch,
+    Library, Subject, bound, exclude, exclusive, include, include_all, inside, or_missing, outside, subject, switch,
 };
 use crate::test_support::ScratchDirectory;
 
@@ -134,6 +134,41 @@ fn set_filters_pass_what_the_web_passes() {
             "two filters",
             json!({ "type": include(&["ANIME"]), "format": include(&["TV"]) }),
             &[1, 4],
+        ),
+    ]);
+}
+
+#[test]
+fn span_edges_and_single_edge_comparisons_pass_what_the_web_passes() {
+    let scratch = ScratchDirectory::new("engine-comparisons");
+    Library::new(&scratch, subjects()).check(&[
+        ("inside keeps its edges", json!({ "episodes": inside(12, 24) }), &[1, 4]),
+        (
+            "exclusive inside",
+            json!({ "episodes": exclusive(inside(12, 24)) }),
+            &[],
+        ),
+        (
+            "outside keeps its edges",
+            json!({ "episodes": outside(3, 12) }),
+            &[1, 2, 4, 6],
+        ),
+        (
+            "exclusive outside",
+            json!({ "episodes": exclusive(outside(3, 12)) }),
+            &[2, 4],
+        ),
+        ("greater than", json!({ "episodes": bound("greater_than", 12) }), &[4]),
+        (
+            "greater or equal",
+            json!({ "episodes": bound("greater_or_equal", 12) }),
+            &[1, 4],
+        ),
+        ("less than", json!({ "episodes": bound("less_than", 3) }), &[2]),
+        (
+            "less or equal",
+            json!({ "episodes": bound("less_or_equal", 3) }),
+            &[2, 6],
         ),
     ]);
 }
