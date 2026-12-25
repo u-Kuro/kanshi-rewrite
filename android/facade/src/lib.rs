@@ -14,6 +14,7 @@ mod list_editing_exports;
 mod list_saving_exports;
 mod media_list_exports;
 mod platform_seams;
+mod run_exports;
 mod settings_exports;
 mod sign_in_exports;
 
@@ -32,6 +33,7 @@ pub use platform_seams::{
     ClockAdapter, PlatformClock, PlatformClockError, PlatformHttpRequest, PlatformHttpResponse, PlatformResponseHeader,
     PlatformTokenError, PlatformTokenVault, PlatformTransport, PlatformTransportError, TransportAdapter,
 };
+pub use run_exports::{RunListener, RunOutcome};
 pub use settings_exports::{AppSettings, ColorSchemeChoice};
 pub use sign_in_exports::{AccountSignIn, SignInResult};
 
@@ -53,6 +55,8 @@ mod list_saving_exports_tests;
 mod media_list_exports_tests;
 #[cfg(test)]
 mod platform_seams_tests;
+#[cfg(test)]
+mod run_exports_tests;
 #[cfg(test)]
 mod settings_exports_tests;
 #[cfg(test)]

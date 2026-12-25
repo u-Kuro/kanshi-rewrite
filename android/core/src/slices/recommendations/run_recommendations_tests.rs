@@ -1,10 +1,12 @@
 #![cfg(test)]
+use std::sync::Mutex;
+
 use rusqlite::Connection;
 use serde_json::{Value, json};
 
 use super::feature_media_test_support::{percent, text};
 use super::recommendation_tables::RECOMMENDATION_ENTRY_TABLE;
-use super::run_recommendations::{RunError, RunObserver, RunStage, run_recommendations};
+use super::run_recommendations::{RunError, RunObserver, RunReport, RunStage, run_recommendations};
 use super::stored_feature_media::read_stored_feature_media;
 use crate::slices::catalog::{MediaEntry, MediaEntryDetails, MediaId, store_media};
 use crate::slices::user_list::{MediaListStatus, UserListEntry, UserListState, replace_user_list};
@@ -72,6 +74,10 @@ fn store_list(connection: &mut Connection) {
     replace_user_list(connection, &state, &entries).unwrap();
 }
 
+fn run(store: &Mutex<Connection>, recorder: &mut Recorder) -> Result<RunReport, RunError> {
+    run_recommendations(|| store.lock().unwrap(), recorder)
+}
+
 fn ranked_rows(connection: &Connection) -> u32 {
     connection
         .query_row(
@@ -103,11 +109,12 @@ fn trains_a_model_from_the_stored_list() {
     let mut connection = open_scratch_store(&scratch);
     store_catalog(&mut connection);
     store_list(&mut connection);
+    let store = Mutex::new(connection);
     let mut recorder = Recorder::default();
-    let report = run_recommendations(&mut connection, &mut recorder).unwrap();
+    let report = run(&store, &mut recorder).unwrap();
     assert!(report.is_model_trained);
     assert_eq!(report.ranked_count, POOL_SIZE as usize);
-    assert_eq!(ranked_rows(&connection), POOL_SIZE);
+    assert_eq!(ranked_rows(&store.lock().unwrap()), POOL_SIZE);
     assert!(recorder.stages.iter().any(|stage| matches!(stage, RunStage::Model(_))));
 }
 
@@ -120,11 +127,12 @@ fn ranks_without_a_list_and_keeps_the_old_ranking_when_cancelled() {
         cancelled: true,
         ..Recorder::default()
     };
-    let cancelled = run_recommendations(&mut connection, &mut recorder);
+    let store = Mutex::new(connection);
+    let cancelled = run(&store, &mut recorder);
     assert!(matches!(cancelled, Err(RunError::Cancelled)));
-    assert_eq!(ranked_rows(&connection), 0);
+    assert_eq!(ranked_rows(&store.lock().unwrap()), 0);
     recorder.cancelled = false;
-    let report = run_recommendations(&mut connection, &mut recorder).unwrap();
+    let report = run(&store, &mut recorder).unwrap();
     assert!(!report.is_model_trained);
-    assert_eq!(ranked_rows(&connection), POOL_SIZE);
+    assert_eq!(ranked_rows(&store.lock().unwrap()), POOL_SIZE);
 }

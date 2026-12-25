@@ -30,6 +30,10 @@ pub enum FacadeError {
     CategoryRefused {
         refusal: CategoryRefusal,
     },
+    /// The recommendation run could not build a ranking; the old one stays.
+    RunFailed {
+        detail: String,
+    },
 }
 
 impl fmt::Display for FacadeError {
@@ -44,6 +48,7 @@ impl fmt::Display for FacadeError {
             Self::BackupRefused { detail, .. } => write!(formatter, "the backup was refused: {detail}"),
             Self::InvalidArgument { detail } => write!(formatter, "invalid argument: {detail}"),
             Self::CategoryRefused { refusal } => write!(formatter, "the category change was refused: {refusal:?}"),
+            Self::RunFailed { detail } => write!(formatter, "the recommendation run failed: {detail}"),
         }
     }
 }

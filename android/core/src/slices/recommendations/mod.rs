@@ -94,5 +94,6 @@ pub use affinity_kind::AffinityKind;
 pub use affinity_view::{AffinityBar, GroupBars, read_group_bars, read_title_bars};
 pub use build_recommendations::{BuildError, BuildStage};
 pub use general_fallback::GeneralStage;
+pub use pool_statistics::PoolWorkStage;
 pub use recommendation_tables::{RECOMMENDATION_ENTRY_TABLE, create_recommendation_tables};
 pub use run_recommendations::{RunError, RunObserver, RunReport, RunStage, run_recommendations};

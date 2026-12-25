@@ -1,6 +1,7 @@
 //! One run over what is stored: every catalog title is ranked, by the model when enough listed rows can train and by
 //! the general ranking otherwise. As the web's `read_build_request` and `build_for_request`.
 use std::fmt;
+use std::ops::DerefMut;
 
 use rusqlite::Connection;
 use serde_json::Value;
@@ -126,15 +127,24 @@ fn listed_rows_of(
     (positions, scores, training_entries)
 }
 
+/// The store is lent only to read the inputs and to write the result, so other reads go on while the model trains.
 /// The old ranking stays when the run fails or is cancelled.
 ///
 /// # Errors
 /// The store fails, the model build fails, or the observer cancels.
-pub fn run_recommendations(connection: &mut Connection, observer: &mut dyn RunObserver) -> Result<RunReport, RunError> {
+pub fn run_recommendations<Store: DerefMut<Target = Connection>>(
+    mut lend_store: impl FnMut() -> Store,
+    observer: &mut dyn RunObserver,
+) -> Result<RunReport, RunError> {
     let settings = TrainingSettings::from_contract()?;
-    let excluded_features = read_excluded_algorithm_features(connection)?;
-    let catalog = read_stored_feature_media(connection)?;
-    let user_list = read_user_list(connection)?;
+    let (excluded_features, catalog, user_list) = {
+        let mut store = lend_store();
+        (
+            read_excluded_algorithm_features(&store)?,
+            read_stored_feature_media(&mut store)?,
+            read_user_list(&mut store)?,
+        )
+    };
     let (listed_positions, user_scores, training_entries) = listed_rows_of(&catalog, &user_list.entries);
     let user_media: Vec<_> = listed_positions
         .iter()
@@ -173,7 +183,7 @@ pub fn run_recommendations(connection: &mut Connection, observer: &mut dyn RunOb
     if observer.is_cancelled() {
         return Err(RunError::Cancelled);
     }
-    replace_recommendations(connection, &build)?;
+    replace_recommendations(&mut lend_store(), &build)?;
     Ok(RunReport {
         ranked_count: build.records.len(),
         is_model_trained,
