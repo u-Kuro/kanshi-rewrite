@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class CatalogLoadStateHolder(
     private val loader: InitialDataLoader,
     private val runner: CoreRunner,
-    private val on_loaded: () -> Unit,
+    private val on_ready: (is_new_catalog: Boolean) -> Unit,
 ) {
     private val mutable_state = MutableStateFlow<CatalogLoad?>(null)
 
@@ -21,7 +21,7 @@ class CatalogLoadStateHolder(
 
     fun load() {
         runner.launch(loader::load_if_missing) { result ->
-            if (result is CatalogLoad.Loaded) on_loaded()
+            if (result !is CatalogLoad.Unavailable) on_ready(result is CatalogLoad.Loaded)
             mutable_state.value = result
         }
     }

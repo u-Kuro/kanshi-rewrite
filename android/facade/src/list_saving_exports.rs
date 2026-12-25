@@ -12,7 +12,7 @@ use kanshi_core::slices::list_editing::{
 };
 use kanshi_core::slices::user_list::{
     FetchedUserList, UserListChanges, UserListEntry, UserListRefreshError, UserListRequest, apply_user_list_changes_in,
-    refresh_user_list, user_list_query,
+    read_user_list, refresh_user_list, user_list_query,
 };
 
 use crate::account_exports::is_session_expired;
@@ -70,6 +70,7 @@ pub enum ListRefreshOutcome {
     Refreshed {
         entry_count: u64,
         is_sign_in_required: bool,
+        is_list_changed: bool,
     },
     /// The check of saved edits reads the list again shortly.
     EditsPending,
@@ -236,6 +237,7 @@ impl ListSaving {
             return Ok(ListRefreshOutcome::SignedOut);
         };
         let access_token = self.open_unexpired_token(&session);
+        let stored_before = read_user_list(&mut self.core.locked_connection())?;
         let fetched = match self.refetch_list(&session.user_name, access_token.as_deref()) {
             Ok(fetched_list) => fetched_list,
             Err(UserListRefreshError::Fetch(_)) => return Ok(ListRefreshOutcome::NotRefreshed),
@@ -247,9 +249,11 @@ impl ListSaving {
             .finish_check(BTreeMap::new(), None)
             .entries_to_store_again;
         self.store_entries(&session.user_name, &saved_meanwhile)?;
+        let is_list_changed = read_user_list(&mut self.core.locked_connection())?.entries != stored_before.entries;
         Ok(ListRefreshOutcome::Refreshed {
             entry_count: fetched.entries.len() as u64,
             is_sign_in_required: access_token.is_none() || fetched.is_token_refused,
+            is_list_changed,
         })
     }
 

@@ -147,7 +147,16 @@ fn the_list_is_read_again_and_an_old_token_reads_the_public_list() {
             ListRefreshOutcome::Refreshed {
                 entry_count: 1,
                 is_sign_in_required,
+                is_list_changed: true,
             }
         );
     }
+    assert_eq!(
+        saving.refresh_stored_list().unwrap(),
+        ListRefreshOutcome::Refreshed {
+            entry_count: 1,
+            is_sign_in_required: true,
+            is_list_changed: false,
+        }
+    );
 }

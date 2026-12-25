@@ -29,6 +29,7 @@ class AccountStateHolder(
     private val core: KanshiCoreInterface,
     private val account_sign_in: AccountSignInInterface,
     private val runner: CoreRunner,
+    private val on_signed_in: () -> Unit,
 ) {
     private val platform_clock = SystemClock()
     private val mutable_state = MutableStateFlow(AccountUiState())
@@ -49,7 +50,10 @@ class AccountStateHolder(
     fun complete_sign_in(redirect_fragment: String) {
         runner.launch_request({ account_sign_in.completeSignIn(redirect_fragment) }) { result ->
             if (result == SignInResult.FAILED) report_sign_in_failure()
-            if (result == SignInResult.SIGNED_IN) forget_token_refusal()
+            if (result == SignInResult.SIGNED_IN) {
+                forget_token_refusal()
+                on_signed_in()
+            }
             load()
         }
     }
