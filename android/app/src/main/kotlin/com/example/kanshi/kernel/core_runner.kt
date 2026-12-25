@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private const val FAILURE_CODE = "core_call"
+
 /**
  * Runs core calls off the screen's thread. `core_dispatcher` must run one call at a time,
  * so that changes and reads happen in the order they were asked for.
@@ -51,6 +53,7 @@ class CoreRunner(
         try {
             on_result(withContext(dispatcher) { call() })
         } catch (refusal_or_failure: FacadeException) {
+            FailureLog.report_failure(FAILURE_CODE, refusal_or_failure)
             mutable_failure.value = refusal_or_failure
         }
     }

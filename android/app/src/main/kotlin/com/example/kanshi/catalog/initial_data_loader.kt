@@ -2,6 +2,7 @@ package com.example.kanshi.catalog
 
 import com.example.kanshi.core.FacadeException
 import com.example.kanshi.core.KanshiCoreInterface
+import com.example.kanshi.kernel.FailureLog
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -10,6 +11,7 @@ import java.net.URI
 /** A download that brings no answer or no further bytes for this long is given up. */
 private const val DOWNLOAD_STALL_TIMEOUT_MILLISECONDS = 45_000
 private const val DOWNLOADED_FILE_NAME = "initial_data.gzip"
+private const val FAILURE_CODE = "initial_data"
 
 data class FailedSource(val source_url: String, val failure: Exception)
 
@@ -38,6 +40,7 @@ class InitialDataLoader(
         val failed_sources = mutableListOf<FailedSource>()
         for (source_url in source_urls) {
             val failure = failure_of(source_url) ?: return CatalogLoad.Loaded(source_url)
+            FailureLog.report_failure(FAILURE_CODE, failure)
             failed_sources += FailedSource(source_url, failure)
         }
         return CatalogLoad.Unavailable(failed_sources)

@@ -11,10 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.kanshi.core.FacadeException
 import com.example.kanshi.core.KanshiCoreInterface
+import com.example.kanshi.kernel.FailureLog
 import com.example.kanshi.kernel.failure_banner
 import com.example.kanshi.kernel.loading_indicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private const val FAILURE_CODE = "store_open"
 
 private sealed interface CoreOpening {
     data object InProgress : CoreOpening
@@ -38,6 +41,7 @@ fun core_gate(
             try {
                 CoreOpening.Opened(application.open_core())
             } catch (refusal: FacadeException) {
+                FailureLog.report_failure(FAILURE_CODE, refusal)
                 CoreOpening.Refused(refusal)
             }
         }

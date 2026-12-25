@@ -1,6 +1,7 @@
 package com.example.kanshi
 
 import android.app.Application
+import android.util.Log
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -12,6 +13,9 @@ import com.example.kanshi.catalog.InitialDataLoader
 import com.example.kanshi.core.AccountSignIn
 import com.example.kanshi.core.KanshiCore
 import com.example.kanshi.core.ListSaving
+import com.example.kanshi.diagnostics.DiagnosticsLogWriter
+import com.example.kanshi.kernel.DocumentFolder
+import com.example.kanshi.kernel.FailureLog
 import com.example.kanshi.kernel.HttpTransport
 import com.example.kanshi.kernel.SystemClock
 import java.io.File
@@ -34,6 +38,17 @@ class KanshiApplication : Application(), SingletonImageLoader.Factory {
 
     /** One for the process, so that edits close together are checked once. */
     val list_saving by lazy { ListSaving(open_core(), transport, platform_clock, token_vault) }
+
+    override fun onCreate() {
+        super.onCreate()
+        val diagnostics_log_writer = DiagnosticsLogWriter(DocumentFolder(contentResolver))
+        diagnostics_log_writer.record_crashes()
+        FailureLog.sink = { code, failure ->
+            // Release builds write nothing to logcat.
+            if (BuildConfig.DEBUG) Log.w(code, failure)
+            diagnostics_log_writer.record_failure(code, failure)
+        }
+    }
 
     /**
      * The one core of the process, opened by the first caller and kept open, because a second handle
