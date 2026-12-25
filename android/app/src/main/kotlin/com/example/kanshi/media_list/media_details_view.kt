@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +38,9 @@ import com.example.kanshi.core.MediaFormatKind
 import com.example.kanshi.core.MediaKind
 import com.example.kanshi.core.ReleaseStatusKind
 import com.example.kanshi.core.SeasonKind
+import com.example.kanshi.kernel.close_button
 import com.example.kanshi.kernel.screen_spacing
+import com.example.kanshi.kernel.spaced_lazy_column
 
 private val details_cover_width = 200.dp
 
@@ -53,12 +53,8 @@ fun media_details_view(opened: OpenedMediaDetails, holder: MediaDetailsStateHold
     val list_state = rememberSaveable(media_id, saver = LazyListState.Saver) { LazyListState() }
     var affinity_choice by remember(media_id) { mutableStateOf(AffinityChoice()) }
     Surface(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            state = list_state,
-            contentPadding = PaddingValues(screen_spacing),
-            verticalArrangement = Arrangement.spacedBy(screen_spacing),
-        ) {
-            item { TextButton(onClick = holder::close) { Text(text = stringResource(R.string.close_action)) } }
+        spaced_lazy_column(list_state) {
+            item { close_button(holder::close) }
             item { details_picture(details) }
             item { details_facts(details) }
             item { details_chips(details.studioNames) }

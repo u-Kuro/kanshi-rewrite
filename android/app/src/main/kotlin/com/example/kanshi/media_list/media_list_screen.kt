@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,31 +21,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.kanshi.R
 import com.example.kanshi.core.CategoryListItem
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
-import com.example.kanshi.kernel.loading_indicator
+import com.example.kanshi.kernel.first_read_indicator
 import com.example.kanshi.kernel.screen_spacing
 
 /** The lists screen: the categories, the title search and one page of cards. */
 @Composable
-fun media_list_screen(view_model: MediaListViewModel, on_open_categories: () -> Unit) {
+fun media_list_screen(
+    view_model: MediaListViewModel,
+    on_open_categories: () -> Unit,
+    on_open_affinities: () -> Unit,
+) {
     val ui_state by view_model.media_list.state.collectAsStateWithLifecycle()
-    val failure by view_model.runner.failure.collectAsStateWithLifecycle()
     Column(modifier = Modifier.fillMaxSize()) {
         val loaded = ui_state.loaded
         if (loaded == null) {
-            // A first read that failed has nothing to wait for; the banner above says so.
-            if (failure == null) loading_indicator()
+            first_read_indicator(view_model.runner)
         } else {
             category_chips(
                 loaded.categories,
                 loaded.chosen_category.categoryId,
                 view_model.media_list::choose_category,
             )
-            TextButton(onClick = on_open_categories) { Text(text = stringResource(R.string.categories)) }
+            home_actions(on_open_categories, on_open_affinities)
             title_search_field(ui_state.searched_text, view_model.media_list::search)
             media_card_grid(
                 loaded.page.cards,
@@ -53,6 +58,23 @@ fun media_list_screen(view_model: MediaListViewModel, on_open_categories: () -> 
                 Modifier.weight(FILL_REMAINING_WEIGHT),
             )
             page_controls(loaded.page_index, loaded.page.pageCount, view_model.media_list::choose_page)
+        }
+    }
+}
+
+@Composable
+private fun home_actions(on_open_categories: () -> Unit, on_open_affinities: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = on_open_categories) { Text(text = stringResource(R.string.categories)) }
+        IconButton(onClick = on_open_affinities) {
+            Icon(
+                painter = painterResource(R.drawable.ic_affinities),
+                contentDescription = stringResource(R.string.affinities_view),
+            )
         }
     }
 }

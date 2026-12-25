@@ -2,6 +2,7 @@ package com.example.kanshi.media_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.kanshi.affinities.AffinitiesStateHolder
 import com.example.kanshi.catalog.CatalogLoadStateHolder
 import com.example.kanshi.catalog.InitialDataLoader
 import com.example.kanshi.categories.CategoryChanges
@@ -12,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 
 private const val ONE_CALL_AT_A_TIME = 1
 
-/** The one ViewModel of the lists and categories screens. The app owns `core` and keeps it open. */
+/** The one ViewModel of the lists, categories and affinities screens. The app owns `core` and keeps it open. */
 class MediaListViewModel(
     core: KanshiCoreInterface,
     default_category_name: String,
@@ -22,6 +23,7 @@ class MediaListViewModel(
     val media_list = MediaListStateHolder(core, runner, default_category_name)
     private val run_change: (() -> Unit) -> Unit = { change -> runner.launch(change) { media_list.reload() } }
     val media_details = MediaDetailsStateHolder(core, runner, media_list::reload)
+    val affinities = AffinitiesStateHolder(core, runner)
     val category_changes = CategoryChanges(core, run_change)
     val hidden_media_changes = HiddenMediaChanges(core, run_change)
     private val download_runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
