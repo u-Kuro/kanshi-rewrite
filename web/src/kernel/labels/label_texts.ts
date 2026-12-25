@@ -227,6 +227,7 @@ export const LABEL_TEXTS = {
   filter_reset: 'Reset',
   filter_match_any_filter: 'Match Any Filter',
   filter_relative_seasons: 'Relative Seasons',
+  user_status_unseen: 'Unseen',
   filter_user_status: 'User Status',
   filter_shown_list: 'Shown List',
   feature_end_year: 'End Year',

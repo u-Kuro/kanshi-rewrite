@@ -40,7 +40,7 @@ const SWITCH_CHOICES = [
 type set_part_props = draft_part_props & {
   readonly options: readonly string[];
   /** Names an option whose value is not readable as it is. */
-  readonly option_label?: ((value: string) => string) | undefined;
+  readonly option_label?: (value: string) => string;
   /** For a set that only names things, where including and excluding mean nothing. */
   readonly is_choice_hidden?: boolean;
 };

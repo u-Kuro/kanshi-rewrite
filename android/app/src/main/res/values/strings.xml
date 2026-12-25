@@ -144,6 +144,7 @@
     <string name="filter_reset">Reset</string>
     <string name="filter_match_any_filter">Match Any Filter</string>
     <string name="filter_relative_seasons">Relative Seasons</string>
+    <string name="user_status_unseen">Unseen</string>
     <string name="filter_user_status">User Status</string>
     <string name="filter_shown_list">Shown List</string>
     <string name="feature_end_year">End Year</string>

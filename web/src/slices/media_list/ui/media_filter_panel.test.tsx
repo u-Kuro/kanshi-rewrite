@@ -6,6 +6,7 @@ import { create_default_media_filters } from '../core/media_filter_defaults';
 import type { media_filter_record } from '../core/media_filter_record';
 import { filters_with, range_choice, set_choice } from '../core/media_filter_subject_test_support';
 import { MediaFilterPanel } from './media_filter_panel';
+import { USER_STATUS_NOT_ON_LIST } from '../core/media_filter_constants';
 
 interface panel_handle {
   readonly view: HTMLElement;
@@ -13,10 +14,10 @@ interface panel_handle {
   readonly press: (...labels: readonly label_key[]) => void;
 }
 
-function use_panel(stored_filters: media_filter_record, act: (panel: panel_handle) => void): void {
+function use_panel(stored_filters: media_filter_record, act: (panel: panel_handle) => void, offered_values: readonly string[] = ['Action', 'Drama']): void {
   const applied: media_filter_record[] = [];
   read_from_mounted_view(
-    () => <MediaFilterPanel filters={stored_filters} value_options={() => ['Action', 'Drama']} on_apply={(filters) => applied.push(filters)} />,
+    () => <MediaFilterPanel filters={stored_filters} value_options={() => offered_values} on_apply={(filters) => applied.push(filters)} />,
     (view) => act({ view, applied, press: (...labels) => labels.forEach((label) => press_labelled_button(view, label)) }),
   );
 }
@@ -41,6 +42,17 @@ describe('the media filter panel', () => {
         }),
       ]);
     });
+  });
+
+  test('reads the not-on-list user status as Unseen', () => {
+    use_panel(
+      create_default_media_filters(),
+      ({ view, press }) => {
+        press('filter_user_status');
+        expect(view.textContent).toContain(resolve_label('user_status_unseen'));
+      },
+      [USER_STATUS_NOT_ON_LIST],
+    );
   });
 
   test('cannot apply a range with one edge and says why', () => {
