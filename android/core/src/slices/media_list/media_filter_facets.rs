@@ -6,7 +6,7 @@ use super::media_filter_context::MediaFilterContext;
 use super::media_filter_relations::{anime_adapted_flag, next_sequel_flag, unseen_prequel_flag, unseen_progress_flag};
 use super::media_filter_relative_season::relative_season_values;
 use super::media_title_search::title_test;
-use crate::kernel::media_list_choices::{MediaFilterRecord, StudioRole};
+use crate::kernel::media_list_choices::MediaFilterRecord;
 use crate::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE};
 use crate::slices::user_list::USER_LIST_ENTRY_TABLE;
 
@@ -19,11 +19,10 @@ fn listed(table: &str, column: &str) -> SqlFragment {
     SqlFragment::plain(format!("SELECT {column} FROM {table} WHERE media_id = e.media_id"))
 }
 
-fn studios_of_role(role: StudioRole) -> SqlFragment {
+fn studios_listed(is_main: bool) -> SqlFragment {
     let mut studios = listed(MEDIA_STUDIO_TABLE, "name");
-    if role == StudioRole::MainOnly {
-        studios.text.push_str(" AND is_main = 1");
-    }
+    studios.text.push_str(" AND is_main = ");
+    studios.text.push_str(if is_main { "1" } else { "0" });
     studios
 }
 
@@ -59,8 +58,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         source,
         genres,
         tags,
-        studios,
-        studio_role,
+        main_studios,
+        credited_studios,
         user_status,
         episodes,
         chapters,
@@ -93,7 +92,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         (source, own_column("source")),
         (genres, listed(MEDIA_GENRE_TABLE, "genre")),
         (tags, listed(MEDIA_TAG_TABLE, "name")),
-        (studios, studios_of_role(*studio_role)),
+        (main_studios, studios_listed(true)),
+        (credited_studios, studios_listed(false)),
         (relative_seasons, relative_season_values(context.reference_season_index)),
         (user_status, user_status_value()),
     ] {

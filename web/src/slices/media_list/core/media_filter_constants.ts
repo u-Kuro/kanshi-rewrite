@@ -1,6 +1,5 @@
 import { MEDIA_FORMAT, MEDIA_RELATION_TYPE, MEDIA_RELEASE_STATUS } from '../../../kernel';
 import { USER_LIST_STATUSES } from '../../user_list';
-export { STUDIO_ROLE_ANY_CREDITED, STUDIO_ROLE_MAIN_ONLY, STUDIO_ROLES } from '../../../kernel';
 
 // The relative season choices of the old app (work/notes/workers_media_filters.md items 8 and 12): the values of the relative_seasons facet.
 export const RELATIVE_SEASON_CURRENT = 'current_season';

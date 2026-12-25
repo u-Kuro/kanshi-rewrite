@@ -1,6 +1,7 @@
 import { type number_condition, type set_condition, type switch_condition } from '../../../kernel';
 import type { media_entry_record } from '../../catalog';
-import { STUDIO_ROLE_ANY_CREDITED, UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
+import { UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
+import { list_credited_studio_names, list_main_studio_names, list_tag_names } from './media_entry_names';
 import type { media_filter_context } from './media_filter_context';
 import { list_relative_seasons } from './media_filter_relative_season';
 import { has_anime_adaptation, has_unseen_prequel, has_unseen_progress, is_next_sequel } from './media_filter_relations';
@@ -32,23 +33,21 @@ function single_entry_value_or_null(entry_value: string | null): readonly string
   return entry_value === null ? null : [entry_value];
 }
 
-type media_studio = media_entry_record['studios'][number];
-
-function list_studios_of_role(subject: media_filter_subject, studio_role: media_filter_record['studio_role']): readonly media_studio[] {
-  return studio_role === STUDIO_ROLE_ANY_CREDITED ? subject.entry.studios : subject.entry.studios.filter((studio) => studio.is_main);
-}
-
 /** The user's score for the Score filter. A media that is not on the list and an entry without a score (0) both read as unknown (null). */
 function read_scored_user_score_or_null(subject: media_filter_subject): number | null {
   const user_entry = subject.user_entry;
   return user_entry === null || user_entry.score === UNSCORED_USER_SCORE ? null : user_entry.score;
 }
 
-function single_value_facet(condition_of: set_facet['condition_of'], value_of: (entry: media_entry_record) => string | null): set_facet {
-  return { condition_of, values_of: ({ subject }) => single_entry_value_or_null(value_of(subject.entry)) };
+function entry_facet(condition_of: set_facet['condition_of'], list_values: (entry: media_entry_record) => readonly string[] | null): set_facet {
+  return { condition_of, values_of: ({ subject }) => list_values(subject.entry) };
 }
 
-/** Set facets. Most read the hot record; the studio facet the studio role, the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
+function single_value_facet(condition_of: set_facet['condition_of'], value_of: (entry: media_entry_record) => string | null): set_facet {
+  return entry_facet(condition_of, (entry) => single_entry_value_or_null(value_of(entry)));
+}
+
+/** Set facets. Most read the hot record; the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
 export const SET_FACETS: readonly set_facet[] = [
   { condition_of: (filters) => filters.type, values_of: ({ subject }) => [subject.entry.type] },
   single_value_facet((filters) => filters.format, (entry) => entry.format),
@@ -56,9 +55,10 @@ export const SET_FACETS: readonly set_facet[] = [
   single_value_facet((filters) => filters.country_of_origin, (entry) => entry.country_of_origin),
   single_value_facet((filters) => filters.season, (entry) => entry.season),
   single_value_facet((filters) => filters.source, (entry) => entry.source),
-  { condition_of: (filters) => filters.genres, values_of: ({ subject }) => subject.entry.genres },
-  { condition_of: (filters) => filters.tags, values_of: ({ subject }) => subject.entry.tags.map((tag) => tag.name) },
-  { condition_of: (filters) => filters.studios, values_of: ({ subject, filters }) => list_studios_of_role(subject, filters.studio_role).map((studio) => studio.name) },
+  entry_facet((filters) => filters.genres, (entry) => entry.genres),
+  entry_facet((filters) => filters.tags, list_tag_names),
+  entry_facet((filters) => filters.main_studios, list_main_studio_names),
+  entry_facet((filters) => filters.credited_studios, list_credited_studio_names),
   { condition_of: (filters) => filters.relative_seasons, values_of: ({ subject, context }) => list_relative_seasons(subject.entry, context) },
   { condition_of: (filters) => filters.user_status, values_of: ({ subject }) => [subject.user_entry?.list_status ?? USER_STATUS_NOT_ON_LIST] },
 ];

@@ -21,6 +21,6 @@ mod number_range;
 pub use filter_condition::{
     NumberCondition, SetAction, SetCondition, SetMode, SwitchCondition, SwitchState, TextCondition,
 };
-pub use media_filter_record::{MediaFilterRecord, StudioRole};
+pub use media_filter_record::MediaFilterRecord;
 pub use media_sort_choice::{MediaSortChoice, SortDirection, SortKey};
 pub use number_range::{NumberBound, NumberBoundMode, NumberRange, NumberSpan, NumberSpanMode};

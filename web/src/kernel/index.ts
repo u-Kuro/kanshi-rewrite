@@ -238,7 +238,6 @@ export {
   SORT_KEY_USER_SCORE,
   SORT_KEY_WEIGHTED_SCORE,
 } from './media_list_choices/media_sort_choice_constants';
-export { STUDIO_ROLE_ANY_CREDITED, STUDIO_ROLE_MAIN_ONLY, STUDIO_ROLES } from './media_list_choices/studio_role_constants';
 export {
   create_off_set_condition,
   create_off_number_condition,

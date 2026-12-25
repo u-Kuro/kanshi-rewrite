@@ -1,6 +1,5 @@
 import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, CONDITION_KIND_TEXT, FILTER_CHOICE_ANY, SET_ACTION_INCLUDE } from '../filter_condition/filter_condition_constants';
 import { type number_condition, type set_condition, type switch_condition, type text_condition } from '../filter_condition/filter_condition_schema';
-import { STUDIO_ROLE_ANY_CREDITED } from './studio_role_constants';
 import type { media_filter_record } from './media_filter_record';
 
 export function create_off_set_condition(): set_condition {
@@ -32,8 +31,8 @@ export function create_default_media_filters(): media_filter_record {
     source: create_off_set_condition(),
     genres: create_off_set_condition(),
     tags: create_off_set_condition(),
-    studios: create_off_set_condition(),
-    studio_role: STUDIO_ROLE_ANY_CREDITED,
+    main_studios: create_off_set_condition(),
+    credited_studios: create_off_set_condition(),
     user_status: create_off_set_condition(),
     shown_list: create_off_set_condition(),
     episodes: create_off_number_condition(),

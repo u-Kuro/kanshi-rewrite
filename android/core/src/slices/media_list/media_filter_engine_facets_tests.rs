@@ -32,7 +32,7 @@ fn a_tag_filter_reads_every_tag_name() {
 }
 
 #[test]
-fn the_studio_role_decides_whether_a_supporting_credit_counts() {
+fn main_and_credited_studios_are_separate_filters() {
     let scratch = ScratchDirectory::new("facet-studios");
     let subjects = vec![
         subject(1, json!({ "studios": [studio("alpha", true), studio("beta", false)] })),
@@ -40,26 +40,25 @@ fn the_studio_role_decides_whether_a_supporting_credit_counts() {
         subject(3, json!({ "studios": [studio("alpha", false)] })),
         subject(4, json!({})),
     ];
-    let main = "main_only";
     Library::new(&scratch, subjects).check(&[
+        ("main beta", json!({ "main_studios": include(&["beta"]) }), &[2]),
+        ("credited beta", json!({ "credited_studios": include(&["beta"]) }), &[1]),
+        ("main alpha", json!({ "main_studios": include(&["alpha"]) }), &[1]),
         (
-            "main beta",
-            json!({ "studio_role": main, "studios": include(&["beta"]) }),
-            &[2],
+            "credited alpha",
+            json!({ "credited_studios": include(&["alpha"]) }),
+            &[3],
         ),
-        ("any beta", json!({ "studios": include(&["beta"]) }), &[1, 2]),
-        (
-            "main alpha",
-            json!({ "studio_role": main, "studios": include(&["alpha"]) }),
-            &[1],
-        ),
-        ("any alpha", json!({ "studios": include(&["alpha"]) }), &[1, 3]),
         (
             "not main alpha",
-            json!({ "studio_role": main, "studios": exclude(&["alpha"]) }),
+            json!({ "main_studios": exclude(&["alpha"]) }),
             &[2, 3, 4],
         ),
-        ("no alpha", json!({ "studios": exclude(&["alpha"]) }), &[2, 4]),
+        (
+            "not credited alpha",
+            json!({ "credited_studios": exclude(&["alpha"]) }),
+            &[1, 2, 4],
+        ),
     ]);
 }
 

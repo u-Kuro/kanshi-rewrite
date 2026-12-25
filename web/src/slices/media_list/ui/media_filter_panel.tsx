@@ -1,10 +1,10 @@
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, FILTER_FIELD_LABEL_KEYS, create_default_media_filters, is_filter_condition_active, resolve_label, type condition_draft } from '../../../kernel';
-import { ChoiceRow, NumberPart, SetPart, SwitchPart } from '../../../kernel/view/condition_parts';
+import { NumberPart, SetPart, SwitchPart } from '../../../kernel/view/condition_parts';
 import { build_media_filters, is_number_draft_valid, read_draft_condition, read_media_filter_drafts, type media_filter_drafts } from '../core/media_filter_drafts';
 import { CONDITION_FILTER_FIELD_NAMES, is_set_filter_field, read_filter_field_kind, type condition_filter_field_name, type set_filter_field_name } from '../core/media_filter_field_lists';
 import type { media_filter_record } from '../core/media_filter_record';
-import { MEDIA_FILTER_PANEL_CLASS_NAMES, STUDIO_ROLE_CHOICES } from './media_filter_panel_constants';
+import { MEDIA_FILTER_PANEL_CLASS_NAMES } from './media_filter_panel_constants';
 import './media_filter_panel.scss';
 
 export interface media_filter_panel_props {
@@ -18,7 +18,6 @@ interface filter_section_props {
   readonly drafts: media_filter_drafts;
   readonly value_options: media_filter_panel_props['value_options'];
   readonly on_change: (field_name: condition_filter_field_name, changes: Partial<condition_draft>) => void;
-  readonly on_choose_studio_role: (studio_role: media_filter_drafts['studio_role']) => void;
 }
 
 /** One filter. Its widgets exist only while it is open, since the studio and tag lists are very long. */
@@ -42,9 +41,6 @@ function FilterSection(props: filter_section_props) {
       <Show when={is_open()}>
         <Switch>
           <Match when={condition_kind() === CONDITION_KIND_SET}>
-            <Show when={props.field_name === 'studios'}>
-              <ChoiceRow choices={STUDIO_ROLE_CHOICES} selected={props.drafts.studio_role} on_choose={(picked) => props.on_choose_studio_role(picked)} />
-            </Show>
             <SetPart draft={draft()} on_change={change_draft} options={offered_values()} />
           </Match>
           <Match when={condition_kind() === CONDITION_KIND_NUMBER}>
@@ -83,7 +79,6 @@ export function MediaFilterPanel(props: media_filter_panel_props) {
             drafts={drafts()}
             value_options={props.value_options}
             on_change={change_condition}
-            on_choose_studio_role={(studio_role) => set_drafts((current) => ({ ...current, studio_role }))}
           />
         )}
       </For>

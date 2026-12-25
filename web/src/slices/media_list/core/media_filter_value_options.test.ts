@@ -22,7 +22,8 @@ describe('the values a set filter offers', () => {
     { field_name: 'country_of_origin', offered: ['KR'] },
     { field_name: 'genres', offered: ['Action', 'Drama'] },
     { field_name: 'tags', offered: ['Magic', 'Robots'] },
-    { field_name: 'studios', offered: ['Ashi', 'Bones'] },
+    { field_name: 'main_studios', offered: ['Bones'] },
+    { field_name: 'credited_studios', offered: ['Ashi'] },
   ] as const)('are each library value of $field_name once, in name order', ({ field_name, offered }) => {
     expect(list_set_filter_values(field_name, LIBRARY)).toStrictEqual(offered);
   });

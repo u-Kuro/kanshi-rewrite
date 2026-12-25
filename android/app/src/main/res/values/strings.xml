@@ -147,8 +147,6 @@
     <string name="filter_shown_list">Shown List</string>
     <string name="feature_end_year">End Year</string>
     <string name="feature_has_trailer">Has Trailer</string>
-    <string name="studio_role_main_only">Main Only</string>
-    <string name="studio_role_any_credited">Any Credited</string>
     <string name="feature_relations">Relations</string>
     <string name="feature_studios_main">Main Studios</string>
     <string name="feature_studios_credited">Credited Studios</string>

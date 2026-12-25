@@ -4,6 +4,7 @@ import { USER_LIST_STATUS_VALUES } from '../../user_list';
 import { RELATIVE_SEASONS, SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import type { media_filter_subject } from './media_filter_subject';
 import type { set_filter_field_name } from './media_filter_field_lists';
+import { list_credited_studio_names, list_main_studio_names, list_tag_names } from './media_entry_names';
 
 /** The set fields whose values are a closed vocabulary, offered whether or not the library holds them. */
 const FIXED_VALUE_OPTIONS = {
@@ -25,8 +26,9 @@ type library_value_reader = (entry: media_entry_record) => string | readonly str
 const LIBRARY_VALUE_READERS: Readonly<Record<library_value_field_name, library_value_reader>> = {
   country_of_origin: (entry) => entry.country_of_origin ?? [],
   genres: (entry) => entry.genres,
-  tags: (entry) => entry.tags.map((tag) => tag.name),
-  studios: (entry) => entry.studios.map((studio) => studio.name),
+  tags: list_tag_names,
+  main_studios: list_main_studio_names,
+  credited_studios: list_credited_studio_names,
 };
 
 function is_library_value_field(field_name: set_filter_field_name): field_name is library_value_field_name {

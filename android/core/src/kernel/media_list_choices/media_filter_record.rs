@@ -3,8 +3,6 @@ use serde::{Deserialize, Serialize};
 
 use super::filter_condition::{NumberCondition, SetCondition, SwitchCondition, TextCondition};
 
-wire_enum!(StudioRole { AnyCredited = "any_credited", MainOnly = "main_only" });
-
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MediaFilterRecord {
@@ -19,8 +17,8 @@ pub struct MediaFilterRecord {
     pub source: SetCondition,
     pub genres: SetCondition,
     pub tags: SetCondition,
-    pub studios: SetCondition,
-    pub studio_role: StudioRole,
+    pub main_studios: SetCondition,
+    pub credited_studios: SetCondition,
     pub user_status: SetCondition,
     pub shown_list: SetCondition,
     pub episodes: NumberCondition,

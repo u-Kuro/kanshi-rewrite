@@ -21,7 +21,6 @@ interface record_case {
 }
 
 const SURPLUS_FACET_NAME = 'fixture surplus facet';
-const UNKNOWN_STUDIO_ROLE_NAME = 'fixture unknown studio role';
 const LEFT_OUT_FIELD_NAME: media_filter_field_name = 'user_status';
 const CHANGED_VALUE = 'fixture changed value';
 
@@ -35,7 +34,6 @@ const RECORD_CASES: readonly record_case[] = [
   { label: 'a missing facet is rejected', candidate: default_filters_without(LEFT_OUT_FIELD_NAME), is_accepted: false },
   { label: 'a number condition in a set facet is rejected', candidate: default_filters_with({ genres: ACTIVE_NUMBER_CONDITION }), is_accepted: false },
   { label: 'a set condition in a text facet is rejected', candidate: default_filters_with({ title: ACTIVE_SET_CONDITION }), is_accepted: false },
-  { label: 'an unknown studio role is rejected', candidate: default_filters_with({ studio_role: UNKNOWN_STUDIO_ROLE_NAME }), is_accepted: false },
 ];
 
 describe('media filter record', () => {

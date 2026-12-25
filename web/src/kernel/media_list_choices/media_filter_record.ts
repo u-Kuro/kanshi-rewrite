@@ -1,6 +1,5 @@
 import * as valibot from 'valibot';
 import { number_condition_schema, set_condition_schema, switch_condition_schema, text_condition_schema } from '../filter_condition/filter_condition_schema';
-import { STUDIO_ROLES } from './studio_role_constants';
 
 /**
  * Every filter of the media list as one record. Each facet holds one condition of the kind its widget needs (work/design/filters.md section 2).
@@ -18,8 +17,8 @@ export const media_filter_record_schema = valibot.strictObject({
   source: set_condition_schema,
   genres: set_condition_schema,
   tags: set_condition_schema,
-  studios: set_condition_schema,
-  studio_role: valibot.picklist(STUDIO_ROLES),
+  main_studios: set_condition_schema,
+  credited_studios: set_condition_schema,
   user_status: set_condition_schema,
   shown_list: set_condition_schema,
   episodes: number_condition_schema,

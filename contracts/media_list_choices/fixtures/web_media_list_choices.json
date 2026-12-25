@@ -58,13 +58,18 @@
       "mode": "any",
       "values": []
     },
-    "studios": {
+    "main_studios": {
       "condition_kind": "set",
       "action": "include",
       "mode": "any",
       "values": []
     },
-    "studio_role": "any_credited",
+    "credited_studios": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
     "user_status": {
       "condition_kind": "set",
       "action": "include",

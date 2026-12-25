@@ -18,8 +18,6 @@ import {
   RELATIVE_SEASON_NEXT,
   RELATIVE_SEASON_PREVIOUS,
   RELATIVE_SEASONS,
-  STUDIO_ROLE_ANY_CREDITED,
-  STUDIO_ROLE_MAIN_ONLY,
 } from './media_filter_constants';
 import { create_media_filter_context } from './media_filter_context';
 import type { media_filter_record } from './media_filter_record';
@@ -55,24 +53,24 @@ const TAG_SUBJECTS: readonly media_filter_subject[] = [
   make_subject({ media_id: TAG_NONE_ID }),
 ];
 
-// Studio fixture: alpha mains and beta supports, beta alone as main, alpha alone as support, no studios.
+// Studio fixture: alpha mains and beta is credited, beta alone as main, alpha alone as credited, no studios.
 const STUDIO_BOTH_ID = 1;
 const STUDIO_BETA_MAIN_ID = 2;
-const STUDIO_ALPHA_SUPPORT_ID = 3;
+const STUDIO_ALPHA_CREDITED_ID = 3;
 const STUDIO_NONE_ID = 4;
 const STUDIO_NAME_ALPHA = 'fixture studio alpha';
 const STUDIO_NAME_BETA = 'fixture studio beta';
 const ALPHA_MAIN_STUDIO: fixture_studio = { name: STUDIO_NAME_ALPHA, is_main: true, is_animation_studio: true };
-const ALPHA_SUPPORT_STUDIO: fixture_studio = { ...ALPHA_MAIN_STUDIO, is_main: false };
+const ALPHA_CREDITED_STUDIO: fixture_studio = { ...ALPHA_MAIN_STUDIO, is_main: false };
 const BETA_MAIN_STUDIO: fixture_studio = { name: STUDIO_NAME_BETA, is_main: true, is_animation_studio: true };
-const BETA_SUPPORT_STUDIO: fixture_studio = { ...BETA_MAIN_STUDIO, is_main: false };
+const BETA_CREDITED_STUDIO: fixture_studio = { ...BETA_MAIN_STUDIO, is_main: false };
 const ALPHA_STUDIO_NAMES: readonly string[] = [STUDIO_NAME_ALPHA];
 const BETA_STUDIO_NAMES: readonly string[] = [STUDIO_NAME_BETA];
 
 const STUDIO_SUBJECTS: readonly media_filter_subject[] = [
-  make_subject({ media_id: STUDIO_BOTH_ID, studios: [ALPHA_MAIN_STUDIO, BETA_SUPPORT_STUDIO] }),
+  make_subject({ media_id: STUDIO_BOTH_ID, studios: [ALPHA_MAIN_STUDIO, BETA_CREDITED_STUDIO] }),
   make_subject({ media_id: STUDIO_BETA_MAIN_ID, studios: [BETA_MAIN_STUDIO] }),
-  make_subject({ media_id: STUDIO_ALPHA_SUPPORT_ID, studios: [ALPHA_SUPPORT_STUDIO] }),
+  make_subject({ media_id: STUDIO_ALPHA_CREDITED_ID, studios: [ALPHA_CREDITED_STUDIO] }),
   make_subject({ media_id: STUDIO_NONE_ID }),
 ];
 
@@ -80,8 +78,8 @@ function filters_for_tags(tag_action: set_condition['action'], tag_names: readon
   return filters_with({ tags: set_choice(tag_action, tag_names) });
 }
 
-function filters_for_studios(credit_scope: media_filter_record['studio_role'], studio_action: set_condition['action'], studio_names: readonly string[]): media_filter_record {
-  return filters_with({ studio_role: credit_scope, studios: set_choice(studio_action, studio_names) });
+function filters_for_studios(field_name: 'main_studios' | 'credited_studios', studio_action: set_condition['action'], studio_names: readonly string[]): media_filter_record {
+  return filters_with({ [field_name]: set_choice(studio_action, studio_names) });
 }
 
 function register_facet_cases(group_name: string, group_subjects: readonly media_filter_subject[], group_cases: Readonly<Record<string, facet_case_entry>>): void {
@@ -100,14 +98,14 @@ const TAG_CASES: Readonly<Record<string, facet_case_entry>> = {
   exclude_second_tag: [[TAG_FIRST_ONLY_ID, TAG_NONE_ID], filters_for_tags(SET_ACTION_EXCLUDE, SECOND_TAG_NAMES)],
 };
 
-// The studio role decides whether a supporting credit counts.
+// Main Studios reads only main studios and Credited Studios reads only the others.
 const STUDIO_CASES: Readonly<Record<string, facet_case_entry>> = {
-  main_only_include_beta_skips_the_entry_where_beta_only_supports: [[STUDIO_BETA_MAIN_ID], filters_for_studios(STUDIO_ROLE_MAIN_ONLY, SET_ACTION_INCLUDE, BETA_STUDIO_NAMES)],
-  any_credited_include_beta_counts_a_supporting_credit: [[STUDIO_BOTH_ID, STUDIO_BETA_MAIN_ID], filters_for_studios(STUDIO_ROLE_ANY_CREDITED, SET_ACTION_INCLUDE, BETA_STUDIO_NAMES)],
-  main_only_include_alpha_skips_the_entry_where_alpha_only_supports: [[STUDIO_BOTH_ID], filters_for_studios(STUDIO_ROLE_MAIN_ONLY, SET_ACTION_INCLUDE, ALPHA_STUDIO_NAMES)],
-  any_credited_include_alpha_counts_a_supporting_credit: [[STUDIO_BOTH_ID, STUDIO_ALPHA_SUPPORT_ID], filters_for_studios(STUDIO_ROLE_ANY_CREDITED, SET_ACTION_INCLUDE, ALPHA_STUDIO_NAMES)],
-  main_only_exclude_alpha_keeps_the_entry_where_alpha_only_supports: [[STUDIO_BETA_MAIN_ID, STUDIO_ALPHA_SUPPORT_ID, STUDIO_NONE_ID], filters_for_studios(STUDIO_ROLE_MAIN_ONLY, SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
-  any_credited_exclude_alpha_drops_a_supporting_credit_too: [[STUDIO_BETA_MAIN_ID, STUDIO_NONE_ID], filters_for_studios(STUDIO_ROLE_ANY_CREDITED, SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
+  main_include_beta: [[STUDIO_BETA_MAIN_ID], filters_for_studios('main_studios', SET_ACTION_INCLUDE, BETA_STUDIO_NAMES)],
+  credited_include_beta: [[STUDIO_BOTH_ID], filters_for_studios('credited_studios', SET_ACTION_INCLUDE, BETA_STUDIO_NAMES)],
+  main_include_alpha: [[STUDIO_BOTH_ID], filters_for_studios('main_studios', SET_ACTION_INCLUDE, ALPHA_STUDIO_NAMES)],
+  credited_include_alpha: [[STUDIO_ALPHA_CREDITED_ID], filters_for_studios('credited_studios', SET_ACTION_INCLUDE, ALPHA_STUDIO_NAMES)],
+  main_exclude_alpha: [[STUDIO_BETA_MAIN_ID, STUDIO_ALPHA_CREDITED_ID, STUDIO_NONE_ID], filters_for_studios('main_studios', SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
+  credited_exclude_alpha: [[STUDIO_BOTH_ID, STUDIO_BETA_MAIN_ID, STUDIO_NONE_ID], filters_for_studios('credited_studios', SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
 };
 
 // Season fixture against the spring 2026 clock: ids 1 to 8 have a season the filter can place, ids 9 to 11 do not.
@@ -218,5 +216,5 @@ describe('clock month to reference season', () => {
 });
 
 register_facet_cases('tag facet', TAG_SUBJECTS, TAG_CASES);
-register_facet_cases('studio facet with the studio role', STUDIO_SUBJECTS, STUDIO_CASES);
+register_facet_cases('main and credited studio facets', STUDIO_SUBJECTS, STUDIO_CASES);
 register_facet_cases('relative season facet', SEASON_SUBJECTS, SEASON_CASES);

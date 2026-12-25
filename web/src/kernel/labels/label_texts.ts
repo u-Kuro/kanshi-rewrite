@@ -234,8 +234,6 @@ export const LABEL_TEXTS = {
   feature_next_sequel: 'Next Sequel',
   feature_anime_adapted: 'Has Anime Adaptation',
   feature_unseen_progress: 'Has Unseen Progress',
-  studio_role_main_only: 'Main Only',
-  studio_role_any_credited: 'Any Credited',
 } as const satisfies Readonly<Record<string, string>>;
 export type label_key = keyof typeof LABEL_TEXTS;
 
