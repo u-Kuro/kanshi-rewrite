@@ -1,7 +1,7 @@
 import { MEDIA_FORMAT_VALUES, MEDIA_RELEASE_STATUS_VALUES, MEDIA_SEASON_VALUES, MEDIA_SOURCE_VALUES, MEDIA_TYPE_VALUES } from '../../../kernel';
 import type { media_entry_record } from '../../catalog';
 import { USER_LIST_STATUS_VALUES } from '../../user_list';
-import { RELATIVE_SEASONS, SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
+import { RELATIVE_SEASONS, SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import type { media_filter_subject } from './media_filter_subject';
 import { SET_FACET_FIELD_NAMES } from './media_filter_facets';
 import type { set_filter_field_name } from './media_filter_field_lists';
@@ -17,7 +17,7 @@ const FIXED_VALUE_OPTIONS = {
   relative_seasons: RELATIVE_SEASONS,
   source: MEDIA_SOURCE_VALUES,
   user_status: [...USER_LIST_STATUS_VALUES, USER_STATUS_NOT_ON_LIST],
-  shown_list: [SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED],
+  shown_list: [SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES],
 } satisfies Partial<Record<set_filter_field_name, readonly string[]>>;
 
 type library_value_field_name = Exclude<set_filter_field_name, keyof typeof FIXED_VALUE_OPTIONS>;

@@ -35,8 +35,8 @@ export const USER_STATUS_NOT_ON_LIST = 'NOT_ON_LIST';
 export const UNSCORED_USER_SCORE = 0;
 
 // The Shown List values that custom dislikes feed (D139): a title carries the first when no strong dislike matches it and the second when no mild one does.
-export const SHOWN_LIST_NON_CUSTOM_DISLIKED = 'Non-Custom-Disliked';
-export const SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED = 'Non-Custom-Semi-Disliked';
+export const SHOWN_LIST_NON_DISLIKES = 'Non-Dislikes';
+export const SHOWN_LIST_NON_MILD_DISLIKES = 'Non-Mild-Dislikes';
 
 // The relation switches (D169).
 export const PREQUEL_RELATION_TYPES: readonly string[] = [MEDIA_RELATION_TYPE.prequel];

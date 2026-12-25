@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { NUMBER_RANGE_MODE_INSIDE, SET_ACTION_EXCLUDE, SET_ACTION_INCLUDE, SET_MODE_ALL, type set_condition } from '../../../kernel';
 import { CUSTOM_DISLIKE_FIELDS, CUSTOM_DISLIKE_STRENGTH, type custom_dislike_record, type custom_dislike_strength } from '../../custom_dislikes';
-import { FIRST_CALENDAR_MONTH, SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED } from './media_filter_constants';
+import { FIRST_CALENDAR_MONTH, SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES } from './media_filter_constants';
 import { create_off_set_condition } from './media_filter_defaults';
 import { create_media_filter_context } from './media_filter_context';
 import { filter_media_subjects } from './media_filter_engine';
@@ -42,25 +42,25 @@ const OFF_FORMAT_DISLIKE = make_dislike(CUSTOM_DISLIKE_FIELDS.format, CUSTOM_DIS
 const BOTH_DISLIKES = [STRONG_ACTION_DISLIKE, MILD_SHORT_SERIES_DISLIKE];
 const ONLY_STRONG_DISLIKES = [STRONG_ACTION_DISLIKE];
 
-const NON_DISLIKED_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_CUSTOM_DISLIKED]);
-const NON_SEMI_DISLIKED_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED]);
-const BOTH_VALUES_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED], SET_MODE_ALL);
-const NOT_NON_DISLIKED_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_CUSTOM_DISLIKED]);
-const NOT_NON_SEMI_DISLIKED_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED]);
-const NOT_EITHER_VALUE_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED, SHOWN_LIST_NON_CUSTOM_DISLIKED]);
+const NON_DISLIKES_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_DISLIKES]);
+const NON_MILD_DISLIKES_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_MILD_DISLIKES]);
+const BOTH_VALUES_CHOICE = set_choice(SET_ACTION_INCLUDE, [SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES], SET_MODE_ALL);
+const NOT_NON_DISLIKES_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_DISLIKES]);
+const NOT_NON_MILD_DISLIKES_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_MILD_DISLIKES]);
+const NOT_EITHER_VALUE_CHOICE = set_choice(SET_ACTION_EXCLUDE, [SHOWN_LIST_NON_MILD_DISLIKES, SHOWN_LIST_NON_DISLIKES]);
 
 type shown_list_case = readonly [expected_passing_ids: readonly number[], shown_list_condition: set_condition, active_dislikes: readonly custom_dislike_record[]];
 
 const SHOWN_LIST_CASES: Readonly<Record<string, shown_list_case>> = {
-  'without dislikes every subject carries both values': [ALL_SUBJECT_IDS, NON_DISLIKED_CHOICE, []],
-  'a strong dislike removes its subjects from Non-Custom-Disliked': [[...MILDLY_DISLIKED_IDS, ...UNTOUCHED_IDS], NON_DISLIKED_CHOICE, BOTH_DISLIKES],
-  'a mild dislike removes its subjects from Non-Custom-Semi-Disliked': [[...STRONGLY_DISLIKED_IDS, ...UNTOUCHED_IDS], NON_SEMI_DISLIKED_CHOICE, BOTH_DISLIKES],
+  'without dislikes every subject carries both values': [ALL_SUBJECT_IDS, NON_DISLIKES_CHOICE, []],
+  'a strong dislike removes its subjects from Non-Dislikes': [[...MILDLY_DISLIKED_IDS, ...UNTOUCHED_IDS], NON_DISLIKES_CHOICE, BOTH_DISLIKES],
+  'a mild dislike removes its subjects from Non-Mild-Dislikes': [[...STRONGLY_DISLIKED_IDS, ...UNTOUCHED_IDS], NON_MILD_DISLIKES_CHOICE, BOTH_DISLIKES],
   'both values in all mode keep only the subjects no dislike marks': [UNTOUCHED_IDS, BOTH_VALUES_CHOICE, BOTH_DISLIKES],
-  'excluding Non-Custom-Disliked keeps the strongly disliked subjects': [STRONGLY_DISLIKED_IDS, NOT_NON_DISLIKED_CHOICE, BOTH_DISLIKES],
-  'a dislike whose condition is off marks no subject': [ALL_SUBJECT_IDS, NON_DISLIKED_CHOICE, [OFF_FORMAT_DISLIKE]],
+  'excluding Non-Dislikes keeps the strongly disliked subjects': [STRONGLY_DISLIKED_IDS, NOT_NON_DISLIKES_CHOICE, BOTH_DISLIKES],
+  'a dislike whose condition is off marks no subject': [ALL_SUBJECT_IDS, NON_DISLIKES_CHOICE, [OFF_FORMAT_DISLIKE]],
   'a Shown List condition that is off ignores the dislikes': [ALL_SUBJECT_IDS, create_off_set_condition(), BOTH_DISLIKES],
-  'an exclude choice is skipped while no dislike exists at all (D146)': [ALL_SUBJECT_IDS, NOT_NON_DISLIKED_CHOICE, []],
-  'excluding Non-Custom-Semi-Disliked is skipped while only a strong dislike exists': [ALL_SUBJECT_IDS, NOT_NON_SEMI_DISLIKED_CHOICE, ONLY_STRONG_DISLIKES],
+  'an exclude choice is skipped while no dislike exists at all (D146)': [ALL_SUBJECT_IDS, NOT_NON_DISLIKES_CHOICE, []],
+  'excluding Non-Mild-Dislikes is skipped while only a strong dislike exists': [ALL_SUBJECT_IDS, NOT_NON_MILD_DISLIKES_CHOICE, ONLY_STRONG_DISLIKES],
   'excluding both values keeps the strongly disliked subjects while only a strong dislike exists': [STRONGLY_DISLIKED_IDS, NOT_EITHER_VALUE_CHOICE, ONLY_STRONG_DISLIKES],
 };
 

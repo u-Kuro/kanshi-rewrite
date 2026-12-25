@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 
 use super::media_filter_constants::{
-    SHOWN_LIST_NON_CUSTOM_DISLIKED as NON_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED as NON_SEMI_DISLIKED,
+    SHOWN_LIST_NON_DISLIKES as NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES as NON_MILD_DISLIKES,
 };
 use super::media_filter_test_support::{Library, exclude, include, include_all, inside, subject, switch};
 use crate::slices::custom_dislikes::{ConditionKind, CustomDislikeField, CustomDislikeRecord, DislikeStrength};
@@ -38,28 +38,28 @@ fn the_shown_list_reads_the_custom_dislikes() {
     let strong_only = [strong_action];
     let all: &[u32] = &[1, 2, 3, 4, 5];
     let cases: [(&str, Value, &[CustomDislikeRecord], &[u32]); 10] = [
-        ("no dislikes", include(&[NON_DISLIKED]), &[], all),
-        ("strong", include(&[NON_DISLIKED]), &both, &[3, 4, 5]),
-        ("mild", include(&[NON_SEMI_DISLIKED]), &both, &[1, 2, 4, 5]),
+        ("no dislikes", include(&[NON_DISLIKES]), &[], all),
+        ("strong", include(&[NON_DISLIKES]), &both, &[3, 4, 5]),
+        ("mild", include(&[NON_MILD_DISLIKES]), &both, &[1, 2, 4, 5]),
         (
             "both values",
-            include_all(&[NON_DISLIKED, NON_SEMI_DISLIKED]),
+            include_all(&[NON_DISLIKES, NON_MILD_DISLIKES]),
             &both,
             &[4, 5],
         ),
-        ("strongly disliked", exclude(&[NON_DISLIKED]), &both, &[1, 2]),
+        ("strongly disliked", exclude(&[NON_DISLIKES]), &both, &[1, 2]),
         (
             "off dislike",
-            include(&[NON_DISLIKED]),
+            include(&[NON_DISLIKES]),
             std::slice::from_ref(&off_format),
             all,
         ),
         ("off shown list", include(&[]), &both, all),
-        ("skipped exclude", exclude(&[NON_DISLIKED]), &[], all),
-        ("skipped mild exclude", exclude(&[NON_SEMI_DISLIKED]), &strong_only, all),
+        ("skipped exclude", exclude(&[NON_DISLIKES]), &[], all),
+        ("skipped mild exclude", exclude(&[NON_MILD_DISLIKES]), &strong_only, all),
         (
             "one skipped of two",
-            exclude(&[NON_SEMI_DISLIKED, NON_DISLIKED]),
+            exclude(&[NON_MILD_DISLIKES, NON_DISLIKES]),
             &strong_only,
             &[1, 2],
         ),
@@ -82,7 +82,7 @@ fn every_dislike_field_is_a_filter_field() {
         let dislikes = [dislike(*field, DislikeStrength::Strong, condition)];
         library.check_with_dislikes(
             &dislikes,
-            &[("unmarked", json!({ "shown_list": include(&[NON_DISLIKED]) }), &[1])],
+            &[("unmarked", json!({ "shown_list": include(&[NON_DISLIKES]) }), &[1])],
         );
     }
 }

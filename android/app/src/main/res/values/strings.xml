@@ -129,8 +129,8 @@
     <string name="feature_licensed">Licensed</string>
     <string name="feature_favourites">Favourites</string>
     <string name="custom_dislikes_empty">No custom dislikes</string>
-    <string name="custom_dislike_strong_group">Custom-Disliked</string>
-    <string name="custom_dislike_mild_group">Custom-Semi-Disliked</string>
+    <string name="custom_dislike_strong_group">Dislikes</string>
+    <string name="custom_dislike_mild_group">Mild-Dislikes</string>
     <string name="remove_dislike">Remove</string>
     <string name="condition_all_of">All Of</string>
     <string name="condition_none_of">None Of</string>

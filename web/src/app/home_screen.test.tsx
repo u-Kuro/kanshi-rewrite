@@ -11,7 +11,7 @@ import { create_airing_refreshing } from './airing_refreshing';
 import { begin_catalog_import, INITIAL_DATA_RECORD_KINDS, CATALOG_STORE_KINDS, media_entry_details_record_schema, media_entry_record_schema } from '../slices/catalog';
 import { ensure_category_list, read_category_list, set_category_media_filters, set_category_sort_choice } from '../slices/categories';
 import { CUSTOM_DISLIKE_FIELDS, CUSTOM_DISLIKE_STRENGTH, read_custom_dislikes, save_custom_dislike } from '../slices/custom_dislikes';
-import { create_default_media_filters, SHOWN_LIST_NON_CUSTOM_DISLIKED } from '../slices/media_list';
+import { create_default_media_filters, SHOWN_LIST_NON_DISLIKES } from '../slices/media_list';
 import { AFFINITY_KINDS, replace_recommendations } from '../slices/recommendations';
 import { create_test_startup, TEST_PAGE_ADDRESS } from './catalog_startup_test_support';
 import { create_entry_refreshing } from './entry_refreshing';
@@ -188,7 +188,7 @@ test('custom dislikes offer the catalog values, and removing one brings its titl
   const marked_type = { condition_kind: CONDITION_KIND_SET, action: 'include', mode: 'any', values: ['ANIME'] } as const;
   await set_category_media_filters(database, DEFAULT_CATEGORY_ID, {
     ...create_default_media_filters(),
-    shown_list: { ...marked_type, values: [SHOWN_LIST_NON_CUSTOM_DISLIKED] },
+    shown_list: { ...marked_type, values: [SHOWN_LIST_NON_DISLIKES] },
   });
   await save_custom_dislike(database, { field_name: CUSTOM_DISLIKE_FIELDS.type, strength: CUSTOM_DISLIKE_STRENGTH.strong, condition: { ...marked_type, values: [...marked_type.values] } });
   const { container_element, dispose } = mount_view(() => <HomeScreen {...create_home_services(database)} />);

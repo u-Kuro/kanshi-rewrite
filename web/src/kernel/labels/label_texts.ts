@@ -2,6 +2,9 @@
 const TV_LABEL = 'TV';
 const OVA_LABEL = 'OVA';
 const ONA_LABEL = 'ONA';
+// The same word for two terms that change separately: the affinity kind and the strong custom dislike group.
+const AFFINITY_DISLIKES_LABEL = 'Dislikes';
+const CUSTOM_DISLIKES_GROUP_LABEL = 'Dislikes';
 
 export const LABEL_TEXTS = {
   // Entry
@@ -152,8 +155,8 @@ export const LABEL_TEXTS = {
   feature_start_year: 'Start Year',
   feature_licensed: 'Licensed',
   custom_dislikes_empty: 'No custom dislikes',
-  custom_dislike_strong_group: 'Custom-Disliked',
-  custom_dislike_mild_group: 'Custom-Semi-Disliked',
+  custom_dislike_strong_group: CUSTOM_DISLIKES_GROUP_LABEL,
+  custom_dislike_mild_group: 'Mild-Dislikes',
   remove_dislike: 'Remove',
   condition_all_of: 'All Of',
   condition_any_of: 'Any Of',
@@ -179,7 +182,7 @@ export const LABEL_TEXTS = {
   // Affinities
   affinities_view: 'Affinities',
   affinity_likes: 'Likes',
-  affinity_dislikes: 'Dislikes',
+  affinity_dislikes: AFFINITY_DISLIKES_LABEL,
   affinity_others: 'Others',
   affinity_mix: 'Mix',
   feature_genres: 'Genres',

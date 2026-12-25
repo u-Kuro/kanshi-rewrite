@@ -1,6 +1,6 @@
 //! The filter values of `media_filter_constants.ts` that the SQL has to name.
-pub(super) const SHOWN_LIST_NON_CUSTOM_DISLIKED: &str = "Non-Custom-Disliked";
-pub(super) const SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED: &str = "Non-Custom-Semi-Disliked";
+pub(super) const SHOWN_LIST_NON_DISLIKES: &str = "Non-Dislikes";
+pub(super) const SHOWN_LIST_NON_MILD_DISLIKES: &str = "Non-Mild-Dislikes";
 pub(super) const RELATIVE_SEASON_CURRENT: &str = "current_season";
 pub(super) const RELATIVE_SEASON_NEXT: &str = "next_season";
 pub(super) const RELATIVE_SEASON_PREVIOUS: &str = "previous_season";

@@ -1,6 +1,6 @@
 //! The Shown List filter fed by the custom dislikes, as `media_filter_shown_list.ts` does for the web (D139).
 use super::media_filter_clause::{Conditions, SqlFragment};
-use super::media_filter_constants::{SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED};
+use super::media_filter_constants::{SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES};
 use super::media_filter_context::MediaFilterContext;
 use super::media_filter_facets::media_filter_condition;
 use crate::kernel::media_list_choices::{MediaFilterRecord, SetAction, SetCondition, SwitchState};
@@ -75,13 +75,13 @@ pub(super) fn require_shown_list(
     // Excluding a value that every media carries would hide the whole list, so that choice is skipped (D146).
     if chosen.action == SetAction::Exclude {
         chosen.values.retain(|value| {
-            let is_carried_by_all = (strong.is_empty() && value.as_str() == SHOWN_LIST_NON_CUSTOM_DISLIKED)
-                || (mild.is_empty() && value.as_str() == SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED);
+            let is_carried_by_all = (strong.is_empty() && value.as_str() == SHOWN_LIST_NON_DISLIKES)
+                || (mild.is_empty() && value.as_str() == SHOWN_LIST_NON_MILD_DISLIKES);
             !is_carried_by_all
         });
     }
-    let strong_value = unmarked(SHOWN_LIST_NON_CUSTOM_DISLIKED, strong);
-    let mild_value = unmarked(SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED, mild);
+    let strong_value = unmarked(SHOWN_LIST_NON_DISLIKES, strong);
+    let mild_value = unmarked(SHOWN_LIST_NON_MILD_DISLIKES, mild);
     let mut parameters = strong_value.parameters;
     parameters.extend(mild_value.parameters);
     conditions.require_set(

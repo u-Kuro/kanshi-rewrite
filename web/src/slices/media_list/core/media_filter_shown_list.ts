@@ -1,5 +1,5 @@
 import { SET_ACTION_EXCLUDE, type set_condition } from '../../../kernel';
-import { SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED } from './media_filter_constants';
+import { SHOWN_LIST_NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES } from './media_filter_constants';
 import type { media_filter_context } from './media_filter_context';
 import { does_subject_pass_facet_conditions } from './media_filter_facet_pass';
 import type { media_filter_subject } from './media_filter_subject';
@@ -9,16 +9,16 @@ function is_subject_free_of_dislikes(dislike_filters: readonly media_filter_reco
   return !dislike_filters.some((dislike_filter) => does_subject_pass_facet_conditions(dislike_filter, subject, context));
 }
 
-/** The Shown List values one subject carries (D139): Non-Custom-Disliked when no strong dislike marks it, Non-Custom-Semi-Disliked when no mild dislike does. */
+/** The Shown List values one subject carries (D139): Non-Dislikes when no strong dislike marks it, Non-Mild-Dislikes when no mild dislike does. */
 export function list_shown_list_values(subject: media_filter_subject, context: media_filter_context): readonly string[] {
   return [
-    ...(is_subject_free_of_dislikes(context.strong_dislike_filters, subject, context) ? [SHOWN_LIST_NON_CUSTOM_DISLIKED] : []),
-    ...(is_subject_free_of_dislikes(context.mild_dislike_filters, subject, context) ? [SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED] : []),
+    ...(is_subject_free_of_dislikes(context.strong_dislike_filters, subject, context) ? [SHOWN_LIST_NON_DISLIKES] : []),
+    ...(is_subject_free_of_dislikes(context.mild_dislike_filters, subject, context) ? [SHOWN_LIST_NON_MILD_DISLIKES] : []),
   ];
 }
 
 /**
- * The old app skipped an exclude choice while no dislike of that kind existed (D146). With no strong dislike every title carries Non-Custom-Disliked,
+ * The old app skipped an exclude choice while no dislike of that kind existed (D146). With no strong dislike every title carries Non-Dislikes,
  * so excluding it would hide the whole list. An include choice needs no guard: with no dislikes every title carries the value and passes.
  */
 export function skip_unconfigured_exclusions(condition: set_condition, context: media_filter_context): set_condition {
@@ -26,8 +26,8 @@ export function skip_unconfigured_exclusions(condition: set_condition, context: 
     return condition;
   }
   const unconfigured_values = [
-    ...(context.strong_dislike_filters.length === 0 ? [SHOWN_LIST_NON_CUSTOM_DISLIKED] : []),
-    ...(context.mild_dislike_filters.length === 0 ? [SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED] : []),
+    ...(context.strong_dislike_filters.length === 0 ? [SHOWN_LIST_NON_DISLIKES] : []),
+    ...(context.mild_dislike_filters.length === 0 ? [SHOWN_LIST_NON_MILD_DISLIKES] : []),
   ];
   return { ...condition, values: condition.values.filter((shown_list_value) => !unconfigured_values.includes(shown_list_value)) };
 }
