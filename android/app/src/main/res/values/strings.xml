@@ -82,6 +82,8 @@
     <string name="media_fact_missing">N/A</string>
     <string name="media_score_mark">★</string>
     <string name="media_score_missing">\?</string>
+    <string name="media_volume_one">Vol</string>
+    <string name="media_volume_many">Vols</string>
     <string name="media_format_tv">TV</string>
     <string name="media_format_tv_short">TV Short</string>
     <string name="media_format_movie">Movie</string>

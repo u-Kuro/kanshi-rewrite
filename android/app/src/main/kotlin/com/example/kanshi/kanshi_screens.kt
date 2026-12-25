@@ -1,6 +1,7 @@
 package com.example.kanshi
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import com.example.kanshi.categories.category_screen
 import com.example.kanshi.kernel.failure_banner
 import com.example.kanshi.kernel.failure_message
 import com.example.kanshi.media_list.MediaListViewModel
+import com.example.kanshi.media_list.media_details_view
 import com.example.kanshi.media_list.media_list_screen
 
 private const val LISTS_SCREEN_KEY = "lists"
@@ -26,6 +28,7 @@ fun kanshi_screens(view_model: MediaListViewModel) {
     var is_category_screen_open by rememberSaveable { mutableStateOf(false) }
     val failure by view_model.runner.failure.collectAsStateWithLifecycle()
     val screen_states = rememberSaveableStateHolder()
+    val opened_details by view_model.media_details.state.collectAsStateWithLifecycle()
     Column(modifier = Modifier.fillMaxSize()) {
         failure?.let { shown_failure ->
             failure_banner(failure_message(shown_failure), R.string.close_action, view_model.runner::dismiss_failure)
@@ -37,7 +40,10 @@ fun kanshi_screens(view_model: MediaListViewModel) {
             }
         } else {
             screen_states.SaveableStateProvider(LISTS_SCREEN_KEY) {
-                media_list_screen(view_model) { is_category_screen_open = true }
+                Box {
+                    media_list_screen(view_model) { is_category_screen_open = true }
+                    opened_details?.let { media_details_view(it, view_model.media_details) }
+                }
             }
         }
     }

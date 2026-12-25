@@ -21,6 +21,7 @@ class MediaListViewModel(
     val runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
     val media_list = MediaListStateHolder(core, runner, default_category_name)
     private val run_change: (() -> Unit) -> Unit = { change -> runner.launch(change) { media_list.reload() } }
+    val media_details = MediaDetailsStateHolder(core, runner, media_list::reload)
     val category_changes = CategoryChanges(core, run_change)
     val hidden_media_changes = HiddenMediaChanges(core, run_change)
     private val download_runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))

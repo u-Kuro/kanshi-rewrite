@@ -1,5 +1,6 @@
 package com.example.kanshi.media_list
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +29,7 @@ import com.example.kanshi.kernel.screen_spacing
 private val smallest_card_width = 112.dp
 
 /** Width over height of an AniList cover. */
-private const val COVER_ASPECT_RATIO = 2f / 3f
+internal const val COVER_ASPECT_RATIO = 2f / 3f
 
 private const val TITLE_LINE_COUNT = 2
 
@@ -38,6 +39,7 @@ fun media_card_grid(
     cards: List<MediaCardItem>,
     category_id: String,
     page_index: UInt,
+    on_open: (UInt) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val grid_state = rememberSaveable(category_id, page_index.toInt(), saver = LazyGridState.Saver) {
@@ -52,14 +54,14 @@ fun media_card_grid(
         verticalArrangement = Arrangement.spacedBy(screen_spacing),
     ) {
         // An item key must fit in a Bundle, which an unsigned number does not.
-        items(cards, key = { it.mediaId.toInt() }) { card -> media_card(card) }
+        items(cards, key = { it.mediaId.toInt() }) { card -> media_card(card) { on_open(card.mediaId) } }
     }
 }
 
 /** Cover, title, type, score and, when the entry is hidden in the chosen category, a marker. */
 @Composable
-private fun media_card(card: MediaCardItem) {
-    Column {
+private fun media_card(card: MediaCardItem, on_open: () -> Unit) {
+    Column(modifier = Modifier.clickable(onClick = on_open)) {
         AsyncImage(
             model = card.coverImageUrl,
             contentDescription = null,
@@ -90,7 +92,7 @@ private fun media_card(card: MediaCardItem) {
     }
 }
 
-private fun media_kind_label(kind: MediaKind): Int = when (kind) {
+internal fun media_kind_label(kind: MediaKind): Int = when (kind) {
     MediaKind.ANIME -> R.string.media_type_anime
     MediaKind.MANGA -> R.string.media_type_manga
 }

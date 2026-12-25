@@ -49,6 +49,7 @@ fun media_list_screen(view_model: MediaListViewModel, on_open_categories: () -> 
                 loaded.page.cards,
                 loaded.chosen_category.categoryId,
                 loaded.page_index,
+                { media_id -> view_model.media_details.open(loaded.chosen_category.categoryId, media_id) },
                 Modifier.weight(FILL_REMAINING_WEIGHT),
             )
             page_controls(loaded.page_index, loaded.page.pageCount, view_model.media_list::choose_page)
