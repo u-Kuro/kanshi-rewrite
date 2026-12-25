@@ -1,15 +1,13 @@
 //! Which column or subquery each filter reads, as `media_filter_facets.ts` does for the web.
 //! The condition reads one `media_entry` row under the alias `e`.
-use super::media_filter_clause::{Conditions, SqlFragment, number_test};
+use super::media_filter_clause::{Conditions, SqlFragment};
 use super::media_filter_constants::{UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST};
 use super::media_filter_context::MediaFilterContext;
 use super::media_filter_relations::{anime_adapted_flag, next_sequel_flag, unseen_prequel_flag, unseen_progress_flag};
 use super::media_filter_relative_season::relative_season_values;
 use super::media_title_search::title_test;
-use crate::kernel::media_list_choices::{MediaFilterRecord, NumberCondition, StudioRole};
-use crate::slices::catalog::{
-    MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_RELATION_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE,
-};
+use crate::kernel::media_list_choices::{MediaFilterRecord, StudioRole};
+use crate::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE};
 use crate::slices::user_list::USER_LIST_ENTRY_TABLE;
 
 fn own_column(column: &str) -> SqlFragment {
@@ -19,16 +17,6 @@ fn own_column(column: &str) -> SqlFragment {
 /// `column` of every row the media has in `table`.
 fn listed(table: &str, column: &str) -> SqlFragment {
     SqlFragment::plain(format!("SELECT {column} FROM {table} WHERE media_id = e.media_id"))
-}
-
-/// A tag condition reads only the tags that pass the tag rank range (`work/design/filters.md` rule 5).
-fn qualifying_tags(column: &str, tag_rank: &NumberCondition) -> SqlFragment {
-    let mut tags = listed(MEDIA_TAG_TABLE, column);
-    if let Some(ranked) = number_test(tag_rank, "rank") {
-        tags.text = format!("{} AND {}", tags.text, ranked.text);
-        tags.parameters = ranked.parameters;
-    }
-    tags
 }
 
 fn studios_of_role(role: StudioRole) -> SqlFragment {
@@ -71,10 +59,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         source,
         genres,
         tags,
-        tag_categories,
         studios,
         studio_role,
-        relation_types,
         user_status,
         episodes,
         chapters,
@@ -89,8 +75,6 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         end_year,
         genre_count,
         tag_count,
-        relation_count,
-        tag_rank,
         user_score,
         licensed,
         has_trailer,
@@ -108,10 +92,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         (season, own_column("season")),
         (source, own_column("source")),
         (genres, listed(MEDIA_GENRE_TABLE, "genre")),
-        (tags, qualifying_tags("name", tag_rank)),
-        (tag_categories, qualifying_tags("category", tag_rank)),
+        (tags, listed(MEDIA_TAG_TABLE, "name")),
         (studios, studios_of_role(*studio_role)),
-        (relation_types, listed(MEDIA_RELATION_TABLE, "relation_type")),
         (relative_seasons, relative_season_values(context.reference_season_index)),
         (user_status, user_status_value()),
     ] {
@@ -132,7 +114,6 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         (end_year, "e.end_year".to_owned()),
         (genre_count, row_count(MEDIA_GENRE_TABLE)),
         (tag_count, row_count(MEDIA_TAG_TABLE)),
-        (relation_count, row_count(MEDIA_RELATION_TABLE)),
         (user_score, format!("({})", listed(USER_LIST_ENTRY_TABLE, &scored).text)),
     ] {
         conditions.require_number(condition, &number);

@@ -15,11 +15,9 @@ export const CUSTOM_DISLIKE_FIELDS = {
   genres: MEDIA_FIELD_NAMES.genres,
   release_status: MEDIA_FIELD_NAMES.release_status,
   tags: MEDIA_FIELD_NAMES.tags,
-  tag_categories: 'tag_categories',
   studios: MEDIA_FIELD_NAMES.studios,
   start_year: 'start_year',
   season_year: MEDIA_FIELD_NAMES.season_year,
-  season: MEDIA_FIELD_NAMES.season,
   source: MEDIA_FIELD_NAMES.source,
   licensed: 'licensed',
 } as const;
@@ -44,11 +42,9 @@ export const CUSTOM_DISLIKE_FIELD_KINDS: Readonly<Record<custom_dislike_field_na
   genres: CONDITION_KIND_SET,
   release_status: CONDITION_KIND_SET,
   tags: CONDITION_KIND_SET,
-  tag_categories: CONDITION_KIND_SET,
   studios: CONDITION_KIND_SET,
   start_year: CONDITION_KIND_NUMBER,
   season_year: CONDITION_KIND_NUMBER,
-  season: CONDITION_KIND_SET,
   source: CONDITION_KIND_SET,
   licensed: CONDITION_KIND_SWITCH,
 };

@@ -58,12 +58,6 @@
       "mode": "any",
       "values": []
     },
-    "tag_categories": {
-      "condition_kind": "set",
-      "action": "include",
-      "mode": "any",
-      "values": []
-    },
     "studios": {
       "condition_kind": "set",
       "action": "include",
@@ -71,12 +65,6 @@
       "values": []
     },
     "studio_role": "any_credited",
-    "relation_types": {
-      "condition_kind": "set",
-      "action": "include",
-      "mode": "any",
-      "values": []
-    },
     "user_status": {
       "condition_kind": "set",
       "action": "include",
@@ -150,16 +138,6 @@
       "include_missing": false
     },
     "tag_count": {
-      "condition_kind": "number_range",
-      "range": null,
-      "include_missing": false
-    },
-    "relation_count": {
-      "condition_kind": "number_range",
-      "range": null,
-      "include_missing": false
-    },
-    "tag_rank": {
       "condition_kind": "number_range",
       "range": null,
       "include_missing": false

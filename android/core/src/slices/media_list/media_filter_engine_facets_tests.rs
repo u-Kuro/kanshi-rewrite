@@ -2,8 +2,7 @@
 use serde_json::{Value, json};
 
 use super::media_filter_test_support::{
-    Library, REFERENCE_CLOCK_YEAR, Subject, exclude, include, include_all, inside, outside, season_index_of_month,
-    subject,
+    Library, REFERENCE_CLOCK_YEAR, Subject, exclude, include, include_all, season_index_of_month, subject,
 };
 use crate::test_support::ScratchDirectory;
 
@@ -16,7 +15,7 @@ fn studio(name: &str, is_main: bool) -> Value {
 }
 
 #[test]
-fn a_tag_counts_only_inside_the_rank_range() {
+fn a_tag_filter_reads_every_tag_name() {
     let scratch = ScratchDirectory::new("facet-tags");
     let subjects = vec![
         subject(1, json!({ "tags": [tag("first", 90), tag("second", 40)] })),
@@ -24,51 +23,11 @@ fn a_tag_counts_only_inside_the_rank_range() {
         subject(3, json!({ "tags": [tag("second", 70)] })),
         subject(4, json!({})),
     ];
-    let ranked = inside(50, 100);
-    let unranked = outside(50, 100);
     Library::new(&scratch, subjects).check(&[
-        (
-            "include inside",
-            json!({ "tags": include(&["tag second"]), "tag_rank": ranked }),
-            &[3],
-        ),
-        (
-            "include outside",
-            json!({ "tags": include(&["tag first"]), "tag_rank": unranked }),
-            &[2],
-        ),
-        (
-            "exclude inside",
-            json!({ "tags": exclude(&["tag first"]), "tag_rank": ranked }),
-            &[2, 3, 4],
-        ),
-        (
-            "exclude outside",
-            json!({ "tags": exclude(&["tag second"]), "tag_rank": unranked }),
-            &[2, 3, 4],
-        ),
-        ("every rank", json!({ "tags": include(&["tag first"]) }), &[1, 2]),
-        ("rank alone", json!({ "tag_rank": ranked }), &[1, 2, 3, 4]),
-        (
-            "category inside",
-            json!({ "tag_categories": include(&["category second"]), "tag_rank": ranked }),
-            &[3],
-        ),
-        (
-            "category outside",
-            json!({ "tag_categories": include(&["category first"]), "tag_rank": unranked }),
-            &[2],
-        ),
-        (
-            "category exclude",
-            json!({ "tag_categories": exclude(&["category first"]), "tag_rank": ranked }),
-            &[2, 3, 4],
-        ),
-        (
-            "category",
-            json!({ "tag_categories": include(&["category second"]) }),
-            &[1, 3],
-        ),
+        ("include first", json!({ "tags": include(&["tag first"]) }), &[1, 2]),
+        ("include second", json!({ "tags": include(&["tag second"]) }), &[1, 3]),
+        ("exclude first", json!({ "tags": exclude(&["tag first"]) }), &[3, 4]),
+        ("exclude second", json!({ "tags": exclude(&["tag second"]) }), &[2, 4]),
     ]);
 }
 
@@ -101,42 +60,6 @@ fn the_studio_role_decides_whether_a_supporting_credit_counts() {
             &[2, 3, 4],
         ),
         ("no alpha", json!({ "studios": exclude(&["alpha"]) }), &[2, 4]),
-    ]);
-}
-
-#[test]
-fn relation_types_are_matched() {
-    let scratch = ScratchDirectory::new("facet-relations");
-    let related = |types: &[&str]| {
-        let relations: Vec<Value> = types
-            .iter()
-            .map(|relation_type| json!({ "relation_type": relation_type, "related_media_id": 100 }))
-            .collect();
-        json!({ "relations": relations })
-    };
-    let subjects = vec![
-        subject(1, related(&["SEQUEL", "PREQUEL"])),
-        subject(2, related(&["SEQUEL"])),
-        subject(3, related(&["ADAPTATION"])),
-        subject(4, json!({})),
-    ];
-    Library::new(&scratch, subjects).check(&[
-        (
-            "any",
-            json!({ "relation_types": include(&["SEQUEL", "PREQUEL"]) }),
-            &[1, 2],
-        ),
-        (
-            "all",
-            json!({ "relation_types": include_all(&["SEQUEL", "PREQUEL"]) }),
-            &[1],
-        ),
-        (
-            "other pair",
-            json!({ "relation_types": include(&["PREQUEL", "ADAPTATION"]) }),
-            &[1, 3],
-        ),
-        ("exclude", json!({ "relation_types": exclude(&["SEQUEL"]) }), &[3, 4]),
     ]);
 }
 

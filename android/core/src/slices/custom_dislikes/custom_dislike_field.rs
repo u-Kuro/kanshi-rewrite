@@ -37,11 +37,9 @@ custom_dislike_fields!(
     Genres = "genres" takes Set,
     ReleaseStatus = "release_status" takes Set,
     Tags = "tags" takes Set,
-    TagCategories = "tag_categories" takes Set,
     Studios = "studios" takes Set,
     StartYear = "start_year" takes Number,
     SeasonYear = "season_year" takes Number,
-    Season = "season" takes Set,
     Source = "source" takes Set,
     Licensed = "licensed" takes Switch,
 );

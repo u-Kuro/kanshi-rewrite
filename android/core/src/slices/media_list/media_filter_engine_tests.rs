@@ -210,7 +210,6 @@ fn number_and_switch_filters_pass_what_the_web_passes() {
         ),
         ("trending zero", json!({ "trending": inside(0, 0) }), &[2, 5]),
         ("tag count", json!({ "tag_count": inside(2, 5) }), &[1]),
-        ("relation count", json!({ "relation_count": inside(1, 1) }), &[1]),
         ("licensed", json!({ "licensed": switch("yes") }), &[1, 4, 6]),
         ("not licensed", json!({ "licensed": switch("no") }), &[2, 5]),
         ("trailer", json!({ "has_trailer": switch("yes") }), &[1, 4, 6]),

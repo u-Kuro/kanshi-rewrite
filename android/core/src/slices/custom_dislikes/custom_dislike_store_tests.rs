@@ -60,7 +60,7 @@ fn removes_one_field_and_ignores_a_field_that_was_never_saved() {
             &set_record(CustomDislikeField::Tags, DislikeStrength::Strong),
         );
         remove_custom_dislike(connection, CustomDislikeField::Tags).unwrap();
-        remove_custom_dislike(connection, CustomDislikeField::Season).unwrap();
+        remove_custom_dislike(connection, CustomDislikeField::Format).unwrap();
         assert_eq!(stored(connection), [genres]);
     });
 }

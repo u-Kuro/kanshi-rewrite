@@ -28,7 +28,6 @@ export const FEATURE_LABEL_KEYS = {
   studios_credited: 'feature_studios_credited',
   studios: 'feature_studios',
   favourites: 'feature_favourites',
-  tag_categories: 'feature_tag_categories',
 } as const satisfies label_key_table;
 
 /** The one label of every filter field, shared by the media filters and the custom dislikes. */
@@ -37,10 +36,8 @@ export const FILTER_FIELD_LABEL_KEYS = {
   type: FEATURE_LABEL_KEYS.media_type,
   country_of_origin: FEATURE_LABEL_KEYS.country,
   source: FEATURE_LABEL_KEYS.origin,
-  relation_types: FEATURE_LABEL_KEYS.relations,
   genre_count: FEATURE_LABEL_KEYS.genres_count,
   tag_count: FEATURE_LABEL_KEYS.tags_count,
-  relation_count: FEATURE_LABEL_KEYS.relations_count,
   relative_seasons: 'filter_relative_seasons',
   user_status: 'filter_user_status',
   shown_list: 'filter_shown_list',
@@ -48,7 +45,6 @@ export const FILTER_FIELD_LABEL_KEYS = {
   user_score: 'sort_user_score',
   start_year: 'feature_start_year',
   end_year: 'feature_end_year',
-  tag_rank: 'feature_tag_rank',
   licensed: 'feature_licensed',
   has_trailer: 'feature_has_trailer',
   unseen_prequel: 'feature_unseen_prequel',

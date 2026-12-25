@@ -170,7 +170,6 @@ const MEDIA_IDS_BETA_EPSILON: readonly number[] = [BETA_ID, EPSILON_ID];
 const MEDIA_IDS_BETA_GAMMA_DELTA_EPSILON_ZETA: readonly number[] = [BETA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID, ZETA_ID];
 
 const BOUNDS_0_TO_0: range_bounds = { lower_edge: 0, upper_edge: 0 };
-const BOUNDS_1_TO_1: range_bounds = { lower_edge: 1, upper_edge: 1 };
 const BOUNDS_2_TO_2: range_bounds = { lower_edge: 2, upper_edge: 2 };
 const BOUNDS_2_TO_5: range_bounds = { lower_edge: 2, upper_edge: 5 };
 const BOUNDS_4_TO_20: range_bounds = { lower_edge: 4, upper_edge: 20 };
@@ -209,7 +208,6 @@ const ENGINE_CASES: Readonly<Record<string, engine_case_entry>> = {
   duration_inside_24_to_60_with_include_missing_passes_unknown_durations: [[ALPHA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID, ZETA_ID], filters_with({ duration: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_24_TO_60, true) })],
   trending_inside_0_to_0: [MEDIA_IDS_BETA_EPSILON, filters_with({ trending: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_0_TO_0) })],
   tag_count_inside_2_to_5: [MEDIA_IDS_ALPHA, filters_with({ tag_count: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2_TO_5) })],
-  relation_count_inside_1_to_1: [MEDIA_IDS_ALPHA, filters_with({ relation_count: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_1_TO_1) })],
   licensed_yes_skips_an_unknown_licence: [MEDIA_IDS_ALPHA_DELTA_ZETA, filters_with({ licensed: switch_choice(SWITCH_STATE_YES) })],
   licensed_no: [MEDIA_IDS_BETA_EPSILON, filters_with({ licensed: switch_choice(SWITCH_STATE_NO) })],
   has_trailer_yes_skips_an_entry_without_detail_facts: [MEDIA_IDS_ALPHA_DELTA_ZETA, filters_with({ has_trailer: switch_choice(SWITCH_STATE_YES) })],

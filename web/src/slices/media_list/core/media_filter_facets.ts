@@ -1,4 +1,4 @@
-import { matches_number_condition, type number_condition, type set_condition, type switch_condition } from '../../../kernel';
+import { type number_condition, type set_condition, type switch_condition } from '../../../kernel';
 import type { media_entry_record } from '../../catalog';
 import { STUDIO_ROLE_ANY_CREDITED, UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import type { media_filter_context } from './media_filter_context';
@@ -32,13 +32,7 @@ function single_entry_value_or_null(entry_value: string | null): readonly string
   return entry_value === null ? null : [entry_value];
 }
 
-type media_tag = media_entry_record['tags'][number];
 type media_studio = media_entry_record['studios'][number];
-
-/** The tags that pass the tag rank condition. The tag and tag category conditions read only these, so a rank range qualifies a tag in the same condition as its name (work/design/filters.md rule 5). */
-function list_qualifying_tags(subject: media_filter_subject, filters: media_filter_record): readonly media_tag[] {
-  return subject.entry.tags.filter((tag) => matches_number_condition(filters.tag_rank, tag.rank));
-}
 
 function list_studios_of_role(subject: media_filter_subject, studio_role: media_filter_record['studio_role']): readonly media_studio[] {
   return studio_role === STUDIO_ROLE_ANY_CREDITED ? subject.entry.studios : subject.entry.studios.filter((studio) => studio.is_main);
@@ -54,11 +48,7 @@ function single_value_facet(condition_of: set_facet['condition_of'], value_of: (
   return { condition_of, values_of: ({ subject }) => single_entry_value_or_null(value_of(subject.entry)) };
 }
 
-function qualifying_tag_facet(condition_of: set_facet['condition_of'], value_of: (tag: media_tag) => string): set_facet {
-  return { condition_of, values_of: ({ subject, filters }) => list_qualifying_tags(subject, filters).map(value_of) };
-}
-
-/** Set facets. Most read the hot record; the tag facets also read the tag rank condition, the studio facet the studio role, the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
+/** Set facets. Most read the hot record; the studio facet the studio role, the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
 export const SET_FACETS: readonly set_facet[] = [
   { condition_of: (filters) => filters.type, values_of: ({ subject }) => [subject.entry.type] },
   single_value_facet((filters) => filters.format, (entry) => entry.format),
@@ -67,15 +57,13 @@ export const SET_FACETS: readonly set_facet[] = [
   single_value_facet((filters) => filters.season, (entry) => entry.season),
   single_value_facet((filters) => filters.source, (entry) => entry.source),
   { condition_of: (filters) => filters.genres, values_of: ({ subject }) => subject.entry.genres },
-  qualifying_tag_facet((filters) => filters.tags, (tag) => tag.name),
-  qualifying_tag_facet((filters) => filters.tag_categories, (tag) => tag.category),
+  { condition_of: (filters) => filters.tags, values_of: ({ subject }) => subject.entry.tags.map((tag) => tag.name) },
   { condition_of: (filters) => filters.studios, values_of: ({ subject, filters }) => list_studios_of_role(subject, filters.studio_role).map((studio) => studio.name) },
-  { condition_of: (filters) => filters.relation_types, values_of: ({ subject }) => subject.entry.relations.map((relation) => relation.relation_type) },
   { condition_of: (filters) => filters.relative_seasons, values_of: ({ subject, context }) => list_relative_seasons(subject.entry, context) },
   { condition_of: (filters) => filters.user_status, values_of: ({ subject }) => [subject.user_entry?.list_status ?? USER_STATUS_NOT_ON_LIST] },
 ];
 
-/** Number facets. The duration comes from the detail facts and the user score from the user's list entry. The tag rank is not here: it qualifies the tags that the tag and tag category conditions read. */
+/** Number facets. The duration comes from the detail facts and the user score from the user's list entry. */
 export const NUMBER_FACETS: readonly number_facet[] = [
   { condition_of: (filters) => filters.episodes, number_of: (subject) => subject.entry.episodes },
   { condition_of: (filters) => filters.chapters, number_of: (subject) => subject.entry.chapters },
@@ -90,7 +78,6 @@ export const NUMBER_FACETS: readonly number_facet[] = [
   { condition_of: (filters) => filters.end_year, number_of: (subject) => subject.entry.end_date.year },
   { condition_of: (filters) => filters.genre_count, number_of: (subject) => subject.entry.genres.length },
   { condition_of: (filters) => filters.tag_count, number_of: (subject) => subject.entry.tags.length },
-  { condition_of: (filters) => filters.relation_count, number_of: (subject) => subject.entry.relations.length },
   { condition_of: (filters) => filters.user_score, number_of: read_scored_user_score_or_null },
 ];
 

@@ -2,16 +2,12 @@ import { describe, expect, test } from 'vitest';
 import type { media_entry_record } from '../../catalog';
 import {
   FILTER_CHOICE_ANY,
-  MEDIA_RELATION_TYPE,
   MEDIA_RELEASE_STATUS,
   MEDIA_SEASON,
-  NUMBER_RANGE_MODE_INSIDE,
-  NUMBER_RANGE_MODE_OUTSIDE,
   SET_ACTION_EXCLUDE,
   SET_ACTION_INCLUDE,
   SET_MODE_ALL,
   UNRECOGNIZED_ENUM_VALUE,
-  type number_condition,
   type set_condition,
 } from '../../../kernel';
 import {
@@ -28,45 +24,34 @@ import {
 import { create_media_filter_context } from './media_filter_context';
 import type { media_filter_record } from './media_filter_record';
 import type { media_filter_subject } from './media_filter_subject';
-import { filters_with, list_media_ids_passing, make_subject, range_choice, REFERENCE_CLOCK_YEAR, set_choice, type range_bounds } from './media_filter_subject_test_support';
+import { filters_with, list_media_ids_passing, make_subject, REFERENCE_CLOCK_YEAR, set_choice } from './media_filter_subject_test_support';
 
 type facet_case_entry = readonly [expected_passing_ids: readonly number[], facet_filters: media_filter_record];
 type fixture_tag = media_entry_record['tags'][number];
 type fixture_studio = media_entry_record['studios'][number];
-type fixture_relation = media_entry_record['relations'][number];
 
 interface clock_month_case {
   readonly clock_month: number;
   readonly expected_season_index: number;
 }
 
-// Tag and tag category fixture: one entry with both tags, one whose tag ranks low, one with the other tag at a high rank, one without tags.
+// Tag fixture: one entry with both tags, one with the first tag, one with the other tag, one without tags.
 const TAG_BOTH_ID = 1;
-const TAG_LOW_RANK_ID = 2;
+const TAG_FIRST_ONLY_ID = 2;
 const TAG_OTHER_NAME_ID = 3;
 const TAG_NONE_ID = 4;
 const TAG_NAME_FIRST = 'fixture tag first';
 const TAG_NAME_SECOND = 'fixture tag second';
-const TAG_CATEGORY_FIRST = 'fixture category first';
-const TAG_CATEGORY_SECOND = 'fixture category second';
-const FIRST_TAG_STRONG: fixture_tag = { name: TAG_NAME_FIRST, rank: 90, category: TAG_CATEGORY_FIRST };
-const FIRST_TAG_WEAK: fixture_tag = { ...FIRST_TAG_STRONG, rank: 30 };
-const SECOND_TAG_WEAK: fixture_tag = { name: TAG_NAME_SECOND, rank: 40, category: TAG_CATEGORY_SECOND };
-const SECOND_TAG_STRONG: fixture_tag = { ...SECOND_TAG_WEAK, rank: 70 };
+const TAG_CATEGORY = 'fixture category';
+const FIRST_TAG: fixture_tag = { name: TAG_NAME_FIRST, rank: 90, category: TAG_CATEGORY };
+const SECOND_TAG: fixture_tag = { ...FIRST_TAG, name: TAG_NAME_SECOND };
 const FIRST_TAG_NAMES: readonly string[] = [TAG_NAME_FIRST];
 const SECOND_TAG_NAMES: readonly string[] = [TAG_NAME_SECOND];
-const FIRST_TAG_CATEGORIES: readonly string[] = [TAG_CATEGORY_FIRST];
-const SECOND_TAG_CATEGORIES: readonly string[] = [TAG_CATEGORY_SECOND];
-const ALL_TAG_IDS: readonly number[] = [TAG_BOTH_ID, TAG_LOW_RANK_ID, TAG_OTHER_NAME_ID, TAG_NONE_ID];
-const TAG_IDS_EXCEPT_BOTH: readonly number[] = [TAG_LOW_RANK_ID, TAG_OTHER_NAME_ID, TAG_NONE_ID];
-const BOUNDS_50_TO_100: range_bounds = { lower_edge: 50, upper_edge: 100 };
-const RANK_INSIDE_50_TO_100 = range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_50_TO_100);
-const RANK_OUTSIDE_50_TO_100 = range_choice(NUMBER_RANGE_MODE_OUTSIDE, BOUNDS_50_TO_100);
 
 const TAG_SUBJECTS: readonly media_filter_subject[] = [
-  make_subject({ media_id: TAG_BOTH_ID, tags: [FIRST_TAG_STRONG, SECOND_TAG_WEAK] }),
-  make_subject({ media_id: TAG_LOW_RANK_ID, tags: [FIRST_TAG_WEAK] }),
-  make_subject({ media_id: TAG_OTHER_NAME_ID, tags: [SECOND_TAG_STRONG] }),
+  make_subject({ media_id: TAG_BOTH_ID, tags: [FIRST_TAG, SECOND_TAG] }),
+  make_subject({ media_id: TAG_FIRST_ONLY_ID, tags: [FIRST_TAG] }),
+  make_subject({ media_id: TAG_OTHER_NAME_ID, tags: [SECOND_TAG] }),
   make_subject({ media_id: TAG_NONE_ID }),
 ];
 
@@ -91,12 +76,8 @@ const STUDIO_SUBJECTS: readonly media_filter_subject[] = [
   make_subject({ media_id: STUDIO_NONE_ID }),
 ];
 
-function filters_for_tags(tag_action: set_condition['action'], tag_names: readonly string[], rank_condition: number_condition): media_filter_record {
-  return filters_with({ tags: set_choice(tag_action, tag_names), tag_rank: rank_condition });
-}
-
-function filters_for_tag_categories(category_action: set_condition['action'], category_names: readonly string[], rank_limits: number_condition): media_filter_record {
-  return filters_with({ tag_categories: set_choice(category_action, category_names), tag_rank: rank_limits });
+function filters_for_tags(tag_action: set_condition['action'], tag_names: readonly string[]): media_filter_record {
+  return filters_with({ tags: set_choice(tag_action, tag_names) });
 }
 
 function filters_for_studios(credit_scope: media_filter_record['studio_role'], studio_action: set_condition['action'], studio_names: readonly string[]): media_filter_record {
@@ -112,21 +93,11 @@ function register_facet_cases(group_name: string, group_subjects: readonly media
   });
 }
 
-// Only the tags whose rank passes the rank range count, in the include and in the exclude.
 const TAG_CASES: Readonly<Record<string, facet_case_entry>> = {
-  include_second_tag_with_rank_inside_50_to_100: [[TAG_OTHER_NAME_ID], filters_for_tags(SET_ACTION_INCLUDE, SECOND_TAG_NAMES, RANK_INSIDE_50_TO_100)],
-  include_first_tag_with_rank_outside_50_to_100: [[TAG_LOW_RANK_ID], filters_for_tags(SET_ACTION_INCLUDE, FIRST_TAG_NAMES, RANK_OUTSIDE_50_TO_100)],
-  exclude_first_tag_with_rank_inside_50_to_100_keeps_the_entry_whose_tag_ranks_low: [TAG_IDS_EXCEPT_BOTH, filters_for_tags(SET_ACTION_EXCLUDE, FIRST_TAG_NAMES, RANK_INSIDE_50_TO_100)],
-  exclude_second_tag_with_rank_outside_50_to_100_keeps_the_entry_whose_tag_ranks_high: [TAG_IDS_EXCEPT_BOTH, filters_for_tags(SET_ACTION_EXCLUDE, SECOND_TAG_NAMES, RANK_OUTSIDE_50_TO_100)],
-  include_first_tag_without_a_rank_range_counts_every_rank: [[TAG_BOTH_ID, TAG_LOW_RANK_ID], filters_with({ tags: set_choice(SET_ACTION_INCLUDE, FIRST_TAG_NAMES) })],
-  a_rank_range_without_a_tag_choice_filters_nothing: [ALL_TAG_IDS, filters_with({ tag_rank: RANK_INSIDE_50_TO_100 })],
-};
-
-const TAG_CATEGORY_CASES: Readonly<Record<string, facet_case_entry>> = {
-  include_second_category_with_rank_inside_50_to_100: [[TAG_OTHER_NAME_ID], filters_for_tag_categories(SET_ACTION_INCLUDE, SECOND_TAG_CATEGORIES, RANK_INSIDE_50_TO_100)],
-  include_first_category_with_rank_outside_50_to_100: [[TAG_LOW_RANK_ID], filters_for_tag_categories(SET_ACTION_INCLUDE, FIRST_TAG_CATEGORIES, RANK_OUTSIDE_50_TO_100)],
-  exclude_first_category_with_rank_inside_50_to_100_keeps_the_entry_whose_tag_ranks_low: [TAG_IDS_EXCEPT_BOTH, filters_for_tag_categories(SET_ACTION_EXCLUDE, FIRST_TAG_CATEGORIES, RANK_INSIDE_50_TO_100)],
-  include_second_category_without_a_rank_range: [[TAG_BOTH_ID, TAG_OTHER_NAME_ID], filters_with({ tag_categories: set_choice(SET_ACTION_INCLUDE, SECOND_TAG_CATEGORIES) })],
+  include_first_tag: [[TAG_BOTH_ID, TAG_FIRST_ONLY_ID], filters_for_tags(SET_ACTION_INCLUDE, FIRST_TAG_NAMES)],
+  include_second_tag: [[TAG_BOTH_ID, TAG_OTHER_NAME_ID], filters_for_tags(SET_ACTION_INCLUDE, SECOND_TAG_NAMES)],
+  exclude_first_tag: [[TAG_OTHER_NAME_ID, TAG_NONE_ID], filters_for_tags(SET_ACTION_EXCLUDE, FIRST_TAG_NAMES)],
+  exclude_second_tag: [[TAG_FIRST_ONLY_ID, TAG_NONE_ID], filters_for_tags(SET_ACTION_EXCLUDE, SECOND_TAG_NAMES)],
 };
 
 // The studio role decides whether a supporting credit counts.
@@ -138,25 +109,6 @@ const STUDIO_CASES: Readonly<Record<string, facet_case_entry>> = {
   main_only_exclude_alpha_keeps_the_entry_where_alpha_only_supports: [[STUDIO_BETA_MAIN_ID, STUDIO_ALPHA_SUPPORT_ID, STUDIO_NONE_ID], filters_for_studios(STUDIO_ROLE_MAIN_ONLY, SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
   any_credited_exclude_alpha_drops_a_supporting_credit_too: [[STUDIO_BETA_MAIN_ID, STUDIO_NONE_ID], filters_for_studios(STUDIO_ROLE_ANY_CREDITED, SET_ACTION_EXCLUDE, ALPHA_STUDIO_NAMES)],
 };
-
-// Relation fixture: a sequel and a prequel, a sequel only, an adaptation only, no relations.
-const RELATION_SEQUEL_AND_PREQUEL_ID = 1;
-const RELATION_SEQUEL_ONLY_ID = 2;
-const RELATION_ADAPTATION_ONLY_ID = 3;
-const RELATION_NONE_ID = 4;
-const SEQUEL_RELATION: fixture_relation = { relation_type: MEDIA_RELATION_TYPE.sequel, related_media_id: 101 };
-const PREQUEL_RELATION: fixture_relation = { relation_type: MEDIA_RELATION_TYPE.prequel, related_media_id: 102 };
-const ADAPTATION_RELATION: fixture_relation = { relation_type: MEDIA_RELATION_TYPE.adaptation, related_media_id: 103 };
-const SEQUEL_TYPES: readonly string[] = [MEDIA_RELATION_TYPE.sequel];
-const SEQUEL_AND_PREQUEL_TYPES: readonly string[] = [MEDIA_RELATION_TYPE.sequel, MEDIA_RELATION_TYPE.prequel];
-const PREQUEL_AND_ADAPTATION_TYPES: readonly string[] = [MEDIA_RELATION_TYPE.prequel, MEDIA_RELATION_TYPE.adaptation];
-
-const RELATION_SUBJECTS: readonly media_filter_subject[] = [
-  make_subject({ media_id: RELATION_SEQUEL_AND_PREQUEL_ID, relations: [SEQUEL_RELATION, PREQUEL_RELATION] }),
-  make_subject({ media_id: RELATION_SEQUEL_ONLY_ID, relations: [SEQUEL_RELATION] }),
-  make_subject({ media_id: RELATION_ADAPTATION_ONLY_ID, relations: [ADAPTATION_RELATION] }),
-  make_subject({ media_id: RELATION_NONE_ID }),
-];
 
 // Season fixture against the spring 2026 clock: ids 1 to 8 have a season the filter can place, ids 9 to 11 do not.
 const SEASON_ID_CURRENT = 1;
@@ -230,10 +182,6 @@ const CLOCK_MONTH_CASES: Readonly<Record<string, clock_month_case>> = {
   december_is_still_fall: { clock_month: 12, expected_season_index: SEASON_INDEX_FALL_2026 },
 };
 
-function filters_for_relations(relation_action: set_condition['action'], relation_mode: set_condition['mode'], relation_types: readonly string[]): media_filter_record {
-  return filters_with({ relation_types: set_choice(relation_action, relation_types, relation_mode) });
-}
-
 function filters_for_relative_seasons(season_action: set_condition['action'], season_mode: set_condition['mode'], season_choices: readonly string[]): media_filter_record {
   return filters_with({ relative_seasons: set_choice(season_action, season_choices, season_mode) });
 }
@@ -241,13 +189,6 @@ function filters_for_relative_seasons(season_action: set_condition['action'], se
 function reference_season_index_for(clock_month: number): number {
   return create_media_filter_context({ year: REFERENCE_CLOCK_YEAR, month: clock_month }).reference_season_index;
 }
-
-const RELATION_CASES: Readonly<Record<string, facet_case_entry>> = {
-  include_any_of_sequel_and_prequel: [[RELATION_SEQUEL_AND_PREQUEL_ID, RELATION_SEQUEL_ONLY_ID], filters_for_relations(SET_ACTION_INCLUDE, FILTER_CHOICE_ANY, SEQUEL_AND_PREQUEL_TYPES)],
-  include_all_of_sequel_and_prequel_needs_both_relations: [[RELATION_SEQUEL_AND_PREQUEL_ID], filters_for_relations(SET_ACTION_INCLUDE, SET_MODE_ALL, SEQUEL_AND_PREQUEL_TYPES)],
-  include_any_of_prequel_and_adaptation: [[RELATION_SEQUEL_AND_PREQUEL_ID, RELATION_ADAPTATION_ONLY_ID], filters_for_relations(SET_ACTION_INCLUDE, FILTER_CHOICE_ANY, PREQUEL_AND_ADAPTATION_TYPES)],
-  exclude_sequel_keeps_the_entries_without_a_sequel: [[RELATION_ADAPTATION_ONLY_ID, RELATION_NONE_ID], filters_for_relations(SET_ACTION_EXCLUDE, FILTER_CHOICE_ANY, SEQUEL_TYPES)],
-};
 
 // Next also counts as future and previous also as past; ongoing is the current season plus earlier seasons still releasing or not yet released. A null season never matches an include.
 const SEASON_CASES: Readonly<Record<string, facet_case_entry>> = {
@@ -276,8 +217,6 @@ describe('clock month to reference season', () => {
   });
 });
 
-register_facet_cases('tag facet with the tag rank range', TAG_SUBJECTS, TAG_CASES);
-register_facet_cases('tag category facet with the tag rank range', TAG_SUBJECTS, TAG_CATEGORY_CASES);
+register_facet_cases('tag facet', TAG_SUBJECTS, TAG_CASES);
 register_facet_cases('studio facet with the studio role', STUDIO_SUBJECTS, STUDIO_CASES);
-register_facet_cases('relation type facet', RELATION_SUBJECTS, RELATION_CASES);
 register_facet_cases('relative season facet', SEASON_SUBJECTS, SEASON_CASES);
