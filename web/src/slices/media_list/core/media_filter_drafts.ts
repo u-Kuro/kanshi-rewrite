@@ -1,5 +1,5 @@
 import * as valibot from 'valibot';
-import { CONDITION_KIND_NUMBER, build_draft_condition, create_off_number_condition, number_condition_schema, read_condition_draft, type condition_draft, type drafted_condition_kind, type filter_condition } from '../../../kernel';
+import { CONDITION_KIND_NUMBER, build_draft_condition, create_off_number_condition, is_number_draft_blank, number_condition_schema, read_condition_draft, type condition_draft, type drafted_condition_kind, type filter_condition } from '../../../kernel';
 import { CONDITION_FILTER_FIELD_NAMES, read_filter_field_kind, type condition_filter_field_name } from './media_filter_field_lists';
 import { media_filter_record_schema, type media_filter_record } from './media_filter_record';
 
@@ -16,7 +16,7 @@ export function read_media_filter_drafts(filters: media_filter_record): media_fi
 
 /** The condition a draft of the panel stands for. Two empty number boxes are a filter that is off, not an unfinished range. */
 export function read_draft_condition(condition_kind: drafted_condition_kind, draft: condition_draft): filter_condition {
-  if (condition_kind === CONDITION_KIND_NUMBER && `${draft.lower_text}${draft.upper_text}`.trim() === '') {
+  if (condition_kind === CONDITION_KIND_NUMBER && is_number_draft_blank(draft)) {
     return { ...create_off_number_condition(), include_missing: draft.include_missing };
   }
   return build_draft_condition(condition_kind, draft);

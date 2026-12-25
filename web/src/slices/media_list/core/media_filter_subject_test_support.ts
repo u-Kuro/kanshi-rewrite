@@ -1,7 +1,7 @@
 import type { media_entry_details_record } from '../../catalog';
 import type { user_list_entry_record } from '../../user_list';
 import { NO_MEDIA_DETAILS_FACTS, type media_entry_record } from '../../catalog';
-import { FILTER_CHOICE_ANY, MEDIA_TYPE, MONTHS_PER_SEASON, type number_condition, type set_condition } from '../../../kernel';
+import { FILTER_CHOICE_ANY, MEDIA_TYPE, MONTHS_PER_SEASON, type number_condition, type number_span, type set_condition } from '../../../kernel';
 import { create_default_media_filters, create_off_number_condition, create_off_set_condition } from './media_filter_defaults';
 import { FIRST_CALENDAR_MONTH } from './media_filter_constants';
 import { create_media_filter_context } from './media_filter_context';
@@ -9,7 +9,7 @@ import { filter_media_subjects } from './media_filter_engine';
 import type { media_detail_facts, media_filter_subject } from './media_filter_subject';
 import type { media_filter_record } from './media_filter_record';
 
-export type range_mode = NonNullable<number_condition['range']>['mode'];
+export type range_mode = number_span['mode'];
 
 export interface range_bounds {
   readonly lower_edge: number;
@@ -74,7 +74,7 @@ export function set_choice(action: set_condition['action'], values: readonly str
 }
 
 export function range_choice(mode: range_mode, bounds: range_bounds, include_missing = false): number_condition {
-  return { ...create_off_number_condition(), range: { ...bounds, mode }, include_missing };
+  return { ...create_off_number_condition(), range: { ...bounds, mode, is_exclusive: false }, include_missing };
 }
 
 export function list_media_ids_passing(media_filters: media_filter_record, candidate_subjects: readonly media_filter_subject[]): readonly number[] {

@@ -10,7 +10,7 @@ const STORED_CONDITIONS: readonly drafted_condition[] = [
   { ...create_off_set_condition(), values: CHOSEN_VALUES },
   { ...create_off_set_condition(), values: CHOSEN_VALUES, mode: SET_MODE_ALL },
   { ...create_off_set_condition(), values: CHOSEN_VALUES, action: SET_ACTION_EXCLUDE },
-  { ...create_off_number_condition(), range: { lower_edge: 0, upper_edge: 12, mode: NUMBER_RANGE_MODE_OUTSIDE }, include_missing: true },
+  { ...create_off_number_condition(), range: { lower_edge: 0, upper_edge: 12, mode: NUMBER_RANGE_MODE_OUTSIDE, is_exclusive: false }, include_missing: true },
   { ...create_off_switch_condition(), state: SWITCH_STATE_YES },
 ];
 

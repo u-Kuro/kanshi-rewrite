@@ -1,5 +1,5 @@
-import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, FILTER_FIELD_LABEL_KEYS, FILTER_CHOICE_ANY, NUMBER_RANGE_MODE_OUTSIDE, SET_ACTION_EXCLUDE, SET_MODE_ALL, SWITCH_STATE_YES, resolve_label, CONDITION_LABEL_KEYS } from '../../../kernel';
-import type { filter_condition, label_key, number_condition, set_condition } from '../../../kernel';
+import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, FILTER_FIELD_LABEL_KEYS, FILTER_CHOICE_ANY, SET_ACTION_EXCLUDE, SET_MODE_ALL, SWITCH_STATE_YES, resolve_label, CONDITION_LABEL_KEYS, RANGE_MODE_LABEL_KEYS, is_number_span } from '../../../kernel';
+import type { filter_condition, label_key, number_condition, number_range, set_condition } from '../../../kernel';
 import { CUSTOM_DISLIKE_FIELD_NAMES } from './custom_dislike_fields';
 import type { custom_dislike_field_name } from './custom_dislike_fields';
 import type { custom_dislike_record } from './custom_dislike_record';
@@ -34,14 +34,22 @@ function describe_set(condition: set_condition): string {
   return condition.mode === SET_MODE_ALL ? `${resolve_label(CONDITION_LABEL_KEYS.all_of)}: ${values_text}` : values_text;
 }
 
+function describe_range(range: number_range): string {
+  const mode_text = resolve_label(RANGE_MODE_LABEL_KEYS[range.mode]);
+  if (!is_number_span(range)) {
+    return `${mode_text} ${String(range.edge)}`;
+  }
+  const edges_text = `${resolve_label(CONDITION_LABEL_KEYS.range_from)} ${String(range.lower_edge)} ${resolve_label(CONDITION_LABEL_KEYS.range_to)} ${String(range.upper_edge)}`;
+  const exclusive_parts = range.is_exclusive ? [resolve_label(CONDITION_LABEL_KEYS.exclusive)] : [];
+  return [edges_text, mode_text, ...exclusive_parts].join(PART_SEPARATOR);
+}
+
 function describe_number({ range, include_missing }: number_condition): string {
   if (range === null) {
     return '';
   }
-  const edges_text = `${resolve_label(CONDITION_LABEL_KEYS.range_from)} ${String(range.lower_edge)} ${resolve_label(CONDITION_LABEL_KEYS.range_to)} ${String(range.upper_edge)}`;
-  const mode_label = range.mode === NUMBER_RANGE_MODE_OUTSIDE ? CONDITION_LABEL_KEYS.outside : CONDITION_LABEL_KEYS.inside;
   const missing_parts = include_missing ? [resolve_label(CONDITION_LABEL_KEYS.missing)] : [];
-  return [edges_text, resolve_label(mode_label), ...missing_parts].join(PART_SEPARATOR);
+  return [describe_range(range), ...missing_parts].join(PART_SEPARATOR);
 }
 
 /** A dislike takes a set, a number range or a switch (CUSTOM_DISLIKE_FIELD_KINDS), never a text condition. */

@@ -107,6 +107,8 @@ const NUMBER_ENTRIES: readonly labeled_entry<number | null>[] = [
   { label: NUMBER_ENTRY_LABEL_AT_UPPER, entry: NUMBER_AT_UPPER_EDGE },
   { label: NUMBER_ENTRY_LABEL_ABOVE, entry: NUMBER_ABOVE_RANGE },
 ];
+/** An inclusive outside range matches its edges as well as everything beyond them. */
+const NUMBER_ENTRIES_OUTSIDE_INCLUSIVE: readonly string[] = [NUMBER_ENTRY_LABEL_BELOW, NUMBER_ENTRY_LABEL_AT_LOWER, NUMBER_ENTRY_LABEL_AT_UPPER, NUMBER_ENTRY_LABEL_ABOVE];
 const SWITCH_ENTRIES: readonly labeled_entry<boolean | null>[] = [
   { label: SWITCH_ENTRY_LABEL_NULL, entry: null },
   { label: SWITCH_ENTRY_LABEL_ON, entry: true },
@@ -153,18 +155,14 @@ const MATCH_CASES: readonly match_case[] = [
     NUMBER_ENTRY_LABEL_INSIDE,
     NUMBER_ENTRY_LABEL_AT_UPPER,
   ]),
-  ...build_match_cases(NUMBER_FAMILY, 'outside range', OUTSIDE_CONDITION, [NUMBER_ENTRY_LABEL_BELOW, NUMBER_ENTRY_LABEL_ABOVE]),
+  ...build_match_cases(NUMBER_FAMILY, 'outside range', OUTSIDE_CONDITION, NUMBER_ENTRIES_OUTSIDE_INCLUSIVE),
   ...build_match_cases(NUMBER_FAMILY, 'inside range keeping missing', INSIDE_KEEPING_MISSING, [
     NUMBER_ENTRY_LABEL_NULL,
     NUMBER_ENTRY_LABEL_AT_LOWER,
     NUMBER_ENTRY_LABEL_INSIDE,
     NUMBER_ENTRY_LABEL_AT_UPPER,
   ]),
-  ...build_match_cases(NUMBER_FAMILY, 'outside range keeping missing', OUTSIDE_KEEPING_MISSING, [
-    NUMBER_ENTRY_LABEL_NULL,
-    NUMBER_ENTRY_LABEL_BELOW,
-    NUMBER_ENTRY_LABEL_ABOVE,
-  ]),
+  ...build_match_cases(NUMBER_FAMILY, 'outside range keeping missing', OUTSIDE_KEEPING_MISSING, [NUMBER_ENTRY_LABEL_NULL, ...NUMBER_ENTRIES_OUTSIDE_INCLUSIVE]),
   ...build_match_cases(NUMBER_FAMILY, 'number condition without a range', NO_RANGE_CONDITION, EVERY_NUMBER_ENTRY),
   ...build_match_cases(SWITCH_FAMILY, 'switch set to any', SWITCH_ANY, EVERY_SWITCH_ENTRY),
   ...build_match_cases(SWITCH_FAMILY, 'switch set to yes', SWITCH_YES, [SWITCH_ENTRY_LABEL_ON]),

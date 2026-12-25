@@ -75,7 +75,7 @@ describe('custom dislike editor', () => {
         {
           field_name: 'episodes',
           strength: 'mild',
-          condition: { condition_kind: 'number_range', range: { lower_edge: 1, upper_edge: 12, mode: 'outside' }, include_missing: true },
+          condition: { condition_kind: 'number_range', range: { lower_edge: 1, upper_edge: 12, mode: 'outside', is_exclusive: false }, include_missing: true },
         },
       ]);
     });

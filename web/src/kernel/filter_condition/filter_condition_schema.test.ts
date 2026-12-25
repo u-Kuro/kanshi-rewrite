@@ -46,7 +46,7 @@ const SCHEMA_CASES: readonly schema_case[] = [
     label: 'number condition with an inverted range is rejected',
     input: {
       ...INSIDE_CONDITION,
-      range: { lower_edge: RANGE_UPPER_EDGE, upper_edge: RANGE_LOWER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE },
+      range: { lower_edge: RANGE_UPPER_EDGE, upper_edge: RANGE_LOWER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE, is_exclusive: false },
     },
     accepted: false,
   },

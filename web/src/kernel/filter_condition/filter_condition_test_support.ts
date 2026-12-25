@@ -1,6 +1,6 @@
 import * as valibot from 'valibot';
 import { NUMBER_RANGE_MODE_INSIDE, NUMBER_RANGE_MODE_OUTSIDE } from '../number_range/number_range_constants';
-import type { number_range } from '../number_range/number_range_schema';
+import type { number_span } from '../number_range/number_range_schema';
 import {
   CONDITION_KIND_NUMBER,
   CONDITION_KIND_SET,
@@ -49,10 +49,10 @@ export const NUMBER_INSIDE_RANGE = 1055;
 export const NUMBER_AT_UPPER_EDGE = RANGE_UPPER_EDGE;
 export const NUMBER_ABOVE_RANGE = 1078;
 
-function build_number_condition(mode: number_range['mode'], include_missing: boolean): number_condition {
+function build_number_condition(mode: number_span['mode'], include_missing: boolean): number_condition {
   return {
     condition_kind: CONDITION_KIND_NUMBER,
-    range: { lower_edge: RANGE_LOWER_EDGE, upper_edge: RANGE_UPPER_EDGE, mode },
+    range: { lower_edge: RANGE_LOWER_EDGE, upper_edge: RANGE_UPPER_EDGE, mode, is_exclusive: false },
     include_missing,
   };
 }

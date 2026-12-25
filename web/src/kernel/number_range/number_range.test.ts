@@ -1,4 +1,11 @@
-import { NUMBER_RANGE_MODE_INSIDE, NUMBER_RANGE_MODE_OUTSIDE } from './number_range_constants';
+import {
+  NUMBER_RANGE_MODE_GREATER_OR_EQUAL,
+  NUMBER_RANGE_MODE_GREATER_THAN,
+  NUMBER_RANGE_MODE_INSIDE,
+  NUMBER_RANGE_MODE_LESS_OR_EQUAL,
+  NUMBER_RANGE_MODE_LESS_THAN,
+  NUMBER_RANGE_MODE_OUTSIDE,
+} from './number_range_constants';
 import { describe, expect, test } from 'vitest';
 import { is_number_in_range } from './number_range_match';
 import * as valibot from 'valibot';
@@ -14,16 +21,16 @@ const FAR_BELOW_RANGE = -100;
 const UNKNOWN_MODE = 'between';
 const UNKNOWN_KEY_VALUE = 'beta';
 
-const INSIDE_RANGE: number_range = { lower_edge: LOWER_EDGE, upper_edge: UPPER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE };
+const INSIDE_RANGE: number_range = { lower_edge: LOWER_EDGE, upper_edge: UPPER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE, is_exclusive: false };
 const OUTSIDE_RANGE: number_range = { ...INSIDE_RANGE, mode: NUMBER_RANGE_MODE_OUTSIDE };
 
 function range_with(overrides: Readonly<Record<string, unknown>>): unknown {
-  return { lower_edge: LOWER_EDGE, upper_edge: UPPER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE, ...overrides };
+  return { ...INSIDE_RANGE, ...overrides };
 }
 
 const MATCH_CASES = [
-  { label: 'the lower edge', candidate_number: LOWER_EDGE, expected_inside: true },
-  { label: 'the upper edge', candidate_number: UPPER_EDGE, expected_inside: true },
+  { label: 'the lower edge', candidate_number: LOWER_EDGE, expected_inside: true, is_edge: true },
+  { label: 'the upper edge', candidate_number: UPPER_EDGE, expected_inside: true, is_edge: true },
   { label: 'the middle', candidate_number: MIDDLE_OF_RANGE, expected_inside: true },
   { label: 'just below the lower edge', candidate_number: JUST_BELOW_LOWER_EDGE, expected_inside: false },
   { label: 'just above the upper edge', candidate_number: JUST_ABOVE_UPPER_EDGE, expected_inside: false },
@@ -31,7 +38,15 @@ const MATCH_CASES = [
   { label: 'infinity above the range', candidate_number: Number.POSITIVE_INFINITY, expected_inside: false },
 ];
 
+const BOUND_CASES = [
+  { mode: NUMBER_RANGE_MODE_GREATER_THAN, expected_below_at_above: [false, false, true] },
+  { mode: NUMBER_RANGE_MODE_GREATER_OR_EQUAL, expected_below_at_above: [false, true, true] },
+  { mode: NUMBER_RANGE_MODE_LESS_THAN, expected_below_at_above: [true, false, false] },
+  { mode: NUMBER_RANGE_MODE_LESS_OR_EQUAL, expected_below_at_above: [true, true, false] },
+];
+
 const INVALID_RANGES = [
+  { label: 'a bound mode with two edges', range: range_with({ mode: NUMBER_RANGE_MODE_LESS_THAN }) },
   { label: 'a lower edge above the upper edge', range: range_with({ lower_edge: UPPER_EDGE, upper_edge: LOWER_EDGE }) },
   { label: 'an unknown mode', range: range_with({ mode: UNKNOWN_MODE }) },
   { label: 'a missing mode', range: range_with({ mode: undefined }) },
@@ -45,8 +60,18 @@ describe('is_number_in_range', () => {
     expect(is_number_in_range(INSIDE_RANGE, candidate_number)).toBe(expected_inside);
   });
 
-  test.each(MATCH_CASES)('outside mode is the exact complement: $label', ({ expected_inside, candidate_number }) => {
-    expect(is_number_in_range(OUTSIDE_RANGE, candidate_number)).toBe(!expected_inside);
+  test.each(MATCH_CASES)('outside mode is the complement apart from the edges: $label', ({ expected_inside, candidate_number, is_edge = false }) => {
+    expect(is_number_in_range(OUTSIDE_RANGE, candidate_number)).toBe(is_edge || !expected_inside);
+  });
+
+  test.each([INSIDE_RANGE, OUTSIDE_RANGE])('an exclusive $mode range matches neither edge', (inclusive_range) => {
+    const exclusive_range = valibot.parse(number_range_schema, { ...inclusive_range, is_exclusive: true });
+    expect([LOWER_EDGE, UPPER_EDGE].map((candidate_number) => is_number_in_range(exclusive_range, candidate_number))).toEqual([false, false]);
+  });
+
+  test.each(BOUND_CASES)('$mode compares against its one edge', ({ mode, expected_below_at_above }) => {
+    const bound = valibot.parse(number_range_schema, { mode, edge: LOWER_EDGE });
+    expect([JUST_BELOW_LOWER_EDGE, LOWER_EDGE, MIDDLE_OF_RANGE].map((candidate_number) => is_number_in_range(bound, candidate_number))).toEqual(expected_below_at_above);
   });
 
   test('a range with equal edges matches exactly that number', () => {

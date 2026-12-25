@@ -11,7 +11,7 @@ const DISLIKES: readonly custom_dislike_record[] = [
   {
     field_name: 'episodes',
     strength: 'strong',
-    condition: { condition_kind: 'number_range', range: { lower_edge: 1, upper_edge: 12, mode: 'outside' }, include_missing: true },
+    condition: { condition_kind: 'number_range', range: { lower_edge: 1, upper_edge: 12, mode: 'outside', is_exclusive: false }, include_missing: true },
   },
   { field_name: 'genres', strength: 'strong', condition: { condition_kind: 'set', action: 'include', mode: 'any', values: ['Horror', 'Ecchi'] } },
   { field_name: 'format', strength: 'mild', condition: { condition_kind: 'set', action: 'exclude', mode: 'any', values: ['TV'] } },

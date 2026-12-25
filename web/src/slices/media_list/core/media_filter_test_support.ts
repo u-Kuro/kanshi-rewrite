@@ -35,7 +35,7 @@ export const ACTIVE_SET_CONDITION: media_filter_record['genres'] = {
 };
 export const ACTIVE_NUMBER_CONDITION: media_filter_record['episodes'] = {
   condition_kind: CONDITION_KIND_NUMBER,
-  range: { lower_edge: ACTIVE_RANGE_LOWER_EDGE, upper_edge: ACTIVE_RANGE_UPPER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE },
+  range: { lower_edge: ACTIVE_RANGE_LOWER_EDGE, upper_edge: ACTIVE_RANGE_UPPER_EDGE, mode: NUMBER_RANGE_MODE_INSIDE, is_exclusive: false },
   include_missing: true,
 };
 export const ACTIVE_SWITCH_CONDITION: media_filter_record['licensed'] = { condition_kind: CONDITION_KIND_SWITCH, state: SWITCH_STATE_YES };

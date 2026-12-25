@@ -66,9 +66,19 @@ export { LABEL_TEXTS } from './labels/label_texts';
 export { MEDIA_FIELD_NAMES, MEDIA_TITLE_FIELD_NAMES } from './media_fields/media_field_names';
 export type { label_key } from './labels/label_texts';
 export { LABEL_KEYS, resolve_label } from './labels/label_lookup';
-export { NUMBER_RANGE_MODE_INSIDE, NUMBER_RANGE_MODE_OUTSIDE, NUMBER_RANGE_MODES } from './number_range/number_range_constants';
-export { number_range_schema } from './number_range/number_range_schema';
-export type { number_range } from './number_range/number_range_schema';
+export {
+  NUMBER_BOUND_MODES,
+  NUMBER_RANGE_MODE_GREATER_OR_EQUAL,
+  NUMBER_RANGE_MODE_GREATER_THAN,
+  NUMBER_RANGE_MODE_INSIDE,
+  NUMBER_RANGE_MODE_LESS_OR_EQUAL,
+  NUMBER_RANGE_MODE_LESS_THAN,
+  NUMBER_RANGE_MODE_OUTSIDE,
+  NUMBER_RANGE_MODES,
+  NUMBER_SPAN_MODES,
+} from './number_range/number_range_constants';
+export { is_number_span, is_number_span_mode, number_range_schema } from './number_range/number_range_schema';
+export type { number_range, number_span } from './number_range/number_range_schema';
 export { is_number_in_range } from './number_range/number_range_match';
 export {
   CONDITION_KIND_SET,
@@ -236,9 +246,9 @@ export {
   create_off_text_condition,
   create_default_media_filters,
 } from './media_list_choices/media_filter_defaults';
-export { EMPTY_CONDITION_DRAFT, SET_CHOICES, build_draft_condition, read_condition_draft } from './filter_condition/condition_draft';
+export { EMPTY_CONDITION_DRAFT, SET_CHOICES, build_draft_condition, is_number_draft_blank, read_condition_draft } from './filter_condition/condition_draft';
 export type { condition_draft, drafted_condition, drafted_condition_kind, set_choice_label } from './filter_condition/condition_draft';
-export { CONDITION_LABEL_KEYS } from './filter_condition/condition_label_keys';
+export { CONDITION_LABEL_KEYS, RANGE_MODE_LABEL_KEYS } from './filter_condition/condition_label_keys';
 export { INPUT_ELEMENT_NAME } from './view/element_names';
 export { WEB_APP_ADDRESSES } from './web_addresses/web_app_addresses';
 export type { file_fetch } from './file_fetch/file_fetch';
