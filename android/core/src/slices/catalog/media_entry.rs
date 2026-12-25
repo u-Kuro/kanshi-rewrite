@@ -24,7 +24,7 @@ pub struct MediaTitle {
 }
 
 /// A date AniList may know only in part.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FuzzyDate {
     #[serde(deserialize_with = "Option::deserialize")]

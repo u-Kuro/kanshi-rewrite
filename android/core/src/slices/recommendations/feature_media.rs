@@ -19,7 +19,7 @@ pub struct FeatureStudio {
     pub is_main: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct FeatureMedia {
     pub media_id: MediaId,
     pub media_type: MediaType,

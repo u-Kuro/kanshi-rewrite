@@ -67,10 +67,13 @@ mod recommendation_store;
 #[cfg(test)]
 mod recommendation_store_tests;
 mod recommendation_tables;
+mod run_recommendations;
+mod run_recommendations_tests;
 mod score_modes;
 #[cfg(test)]
 mod scoring_tests;
 mod smoothed_picks;
+mod stored_feature_media;
 mod title_items;
 #[cfg(test)]
 mod title_items_tests;
@@ -89,4 +92,7 @@ mod work_observer_test_support;
 
 pub use affinity_kind::AffinityKind;
 pub use affinity_view::{AffinityBar, GroupBars, read_group_bars, read_title_bars};
+pub use build_recommendations::{BuildError, BuildStage};
+pub use general_fallback::GeneralStage;
 pub use recommendation_tables::{RECOMMENDATION_ENTRY_TABLE, create_recommendation_tables};
+pub use run_recommendations::{RunError, RunObserver, RunReport, RunStage, run_recommendations};
