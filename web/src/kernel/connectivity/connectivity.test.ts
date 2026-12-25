@@ -5,7 +5,6 @@ import {
   CONNECTIVITY_OFFLINE,
   CONNECTIVITY_ONLINE_VIA_FALLBACK,
   CONNECTIVITY_ONLINE_VIA_OWN_HOST,
-  PHONE_FALLBACK_PROBE_URLS,
 } from './connectivity_constants';
 
 const OWN_HOST_PROBE_URL = 'https://own-host.example/ping';
@@ -14,8 +13,6 @@ const SECOND_FALLBACK_URL = 'https://second-fallback.example/ping';
 const THIRD_FALLBACK_URL = 'https://third-fallback.example/ping';
 const FALLBACK_URLS: readonly string[] = [FIRST_FALLBACK_URL, SECOND_FALLBACK_URL, THIRD_FALLBACK_URL];
 const NETWORK_FAILURE_TEXT = 'network failure on purpose';
-const PHONE_FALLBACK_COUNT = 3;
-const SECURE_URL_PREFIX = 'https://';
 
 interface scripted_probe {
   readonly probe: connectivity_probe;
@@ -87,13 +84,5 @@ describe('connectivity check', () => {
       { result_kind: CONNECTIVITY_OFFLINE },
       [OWN_HOST_PROBE_URL],
     );
-  });
-});
-
-describe('phone fallback probe urls', () => {
-  it('lists three different secure urls (reachability is UNVERIFIED until P8e)', () => {
-    expect(PHONE_FALLBACK_PROBE_URLS).toHaveLength(PHONE_FALLBACK_COUNT);
-    expect(new Set(PHONE_FALLBACK_PROBE_URLS).size).toBe(PHONE_FALLBACK_COUNT);
-    expect(PHONE_FALLBACK_PROBE_URLS.every((probe_url) => probe_url.startsWith(SECURE_URL_PREFIX))).toBe(true);
   });
 });

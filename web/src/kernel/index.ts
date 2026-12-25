@@ -105,7 +105,7 @@ export { create_rate_limit_rpc_handlers } from './anilist_request/shared_rate_li
 export { create_remote_rate_limiter } from './anilist_request/shared_rate_limit_client';
 export { check_connectivity } from './connectivity/connectivity_check';
 export type { connectivity_options, connectivity_probe, connectivity_result } from './connectivity/connectivity_check';
-export { CONNECTIVITY_OFFLINE, CONNECTIVITY_ONLINE_VIA_OWN_HOST, PHONE_FALLBACK_PROBE_URLS } from './connectivity/connectivity_constants';
+export { CONNECTIVITY_OFFLINE, CONNECTIVITY_ONLINE_VIA_OWN_HOST } from './connectivity/connectivity_constants';
 export type {
   anilist_rate_limiter,
   anilist_rate_limiter_options,

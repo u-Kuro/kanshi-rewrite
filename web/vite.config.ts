@@ -1,8 +1,8 @@
 import solid from '@solidjs/vite-plugin';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { replace_application_name_token } from './src/app/application_name_token';
-import { APPLICATION_NAME } from './src/app/constants';
+import { replace_application_name_token } from './src/app/application_name_token.ts';
+import { APPLICATION_NAME } from './src/app/constants.ts';
 
 function application_name_html_plugin(): Plugin {
   return {
