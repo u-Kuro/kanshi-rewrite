@@ -1,16 +1,17 @@
 //! Saves list edits to `AniList` and checks a little later that it kept them. The platform runs the timer.
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use kanshi_core::kernel::anilist_request::{QueryDocument, RequestPipeline};
 use kanshi_core::kernel::contracts::NonEmptyText;
 use kanshi_core::kernel::storage::run_write_transaction;
-use kanshi_core::slices::account::read_account_session;
+use kanshi_core::slices::account::{AccountSession, read_account_session};
 use kanshi_core::slices::list_editing::{
     EditConfirmation, EditedField, SaveListEntryResult, read_list_entry_draft, save_list_entry,
     save_list_entry_mutation,
 };
 use kanshi_core::slices::user_list::{
-    UserListChanges, UserListEntry, UserListRefreshError, UserListRequest, apply_user_list_changes_in,
+    FetchedUserList, UserListChanges, UserListEntry, UserListRefreshError, UserListRequest, apply_user_list_changes_in,
     refresh_user_list, user_list_query,
 };
 
@@ -63,6 +64,19 @@ pub struct ListEditMismatch {
     pub fields: Vec<EditedFieldKind>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ListRefreshOutcome {
+    /// `is_sign_in_required`: only the public list could be read.
+    Refreshed {
+        entry_count: u64,
+        is_sign_in_required: bool,
+    },
+    /// The check of saved edits reads the list again shortly.
+    EditsPending,
+    SignedOut,
+    NotRefreshed,
+}
+
 /// The edits not compared yet, and whose list they belong to.
 #[derive(Default)]
 struct UncheckedEdits {
@@ -97,15 +111,40 @@ impl ListSaving {
     /// `None` when nobody is signed in, the token ran out or the platform cannot open it.
     fn read_signed_in(&self) -> Result<Option<SignedIn>, FacadeError> {
         let session = read_account_session(&self.core.locked_connection())?;
-        Ok(session
-            .filter(|session| !is_session_expired(session, self.clock.now_milliseconds()))
-            .and_then(|session| {
-                let sealed_access_token = session.sealed_access_token.as_str().to_owned();
-                Some(SignedIn {
-                    user_name: session.user_name,
-                    access_token: self.token_vault.open_token(sealed_access_token).ok()?,
-                })
-            }))
+        Ok(session.and_then(|session| {
+            let access_token = self.open_unexpired_token(&session)?;
+            Some(SignedIn {
+                user_name: session.user_name,
+                access_token,
+            })
+        }))
+    }
+
+    /// `None` when the token ran out or the platform cannot open it.
+    fn open_unexpired_token(&self, session: &AccountSession) -> Option<String> {
+        if is_session_expired(session, self.clock.now_milliseconds()) {
+            return None;
+        }
+        let sealed_access_token = session.sealed_access_token.as_str().to_owned();
+        self.token_vault.open_token(sealed_access_token).ok()
+    }
+
+    /// Without a token only a public list can be read.
+    fn refetch_list(
+        &self,
+        user_name: &NonEmptyText,
+        access_token: Option<&str>,
+    ) -> Result<FetchedUserList, UserListRefreshError> {
+        refresh_user_list(
+            &UserListRequest {
+                pipeline: &self.pipeline,
+                document: &self.list_document,
+                username: user_name,
+                entries_per_chunk: u32::MAX,
+                access_token,
+            },
+            || self.core.locked_connection(),
+        )
     }
 
     /// Nothing is written unless the stored list is this user's.
@@ -181,6 +220,39 @@ impl ListSaving {
         })
     }
 
+    /// Reads the signed-in user's whole list again. Blocks until `AniList` answers.
+    ///
+    /// # Errors
+    /// The store fails.
+    pub fn refresh_stored_list(&self) -> Result<ListRefreshOutcome, FacadeError> {
+        let _turn = lock_ignoring_poison(&self.check_turn);
+        if lock_ignoring_poison(&self.unchecked_edits)
+            .confirmation
+            .has_unchecked_edits()
+        {
+            return Ok(ListRefreshOutcome::EditsPending);
+        }
+        let Some(session) = read_account_session(&self.core.locked_connection())? else {
+            return Ok(ListRefreshOutcome::SignedOut);
+        };
+        let access_token = self.open_unexpired_token(&session);
+        let fetched = match self.refetch_list(&session.user_name, access_token.as_deref()) {
+            Ok(fetched_list) => fetched_list,
+            Err(UserListRefreshError::Fetch(_)) => return Ok(ListRefreshOutcome::NotRefreshed),
+            Err(UserListRefreshError::Store(error)) => return Err(error.into()),
+        };
+        // An edit saved during the fetch is newer than what was just written.
+        let saved_meanwhile = lock_ignoring_poison(&self.unchecked_edits)
+            .confirmation
+            .finish_check(BTreeMap::new(), None)
+            .entries_to_store_again;
+        self.store_entries(&session.user_name, &saved_meanwhile)?;
+        Ok(ListRefreshOutcome::Refreshed {
+            entry_count: fetched.entries.len() as u64,
+            is_sign_in_required: access_token.is_none() || fetched.is_token_refused,
+        })
+    }
+
     /// Refetches the list and reports the edits `AniList` did not keep. Empty when all were kept, when
     /// there was nothing to check and when the list could not be fetched.
     ///
@@ -205,16 +277,7 @@ impl ListSaving {
         else {
             return Ok(Vec::new());
         };
-        let fetched = refresh_user_list(
-            &UserListRequest {
-                pipeline: &self.pipeline,
-                document: &self.list_document,
-                username: &signed_in.user_name,
-                entries_per_chunk: u32::MAX,
-                access_token: Some(&signed_in.access_token),
-            },
-            || self.core.locked_connection(),
-        );
+        let fetched = self.refetch_list(&signed_in.user_name, Some(&signed_in.access_token));
         let fetched_entries = match &fetched {
             Ok(fetched_list) => Some(fetched_list.entries.as_slice()),
             Err(UserListRefreshError::Fetch(_)) => None,

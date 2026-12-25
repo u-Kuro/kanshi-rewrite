@@ -7,7 +7,7 @@ use kanshi_core::slices::user_list::{UserListState, replace_user_list};
 use crate::account_exports::AccountSummary;
 use crate::core_facade::KanshiCore;
 use crate::list_editing_exports::{ListDraftItem, ListStatusKind};
-use crate::list_saving_exports::{EditedFieldKind, ListEditMismatch, ListSaveOutcome, ListSaving};
+use crate::list_saving_exports::{EditedFieldKind, ListEditMismatch, ListRefreshOutcome, ListSaveOutcome, ListSaving};
 use crate::platform_seams::{PlatformHttpRequest, PlatformHttpResponse, PlatformTransport, PlatformTransportError};
 use crate::test_support::{ACCESS_TOKEN, FixedVault, NOW_MILLISECONDS, ScratchDirectory, SleepingClock};
 
@@ -28,7 +28,12 @@ struct FakeAniList {
 
 impl PlatformTransport for FakeAniList {
     fn send(&self, request: PlatformHttpRequest) -> Result<PlatformHttpResponse, PlatformTransportError> {
-        assert_eq!(request.access_token.as_deref(), Some(ACCESS_TOKEN));
+        assert!(
+            request
+                .access_token
+                .as_deref()
+                .is_none_or(|token| token == ACCESS_TOKEN)
+        );
         let body_text = if request.body_text.contains("SaveMediaListEntry") {
             SAVE_ANSWER
         } else if request.body_text.contains("MANGA") {
@@ -49,12 +54,12 @@ fn text(value: &str) -> NonEmptyText {
     NonEmptyText::try_from(value.to_owned()).unwrap()
 }
 
-fn sign_in(core: &KanshiCore) {
+fn sign_in(core: &KanshiCore, expires_at_ms: i64) {
     let mut connection = core.locked_connection();
     mark_sign_in_pending(&connection, 0).unwrap();
     let session = AccountSession {
         sealed_access_token: text("sealed-token"),
-        expires_at_ms: Some(i64::MAX),
+        expires_at_ms: Some(expires_at_ms),
         user_id: 1.try_into().unwrap(),
         user_name: text("reader"),
     };
@@ -91,7 +96,7 @@ fn a_saved_edit_is_stored_and_later_compared_with_the_refetched_list() {
 
     let signed_out = saving.save_list_draft(7, draft.clone()).unwrap();
     assert_eq!(signed_out, ListSaveOutcome::SignInRequired);
-    sign_in(&core);
+    sign_in(&core, i64::MAX);
     assert_eq!(
         core.read_account_summary(NOW_MILLISECONDS).unwrap(),
         Some(AccountSummary {
@@ -103,6 +108,8 @@ fn a_saved_edit_is_stored_and_later_compared_with_the_refetched_list() {
     let saved = saving.save_list_draft(7, draft.clone()).unwrap();
     assert!(matches!(saved, ListSaveOutcome::Saved { .. }), "{saved:?}");
     assert_eq!(core.read_list_draft(7).unwrap().score_text, "80");
+
+    assert_eq!(saving.refresh_stored_list().unwrap(), ListRefreshOutcome::EditsPending);
 
     assert_eq!(
         saving.check_saved_edits().unwrap(),
@@ -118,4 +125,29 @@ fn a_saved_edit_is_stored_and_later_compared_with_the_refetched_list() {
 
     core.sign_out_account().unwrap();
     assert_eq!(core.read_account_summary(NOW_MILLISECONDS).unwrap(), None);
+}
+
+#[test]
+fn the_list_is_read_again_and_an_old_token_reads_the_public_list() {
+    let scratch = ScratchDirectory::new("list-refresh");
+    let core = KanshiCore::open(scratch.file("store.db")).unwrap();
+    let saving = ListSaving::new(
+        Arc::clone(&core),
+        Arc::new(FakeAniList::default()),
+        Arc::new(SleepingClock::default()),
+        Arc::new(FixedVault),
+    )
+    .unwrap();
+    assert_eq!(saving.refresh_stored_list().unwrap(), ListRefreshOutcome::SignedOut);
+
+    for (expires_at_ms, is_sign_in_required) in [(i64::MAX, false), (0, true)] {
+        sign_in(&core, expires_at_ms);
+        assert_eq!(
+            saving.refresh_stored_list().unwrap(),
+            ListRefreshOutcome::Refreshed {
+                entry_count: 1,
+                is_sign_in_required,
+            }
+        );
+    }
 }

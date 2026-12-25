@@ -27,7 +27,7 @@ pub use details_exports::{MediaDetailsItem, MediaDetailsTagItem, MediaFormatKind
 pub use diagnostics_exports::{DiagnosticsFileNames, DiagnosticsLevel, add_diagnostics_entry, diagnostics_file_names};
 pub use facade_error::FacadeError;
 pub use list_editing_exports::{ListDraftCheck, ListDraftItem, ListStatusKind};
-pub use list_saving_exports::{EditedFieldKind, ListEditMismatch, ListSaveOutcome, ListSaving};
+pub use list_saving_exports::{EditedFieldKind, ListEditMismatch, ListRefreshOutcome, ListSaveOutcome, ListSaving};
 pub use media_list_exports::{CategoryPage, LocalMoment, MediaCardItem, MediaKind};
 pub use platform_seams::{
     ClockAdapter, PlatformClock, PlatformClockError, PlatformHttpRequest, PlatformHttpResponse, PlatformResponseHeader,

@@ -77,6 +77,11 @@ impl EditConfirmation {
     }
 
     /// The batch to compare with the list that is about to be fetched.
+    #[must_use]
+    pub fn has_unchecked_edits(&self) -> bool {
+        !self.unchecked_edits.is_empty()
+    }
+
     pub fn begin_check(&mut self) -> BTreeMap<MediaId, ConfirmedEdit> {
         std::mem::take(&mut self.unchecked_edits)
     }
