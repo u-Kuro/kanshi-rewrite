@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.kanshi.KanshiScreen
 import com.example.kanshi.R
+import com.example.kanshi.account.account_control
 import com.example.kanshi.core.CategoryListItem
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
 import com.example.kanshi.kernel.first_read_indicator
@@ -40,6 +41,7 @@ fun media_list_screen(view_model: MediaListViewModel, on_open_screen: (KanshiScr
         if (loaded == null) {
             first_read_indicator(view_model.runner)
         } else {
+            account_control(view_model.account)
             category_chips(
                 loaded.categories,
                 loaded.chosen_category.categoryId,

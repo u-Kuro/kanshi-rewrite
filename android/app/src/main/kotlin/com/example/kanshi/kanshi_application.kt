@@ -7,8 +7,12 @@ import coil3.SingletonImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import com.example.kanshi.account.KeystoreTokenVault
 import com.example.kanshi.catalog.InitialDataLoader
+import com.example.kanshi.core.AccountSignIn
 import com.example.kanshi.core.KanshiCore
+import com.example.kanshi.kernel.HttpTransport
+import com.example.kanshi.kernel.SystemClock
 import java.io.File
 
 private const val DATABASE_FILE_NAME = "kanshi.sqlite"
@@ -21,6 +25,8 @@ class KanshiApplication : Application(), SingletonImageLoader.Factory {
     val initial_data_loader by lazy {
         InitialDataLoader(open_core(), cacheDir, listOf(getString(R.string.initial_data_url)))
     }
+
+    val account_sign_in by lazy { AccountSignIn(open_core(), HttpTransport(), SystemClock(), KeystoreTokenVault()) }
 
     /**
      * The one core of the process, opened by the first caller and kept open, because a second handle

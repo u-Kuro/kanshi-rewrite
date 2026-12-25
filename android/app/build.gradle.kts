@@ -76,6 +76,7 @@ dependencies {
     // Coil has no way to reach the network without one of its network artifacts.
     implementation(libs.coil.network.okhttp)
     implementation(libs.activity.compose)
+    implementation(libs.browser)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     // The generated UniFFI bindings call the Rust libraries through JNA.

@@ -2,12 +2,14 @@ package com.example.kanshi.media_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.kanshi.account.AccountStateHolder
 import com.example.kanshi.affinities.AffinitiesStateHolder
 import com.example.kanshi.backup.BackupPlace
 import com.example.kanshi.catalog.CatalogLoadStateHolder
 import com.example.kanshi.catalog.InitialDataLoader
 import com.example.kanshi.categories.CategoryChanges
 import com.example.kanshi.categories.HiddenMediaChanges
+import com.example.kanshi.core.AccountSignInInterface
 import com.example.kanshi.core.KanshiCoreInterface
 import com.example.kanshi.kernel.CoreRunner
 import com.example.kanshi.list_editing.ListEntryDrawerStateHolder
@@ -22,12 +24,14 @@ class MediaListViewModel(
     default_category_name: String,
     initial_data_loader: InitialDataLoader,
     backup_place: BackupPlace,
+    account_sign_in: AccountSignInInterface,
 ) : ViewModel() {
     val runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
     val media_list = MediaListStateHolder(core, runner, default_category_name)
     private val run_change: (() -> Unit) -> Unit = { change -> runner.launch(change) { media_list.reload() } }
     val media_details = MediaDetailsStateHolder(core, runner, media_list::reload)
     val affinities = AffinitiesStateHolder(core, runner)
+    val account = AccountStateHolder(core, account_sign_in, runner)
     val list_entry_drawer = ListEntryDrawerStateHolder(core, runner)
     val settings = SettingsStateHolder(core, runner, backup_place, media_list::reload)
     val category_changes = CategoryChanges(core, run_change)
@@ -38,6 +42,7 @@ class MediaListViewModel(
     init {
         media_list.reload()
         settings.load()
+        account.load()
         catalog_load.load()
     }
 }

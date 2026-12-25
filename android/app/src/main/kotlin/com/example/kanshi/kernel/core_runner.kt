@@ -3,6 +3,7 @@ package com.example.kanshi.kernel
 import com.example.kanshi.core.FacadeException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,9 +29,20 @@ class CoreRunner(
     }
 
     /** `on_result` runs on the scope's thread, and not at all when the call fails or its job is cancelled. */
-    fun <Result> launch(call: () -> Result, on_result: (Result) -> Unit): Job = scope.launch {
+    fun <Result> launch(call: () -> Result, on_result: (Result) -> Unit): Job =
+        launch_on(core_dispatcher, call, on_result)
+
+    /** For a call that waits for the network, so that the screen's reads do not queue behind it. */
+    fun <Result> launch_request(call: () -> Result, on_result: (Result) -> Unit): Job =
+        launch_on(Dispatchers.IO, call, on_result)
+
+    private fun <Result> launch_on(
+        dispatcher: CoroutineDispatcher,
+        call: () -> Result,
+        on_result: (Result) -> Unit,
+    ): Job = scope.launch {
         try {
-            on_result(withContext(core_dispatcher) { call() })
+            on_result(withContext(dispatcher) { call() })
         } catch (refusal_or_failure: FacadeException) {
             mutable_failure.value = refusal_or_failure
         }
