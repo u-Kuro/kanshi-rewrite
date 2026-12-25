@@ -5,7 +5,7 @@ import type { media_filter_subject } from './media_filter_subject';
 import { make_subject, year_only } from './media_filter_subject_test_support';
 import type { media_sort_choice } from './media_sort_compare';
 import { sort_media_subjects } from './media_sort_pipeline';
-import type { media_sort_scores } from './media_sort_values_reader';
+import type { media_model_scores } from './media_filter_subject';
 
 type ordering_case = readonly [sort_key: media_sort_choice['sort_key'], descending_ids: number[], ascending_ids: number[]];
 
@@ -29,6 +29,12 @@ interface ranked_numbers {
   readonly updated: number;
 }
 
+const SCORES: ReadonlyMap<number, media_model_scores> = new Map([
+  [ID_ONE, { adjusted_score: HIGH, predicted_score: LOW }],
+  [ID_TWO, { adjusted_score: MIDDLE, predicted_score: HIGH }],
+  [ID_THREE, { adjusted_score: LOW, predicted_score: MIDDLE }],
+]);
+
 function ranked_subject(media_id: number, ranks: ranked_numbers): media_filter_subject {
   return make_subject(
     {
@@ -42,6 +48,7 @@ function ranked_subject(media_id: number, ranks: ranked_numbers): media_filter_s
     },
     null,
     { media_id, list_status: USER_LIST_STATUSES.completed, score: ranks.user, progress: 0, progress_volumes: 0 },
+    SCORES.get(media_id),
   );
 }
 
@@ -52,14 +59,8 @@ const SUBJECTS: readonly media_filter_subject[] = [
   ranked_subject(ID_THREE, { weighted: HIGH, user: MIDDLE, popularity: LOW, trending: HIGH, favourites: MIDDLE, started: LOW, updated: HIGH }),
 ];
 
-const SCORES: ReadonlyMap<number, media_sort_scores> = new Map([
-  [ID_ONE, { adjusted_score: HIGH, predicted_score: LOW }],
-  [ID_TWO, { adjusted_score: MIDDLE, predicted_score: HIGH }],
-  [ID_THREE, { adjusted_score: LOW, predicted_score: MIDDLE }],
-]);
-
 function sorted_media_ids(sort_key: media_sort_choice['sort_key'], sort_direction: media_sort_choice['sort_direction']): readonly number[] {
-  return sort_media_subjects(SUBJECTS, { sort_key, sort_direction }, SCORES).map((sorted_subject) => sorted_subject.entry.media_id);
+  return sort_media_subjects(SUBJECTS, { sort_key, sort_direction }).map((sorted_subject) => sorted_subject.entry.media_id);
 }
 
 describe('sorting the subjects of a list', () => {
@@ -81,7 +82,7 @@ describe('sorting the subjects of a list', () => {
 
   test('gives a new list and leaves the given one in its order', () => {
     const given_subjects = [...SUBJECTS];
-    const sorted_subjects = sort_media_subjects(given_subjects, { sort_key: SORT_KEY_SCORE, sort_direction: SORT_DIRECTION_DESCENDING }, SCORES);
+    const sorted_subjects = sort_media_subjects(given_subjects, { sort_key: SORT_KEY_SCORE, sort_direction: SORT_DIRECTION_DESCENDING });
     expect(sorted_subjects).not.toBe(given_subjects);
     expect(given_subjects).toEqual(SUBJECTS);
   });

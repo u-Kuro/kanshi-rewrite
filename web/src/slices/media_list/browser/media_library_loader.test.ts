@@ -38,9 +38,8 @@ test('the media library joins catalog, user list and recommendations by media id
 
   const detail_facts = { duration_minutes: VALID_MEDIA_DETAILS_RECORD.duration, has_trailer: VALID_MEDIA_DETAILS_RECORD.trailer !== null };
   expect(library.subjects).toStrictEqual([
-    { entry: VALID_MEDIA_ENTRY_RECORD, detail_facts, user_entry },
-    { entry: bare_entry, detail_facts: null, user_entry: null },
+    { entry: VALID_MEDIA_ENTRY_RECORD, detail_facts, user_entry, scores: scored_entry },
+    { entry: bare_entry, detail_facts: null, user_entry: null, scores: null },
   ]);
   expect(library.details_by_media_id.get(LISTED_MEDIA_ID)).toStrictEqual(VALID_MEDIA_DETAILS_RECORD);
-  expect(library.scores_by_media_id.get(LISTED_MEDIA_ID)).toStrictEqual(scored_entry);
 });

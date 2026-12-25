@@ -102,6 +102,16 @@
       "range": null,
       "include_missing": false
     },
+    "score": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
+    "adjusted_score": {
+      "condition_kind": "number_range",
+      "range": null,
+      "include_missing": false
+    },
     "weighted_score": {
       "condition_kind": "number_range",
       "range": null,

@@ -60,7 +60,7 @@ export function HomeList(props: home_list_props) {
   const active_filters = createMemo(() => chosen_category().media_filters ?? create_default_media_filters());
   const list_view = createMemo(() => {
     const today = props.read_now();
-    return create_media_library_view(props.data.library.subjects, props.data.library.scores_by_media_id, {
+    return create_media_library_view(props.data.library.subjects, {
       category_hidden_view: sources.hidden_view(),
       active_filters: active_filters(),
       searched_text: choices().searched_text,

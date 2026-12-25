@@ -1,4 +1,4 @@
-import { FEATURE_LABEL_KEYS } from '../kernel';
+import { FEATURE_LABEL_KEYS, FILTER_FIELD_LABEL_KEYS } from '../kernel';
 /** Fixed, so that the first category is stored once however many times the home screen loads. */
 export const DEFAULT_CATEGORY_ID = 'default_category';
 /** Matches no category, so the first one is shown until the person chooses. */
@@ -15,7 +15,7 @@ export const BACKUP_FILE_EXTENSION = '.gzip';
 /** The label of each field a list edit can change. */
 export const LIST_EDIT_FIELD_LABELS = {
   list_status: 'status_field',
-  score: 'score_field',
+  score: FILTER_FIELD_LABEL_KEYS.score,
   progress: 'progress_field',
   progress_volumes: FEATURE_LABEL_KEYS.volumes,
 } as const;

@@ -34,6 +34,8 @@ export const FEATURE_LABEL_KEYS = {
 export const FILTER_FIELD_LABEL_KEYS = {
   ...FEATURE_LABEL_KEYS,
   type: FEATURE_LABEL_KEYS.media_type,
+  score: 'score_field',
+  adjusted_score: 'sort_adjusted_score',
   main_studios: FEATURE_LABEL_KEYS.studios_main,
   credited_studios: FEATURE_LABEL_KEYS.studios_credited,
   country_of_origin: FEATURE_LABEL_KEYS.country,

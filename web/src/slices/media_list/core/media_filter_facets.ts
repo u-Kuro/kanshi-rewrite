@@ -6,7 +6,7 @@ import type { media_filter_context } from './media_filter_context';
 import { list_relative_seasons } from './media_filter_relative_season';
 import { has_anime_adaptation, has_unseen_prequel, has_unseen_progress, is_next_sequel } from './media_filter_relations';
 import type { media_filter_record } from './media_filter_record';
-import type { media_filter_subject } from './media_filter_subject';
+import { adjusted_score_of, predicted_score_of, type media_filter_subject } from './media_filter_subject';
 
 interface set_facet_input {
   readonly subject: media_filter_subject;
@@ -69,6 +69,8 @@ export const NUMBER_FACETS: readonly number_facet[] = [
   { condition_of: (filters) => filters.chapters, number_of: (subject) => subject.entry.chapters },
   { condition_of: (filters) => filters.volumes, number_of: (subject) => subject.entry.volumes },
   { condition_of: (filters) => filters.duration, number_of: (subject) => subject.detail_facts?.duration_minutes ?? null },
+  { condition_of: (filters) => filters.score, number_of: predicted_score_of },
+  { condition_of: (filters) => filters.adjusted_score, number_of: adjusted_score_of },
   { condition_of: (filters) => filters.weighted_score, number_of: (subject) => subject.entry.weighted_score },
   { condition_of: (filters) => filters.popularity, number_of: (subject) => subject.entry.popularity },
   { condition_of: (filters) => filters.trending, number_of: (subject) => subject.entry.trending },

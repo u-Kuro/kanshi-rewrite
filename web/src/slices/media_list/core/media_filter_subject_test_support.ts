@@ -6,7 +6,7 @@ import { create_default_media_filters, create_off_number_condition, create_off_s
 import { FIRST_CALENDAR_MONTH } from './media_filter_constants';
 import { create_media_filter_context } from './media_filter_context';
 import { filter_media_subjects } from './media_filter_engine';
-import type { media_detail_facts, media_filter_subject } from './media_filter_subject';
+import type { media_detail_facts, media_filter_subject, media_model_scores } from './media_filter_subject';
 import type { media_filter_record } from './media_filter_record';
 
 export type range_mode = number_span['mode'];
@@ -57,8 +57,9 @@ export function make_subject(
   entry_overrides: Partial<media_entry_record>,
   detail_facts: media_detail_facts | null = null,
   user_entry: user_list_entry_record | null = null,
+  scores: media_model_scores | null = null,
 ): media_filter_subject {
-  return { entry: { ...BASE_ENTRY, ...entry_overrides }, detail_facts, user_entry };
+  return { entry: { ...BASE_ENTRY, ...entry_overrides }, detail_facts, user_entry, scores };
 }
 
 export function year_only(known_year: { readonly year: number }): media_entry_record['start_date'] {

@@ -8,6 +8,7 @@ use super::media_filter_relative_season::relative_season_values;
 use super::media_title_search::title_test;
 use crate::kernel::media_list_choices::MediaFilterRecord;
 use crate::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE};
+use crate::slices::recommendations::RECOMMENDATION_ENTRY_TABLE;
 use crate::slices::user_list::USER_LIST_ENTRY_TABLE;
 
 fn own_column(column: &str) -> SqlFragment {
@@ -37,8 +38,13 @@ fn row_count(table: &str) -> String {
     format!("({})", listed(table, "count(*)").text)
 }
 
+/// The one value a table holds for the media, as a subquery; NULL when it holds no row.
+fn single_value(table: &str, column: &str) -> String {
+    format!("({})", listed(table, column).text)
+}
+
 fn details_value(column: &str) -> String {
-    format!("({})", listed(MEDIA_ENTRY_DETAILS_TABLE, column).text)
+    single_value(MEDIA_ENTRY_DETAILS_TABLE, column)
 }
 
 /// The title, set, number and switch filters as one condition. The Shown List is not part of it: it reads the custom
@@ -65,6 +71,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         chapters,
         volumes,
         duration,
+        score,
+        adjusted_score,
         weighted_score,
         popularity,
         trending,
@@ -105,6 +113,11 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         (chapters, "e.chapters".to_owned()),
         (volumes, "e.volumes".to_owned()),
         (duration, details_value("duration")),
+        (score, single_value(RECOMMENDATION_ENTRY_TABLE, "predicted_score")),
+        (
+            adjusted_score,
+            single_value(RECOMMENDATION_ENTRY_TABLE, "adjusted_score"),
+        ),
         (weighted_score, "e.weighted_score".to_owned()),
         (popularity, "e.popularity".to_owned()),
         (trending, "e.trending".to_owned()),
@@ -114,7 +127,7 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         (end_year, "e.end_year".to_owned()),
         (genre_count, row_count(MEDIA_GENRE_TABLE)),
         (tag_count, row_count(MEDIA_TAG_TABLE)),
-        (user_score, format!("({})", listed(USER_LIST_ENTRY_TABLE, &scored).text)),
+        (user_score, single_value(USER_LIST_ENTRY_TABLE, &scored)),
     ] {
         conditions.require_number(condition, &number);
     }

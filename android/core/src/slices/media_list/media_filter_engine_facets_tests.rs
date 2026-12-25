@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 
 use super::media_filter_test_support::{
-    Library, REFERENCE_CLOCK_YEAR, Subject, exclude, include, include_all, season_index_of_month, subject,
+    Library, REFERENCE_CLOCK_YEAR, Subject, exclude, include, include_all, inside, season_index_of_month, subject,
 };
 use crate::test_support::ScratchDirectory;
 
@@ -137,4 +137,15 @@ fn each_quarter_of_the_year_is_a_season() {
     ] {
         assert_eq!(season_index_of_month(month), season_index, "month {month}");
     }
+}
+
+#[test]
+fn the_model_result_filters_leave_out_a_media_without_a_result() {
+    let scratch = ScratchDirectory::new("facet-model-result");
+    let library = Library::new(&scratch, vec![subject(1, json!({})), subject(2, json!({}))]);
+    library.insert_score(1, 8.0, 4.0);
+    library.check(&[
+        ("score", json!({ "score": inside(8, 8) }), &[1]),
+        ("adjusted score", json!({ "adjusted_score": inside(8, 8) }), &[]),
+    ]);
 }

@@ -29,4 +29,4 @@ export async function open_empty_library_database(): Promise<IDBDatabase> {
   return opened.database;
 }
 
-export const EMPTY_MEDIA_LIBRARY: media_library = { subjects: [], details_by_media_id: new Map(), scores_by_media_id: new Map(), rankings: [] };
+export const EMPTY_MEDIA_LIBRARY: media_library = { subjects: [], details_by_media_id: new Map(), rankings: [] };

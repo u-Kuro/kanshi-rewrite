@@ -25,6 +25,8 @@ export const media_filter_record_schema = valibot.strictObject({
   chapters: number_condition_schema,
   volumes: number_condition_schema,
   duration: number_condition_schema,
+  score: number_condition_schema,
+  adjusted_score: number_condition_schema,
   weighted_score: number_condition_schema,
   popularity: number_condition_schema,
   trending: number_condition_schema,

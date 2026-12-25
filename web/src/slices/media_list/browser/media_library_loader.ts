@@ -16,15 +16,16 @@ export async function load_media_library(database: IDBDatabase): Promise<media_l
     read_recommendations(database),
   ]);
   const details_by_media_id = index_by_media_id(catalog.details);
+  const scores_by_media_id = index_by_media_id(recommendations.entries);
   const user_entries_by_media_id = index_by_media_id(user_list.entries);
   return {
     subjects: catalog.entries.map((entry) => ({
       entry,
       detail_facts: read_detail_facts(details_by_media_id.get(entry.media_id)),
       user_entry: user_entries_by_media_id.get(entry.media_id) ?? null,
+      scores: scores_by_media_id.get(entry.media_id) ?? null,
     })),
     details_by_media_id,
-    scores_by_media_id: index_by_media_id(recommendations.entries),
     rankings: recommendations.rankings,
   };
 }

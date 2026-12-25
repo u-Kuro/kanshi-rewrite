@@ -15,7 +15,6 @@ const MORE_POPULAR_ID = 5;
 const HIGHER_POPULARITY = 2;
 const SEARCHED_TITLE = 'Frieren';
 const EXCLUDED_GENRE = 'Horror';
-const NO_SCORES = new Map();
 
 function titled_subject(media_id: number, popularity: number, english = SEARCHED_TITLE, genres: readonly string[] = []) {
   return make_subject({ media_id, popularity, genres: [...genres], type: MEDIA_TYPE.anime, title: { romaji: null, english, native: null } });
@@ -49,7 +48,6 @@ describe('the view of one category list', () => {
   test('applies the hidden view, the filters and the search, then sorts what is left', () => {
     const view = create_media_library_view(
       MIXED_SUBJECTS,
-      NO_SCORES,
       choices_with({
         category_hidden_view: create_hidden_media_view(DEFAULT_HIDDEN_MEDIA_MODE, [HIDDEN_ID]),
         active_filters: filters_with({ genres: set_choice('exclude', [EXCLUDED_GENRE]) }),
@@ -67,13 +65,13 @@ describe('the view of one category list', () => {
     ['the last page', 1],
     ['a page past the end', LONG_SUBJECTS.length],
   ])('shows the rest of a long list for %s', (case_name, requested_page_index) => {
-    const view = create_media_library_view(LONG_SUBJECTS, NO_SCORES, choices_with({ requested_page_index, sort_choice: { sort_key: SORT_KEY_POPULARITY, sort_direction: SORT_DIRECTION_ASCENDING } }));
+    const view = create_media_library_view(LONG_SUBJECTS, choices_with({ requested_page_index, sort_choice: { sort_key: SORT_KEY_POPULARITY, sort_direction: SORT_DIRECTION_ASCENDING } }));
     // One full page, then one entry on the second and last page.
     expect(summarize_view(view), case_name).toEqual({ media_ids: [LAST_SORTED_ID], counts: [LONG_SUBJECTS.length, LONG_SUBJECTS.length - MEDIA_LIST_PAGE_SIZE + 1, 1] });
   });
 
   test('has no page for an empty list', () => {
-    const view = create_media_library_view([], NO_SCORES, choices_with({ requested_page_index: 1 }));
+    const view = create_media_library_view([], choices_with({ requested_page_index: 1 }));
     expect(view).toEqual({ shown_cards: [], listed_count: 0, page_count: 0, shown_page_index: 0 });
   });
 });

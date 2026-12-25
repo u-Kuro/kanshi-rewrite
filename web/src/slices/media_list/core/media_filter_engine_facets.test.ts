@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { media_entry_record } from '../../catalog';
 import {
   FILTER_CHOICE_ANY,
+  NUMBER_RANGE_MODE_INSIDE,
   MEDIA_RELEASE_STATUS,
   MEDIA_SEASON,
   SET_ACTION_EXCLUDE,
@@ -22,7 +23,7 @@ import {
 import { create_media_filter_context } from './media_filter_context';
 import type { media_filter_record } from './media_filter_record';
 import type { media_filter_subject } from './media_filter_subject';
-import { filters_with, list_media_ids_passing, make_subject, REFERENCE_CLOCK_YEAR, set_choice } from './media_filter_subject_test_support';
+import { filters_with, list_media_ids_passing, make_subject, range_choice, REFERENCE_CLOCK_YEAR, set_choice } from './media_filter_subject_test_support';
 
 type facet_case_entry = readonly [expected_passing_ids: readonly number[], facet_filters: media_filter_record];
 type fixture_tag = media_entry_record['tags'][number];
@@ -218,3 +219,22 @@ describe('clock month to reference season', () => {
 register_facet_cases('tag facet', TAG_SUBJECTS, TAG_CASES);
 register_facet_cases('main and credited studio facets', STUDIO_SUBJECTS, STUDIO_CASES);
 register_facet_cases('relative season facet', SEASON_SUBJECTS, SEASON_CASES);
+
+describe('the model result conditions', () => {
+  const SCORED_ID = 1;
+  const UNSCORED_ID = 2;
+  const PREDICTED = 8;
+  const ADJUSTED = 4;
+  const scored_and_unscored = [
+    make_subject({ media_id: SCORED_ID }, null, null, { predicted_score: PREDICTED, adjusted_score: ADJUSTED }),
+    make_subject({ media_id: UNSCORED_ID }),
+  ];
+  const at_least_predicted = range_choice(NUMBER_RANGE_MODE_INSIDE, { lower_edge: PREDICTED, upper_edge: PREDICTED });
+
+  test.each([
+    ['score', filters_with({ score: at_least_predicted }), [SCORED_ID]],
+    ['adjusted score', filters_with({ adjusted_score: at_least_predicted }), []],
+  ])('reads the %s and leaves out a media without a result', (case_name, filters, kept_ids) => {
+    expect(list_media_ids_passing(filters, scored_and_unscored), case_name).toEqual(kept_ids);
+  });
+});

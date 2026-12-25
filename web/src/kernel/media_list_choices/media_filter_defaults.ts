@@ -39,6 +39,8 @@ export function create_default_media_filters(): media_filter_record {
     chapters: create_off_number_condition(),
     volumes: create_off_number_condition(),
     duration: create_off_number_condition(),
+    score: create_off_number_condition(),
+    adjusted_score: create_off_number_condition(),
     weighted_score: create_off_number_condition(),
     popularity: create_off_number_condition(),
     trending: create_off_number_condition(),

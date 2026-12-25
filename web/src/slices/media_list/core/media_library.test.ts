@@ -15,6 +15,7 @@ const subject_of = (media_id: number) => ({
   entry: { ...VALID_MEDIA_ENTRY_RECORD, media_id },
   detail_facts: null,
   user_entry: { ...LIST_FIRST_ENTRY, media_id },
+  scores: null,
 });
 const patch_of = (media_id: number) => ({ ...VALID_MEDIA_ENTRY_RECORD, media_id, popularity: REFRESHED_POPULARITY });
 const LIBRARY: media_library = {

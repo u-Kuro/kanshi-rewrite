@@ -25,6 +25,8 @@ macro_rules! custom_dislike_fields {
 
 custom_dislike_fields!(
     Type = "type" takes Set,
+    Score = "score" takes Number,
+    AdjustedScore = "adjusted_score" takes Number,
     WeightedScore = "weighted_score" takes Number,
     Episodes = "episodes" takes Number,
     Chapters = "chapters" takes Number,

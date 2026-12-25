@@ -1,8 +1,10 @@
-import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, MEDIA_FIELD_NAMES } from '../../../kernel';
+import { CONDITION_KIND_NUMBER, CONDITION_KIND_SET, CONDITION_KIND_SWITCH, MEDIA_FIELD_NAMES, SORT_KEY_ADJUSTED_SCORE, SORT_KEY_SCORE } from '../../../kernel';
 
 /** The fields a custom dislike can target. Relations, title and the other fields without a condition are not offered. */
 export const CUSTOM_DISLIKE_FIELDS = {
   type: MEDIA_FIELD_NAMES.type,
+  score: SORT_KEY_SCORE,
+  adjusted_score: SORT_KEY_ADJUSTED_SCORE,
   weighted_score: MEDIA_FIELD_NAMES.weighted_score,
   episodes: MEDIA_FIELD_NAMES.episodes,
   chapters: MEDIA_FIELD_NAMES.chapters,
@@ -31,6 +33,8 @@ export const CUSTOM_DISLIKE_FIELD_NAMES: readonly custom_dislike_field_name[] = 
 /** Each field takes exactly one kind of condition. The record schema refuses any other. */
 export const CUSTOM_DISLIKE_FIELD_KINDS: Readonly<Record<custom_dislike_field_name, custom_dislike_condition_kind>> = {
   type: CONDITION_KIND_SET,
+  score: CONDITION_KIND_NUMBER,
+  adjusted_score: CONDITION_KIND_NUMBER,
   weighted_score: CONDITION_KIND_NUMBER,
   episodes: CONDITION_KIND_NUMBER,
   chapters: CONDITION_KIND_NUMBER,

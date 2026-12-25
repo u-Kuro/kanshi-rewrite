@@ -1,5 +1,4 @@
 import type { affinity_ranking_record } from '../../recommendations';
-import type { media_sort_scores } from './media_sort_values_reader';
 import type { media_entry_details_record } from '../../catalog';
 import type { media_filter_subject } from './media_filter_subject';
 import type { refreshed_entries } from './entry_refresh_fetch';
@@ -8,7 +7,6 @@ import type { refreshed_entries } from './entry_refresh_fetch';
 export interface media_library {
   readonly subjects: readonly media_filter_subject[];
   readonly details_by_media_id: ReadonlyMap<number, media_entry_details_record>;
-  readonly scores_by_media_id: ReadonlyMap<number, media_sort_scores>;
   /** The ranked affinities of the last run; empty before one has ranked any. */
   readonly rankings: Readonly<affinity_ranking_record>;
 }

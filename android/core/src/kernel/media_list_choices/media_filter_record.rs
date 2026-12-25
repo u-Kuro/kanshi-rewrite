@@ -25,6 +25,8 @@ pub struct MediaFilterRecord {
     pub chapters: NumberCondition,
     pub volumes: NumberCondition,
     pub duration: NumberCondition,
+    pub score: NumberCondition,
+    pub adjusted_score: NumberCondition,
     pub weighted_score: NumberCondition,
     pub popularity: NumberCondition,
     pub trending: NumberCondition,
