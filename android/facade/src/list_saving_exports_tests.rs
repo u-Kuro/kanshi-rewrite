@@ -1,4 +1,3 @@
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use kanshi_core::kernel::contracts::NonEmptyText;
@@ -9,14 +8,8 @@ use crate::account_exports::AccountSummary;
 use crate::core_facade::KanshiCore;
 use crate::list_editing_exports::{ListDraftItem, ListStatusKind};
 use crate::list_saving_exports::{EditedFieldKind, ListEditMismatch, ListSaveOutcome, ListSaving};
-use crate::platform_seams::{
-    PlatformClock, PlatformClockError, PlatformHttpRequest, PlatformHttpResponse, PlatformTokenError,
-    PlatformTokenVault, PlatformTransport, PlatformTransportError,
-};
-use crate::test_support::ScratchDirectory;
-
-const NOW_MILLISECONDS: u64 = 1_000_000;
-const ACCESS_TOKEN: &str = "opened-token";
+use crate::platform_seams::{PlatformHttpRequest, PlatformHttpResponse, PlatformTransport, PlatformTransportError};
+use crate::test_support::{ACCESS_TOKEN, FixedVault, NOW_MILLISECONDS, ScratchDirectory, SleepingClock};
 
 const SAVE_ANSWER: &str = r#"{"data":{"SaveMediaListEntry":{"media":{"id":7},"progress":3,"progressVolumes":0,"score":80,"status":"CURRENT"}}}"#;
 
@@ -27,32 +20,6 @@ const ANIME_LIST_ANSWER: &str = r#"{"data":{"MediaListCollection":{"hasNextChunk
 
 const MANGA_LIST_ANSWER: &str =
     r#"{"data":{"MediaListCollection":{"hasNextChunk":false,"user":{"updatedAt":20},"lists":[]}}}"#;
-
-/// Time passes only while something sleeps, so the rate limiter's waits end at once.
-#[derive(Default)]
-struct SleepingClock {
-    slept_milliseconds: AtomicU64,
-}
-
-impl PlatformClock for SleepingClock {
-    fn now_milliseconds(&self) -> u64 {
-        NOW_MILLISECONDS + self.slept_milliseconds.load(Ordering::SeqCst)
-    }
-
-    fn sleep_milliseconds(&self, duration_milliseconds: u64) -> Result<(), PlatformClockError> {
-        self.slept_milliseconds
-            .fetch_add(duration_milliseconds, Ordering::SeqCst);
-        Ok(())
-    }
-}
-
-struct FixedVault;
-
-impl PlatformTokenVault for FixedVault {
-    fn open_token(&self, _sealed_access_token: String) -> Result<String, PlatformTokenError> {
-        Ok(ACCESS_TOKEN.to_owned())
-    }
-}
 
 #[derive(Default)]
 struct FakeAniList {

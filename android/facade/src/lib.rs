@@ -15,6 +15,7 @@ mod list_saving_exports;
 mod media_list_exports;
 mod platform_seams;
 mod settings_exports;
+mod sign_in_exports;
 
 pub use account_exports::AccountSummary;
 pub use affinity_exports::{AffinityBarItem, AffinityGroupBars, AffinityTaste};
@@ -32,6 +33,7 @@ pub use platform_seams::{
     PlatformTokenError, PlatformTokenVault, PlatformTransport, PlatformTransportError, TransportAdapter,
 };
 pub use settings_exports::{AppSettings, ColorSchemeChoice};
+pub use sign_in_exports::{AccountSignIn, SignInResult};
 
 uniffi::setup_scaffolding!();
 
@@ -53,5 +55,7 @@ mod media_list_exports_tests;
 mod platform_seams_tests;
 #[cfg(test)]
 mod settings_exports_tests;
+#[cfg(test)]
+mod sign_in_exports_tests;
 #[cfg(test)]
 mod test_support;

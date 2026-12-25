@@ -3,7 +3,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use kanshi_core::kernel::anilist_request::{
-    Cancelled, Clock, ResponseHeader, Transport, TransportError, TransportRequest, TransportResponse,
+    Cancelled, Clock, RateLimiter, RequestPipeline, ResponseHeader, Transport, TransportError, TransportRequest,
+    TransportResponse,
 };
 
 /// No `Debug`: it holds the access token.
@@ -115,6 +116,10 @@ pub trait PlatformTokenVault: Send + Sync {
     /// # Errors
     /// When the sealed token cannot be opened, for example after its key was lost.
     fn open_token(&self, sealed_access_token: String) -> Result<String, PlatformTokenError>;
+
+    /// # Errors
+    /// When the platform key store refuses.
+    fn seal_token(&self, access_token: String) -> Result<String, PlatformTokenError>;
 }
 
 pub struct TransportAdapter(pub Arc<dyn PlatformTransport>);
@@ -157,4 +162,15 @@ impl Clock for ClockAdapter {
             .sleep_milliseconds(duration_milliseconds)
             .map_err(|PlatformClockError::Cancelled| Cancelled)
     }
+}
+
+pub(crate) fn request_pipeline(
+    transport: Arc<dyn PlatformTransport>,
+    clock: Arc<dyn PlatformClock>,
+) -> RequestPipeline {
+    RequestPipeline::new(
+        RateLimiter::process_wide(),
+        Arc::new(TransportAdapter(transport)),
+        Arc::new(ClockAdapter(clock)),
+    )
 }

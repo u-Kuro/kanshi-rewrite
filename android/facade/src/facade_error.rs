@@ -1,3 +1,4 @@
+use kanshi_core::kernel::anilist_request::QueryDocumentError;
 use std::fmt;
 
 use crate::backup_exports::BackupFailure;
@@ -60,5 +61,11 @@ impl From<rusqlite::Error> for FacadeError {
 pub(crate) fn invalid_argument(detail: &str) -> FacadeError {
     FacadeError::InvalidArgument {
         detail: detail.to_owned(),
+    }
+}
+
+pub(crate) fn malformed_document(error: QueryDocumentError) -> FacadeError {
+    FacadeError::Store {
+        detail: format!("a committed query is malformed: {error:?}"),
     }
 }

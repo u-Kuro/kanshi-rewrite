@@ -1,7 +1,7 @@
 //! Saves list edits to `AniList` and checks a little later that it kept them. The platform runs the timer.
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use kanshi_core::kernel::anilist_request::{QueryDocument, QueryDocumentError, RateLimiter, RequestPipeline};
+use kanshi_core::kernel::anilist_request::{QueryDocument, RequestPipeline};
 use kanshi_core::kernel::contracts::NonEmptyText;
 use kanshi_core::kernel::storage::run_write_transaction;
 use kanshi_core::slices::account::read_account_session;
@@ -17,9 +17,9 @@ use kanshi_core::slices::user_list::{
 use crate::account_exports::is_session_expired;
 use crate::category_exports::parse_media_id;
 use crate::core_facade::KanshiCore;
-use crate::facade_error::FacadeError;
+use crate::facade_error::{FacadeError, malformed_document};
 use crate::list_editing_exports::{ListDraftItem, read_stored_entry};
-use crate::platform_seams::{ClockAdapter, PlatformClock, PlatformTokenVault, PlatformTransport, TransportAdapter};
+use crate::platform_seams::{PlatformClock, PlatformTokenVault, PlatformTransport, request_pipeline};
 
 /// Edits saved within this time of each other are compared in one refetch.
 const EDIT_CHECK_DELAY_MILLISECONDS: u64 = 4_000;
@@ -93,12 +93,6 @@ fn lock_ignoring_poison<Value>(mutex: &Mutex<Value>) -> MutexGuard<'_, Value> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn malformed_document(error: QueryDocumentError) -> FacadeError {
-    FacadeError::Store {
-        detail: format!("a committed query is malformed: {error:?}"),
-    }
-}
-
 impl ListSaving {
     /// `None` when nobody is signed in, the token ran out or the platform cannot open it.
     fn read_signed_in(&self) -> Result<Option<SignedIn>, FacadeError> {
@@ -143,11 +137,7 @@ impl ListSaving {
     ) -> Result<Arc<Self>, FacadeError> {
         Ok(Arc::new(Self {
             core,
-            pipeline: RequestPipeline::new(
-                RateLimiter::process_wide(),
-                Arc::new(TransportAdapter(transport)),
-                Arc::new(ClockAdapter(Arc::clone(&clock))),
-            ),
+            pipeline: request_pipeline(transport, Arc::clone(&clock)),
             save_document: save_list_entry_mutation().map_err(malformed_document)?,
             list_document: user_list_query().map_err(malformed_document)?,
             clock,
