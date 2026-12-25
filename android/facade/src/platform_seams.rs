@@ -88,6 +88,35 @@ pub trait PlatformClock: Send + Sync {
     fn sleep_milliseconds(&self, duration_milliseconds: u64) -> Result<(), PlatformClockError>;
 }
 
+#[derive(Debug, uniffi::Error)]
+pub enum PlatformTokenError {
+    Unreadable { detail: String },
+}
+
+impl fmt::Display for PlatformTokenError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unreadable { detail } => write!(formatter, "the token is unreadable: {detail}"),
+        }
+    }
+}
+
+impl std::error::Error for PlatformTokenError {}
+
+impl From<uniffi::UnexpectedUniFFICallbackError> for PlatformTokenError {
+    fn from(error: uniffi::UnexpectedUniFFICallbackError) -> Self {
+        Self::Unreadable { detail: error.reason }
+    }
+}
+
+/// Opens what the platform sealed (Android Keystore), so only sealed tokens are stored.
+#[uniffi::export(with_foreign)]
+pub trait PlatformTokenVault: Send + Sync {
+    /// # Errors
+    /// When the sealed token cannot be opened, for example after its key was lost.
+    fn open_token(&self, sealed_access_token: String) -> Result<String, PlatformTokenError>;
+}
+
 pub struct TransportAdapter(pub Arc<dyn PlatformTransport>);
 
 impl Transport for TransportAdapter {
