@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.kanshi.KanshiScreen
 import com.example.kanshi.R
 import com.example.kanshi.core.CategoryListItem
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
@@ -32,11 +33,7 @@ import com.example.kanshi.kernel.screen_spacing
 
 /** The lists screen: the categories, the title search and one page of cards. */
 @Composable
-fun media_list_screen(
-    view_model: MediaListViewModel,
-    on_open_categories: () -> Unit,
-    on_open_affinities: () -> Unit,
-) {
+fun media_list_screen(view_model: MediaListViewModel, on_open_screen: (KanshiScreen) -> Unit) {
     val ui_state by view_model.media_list.state.collectAsStateWithLifecycle()
     Column(modifier = Modifier.fillMaxSize()) {
         val loaded = ui_state.loaded
@@ -48,7 +45,7 @@ fun media_list_screen(
                 loaded.chosen_category.categoryId,
                 view_model.media_list::choose_category,
             )
-            home_actions(on_open_categories, on_open_affinities)
+            home_actions(on_open_screen)
             title_search_field(ui_state.searched_text, view_model.media_list::search)
             media_card_grid(
                 loaded.page.cards,
@@ -63,14 +60,19 @@ fun media_list_screen(
 }
 
 @Composable
-private fun home_actions(on_open_categories: () -> Unit, on_open_affinities: () -> Unit) {
+private fun home_actions(on_open_screen: (KanshiScreen) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(onClick = on_open_categories) { Text(text = stringResource(R.string.categories)) }
-        IconButton(onClick = on_open_affinities) {
+        TextButton(onClick = { on_open_screen(KanshiScreen.CATEGORIES) }) {
+            Text(text = stringResource(R.string.categories))
+        }
+        TextButton(onClick = { on_open_screen(KanshiScreen.SETTINGS) }) {
+            Text(text = stringResource(R.string.settings))
+        }
+        IconButton(onClick = { on_open_screen(KanshiScreen.AFFINITIES) }) {
             Icon(
                 painter = painterResource(R.drawable.ic_affinities),
                 contentDescription = stringResource(R.string.affinities_view),

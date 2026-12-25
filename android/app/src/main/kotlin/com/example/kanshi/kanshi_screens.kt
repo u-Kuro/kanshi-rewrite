@@ -19,8 +19,10 @@ import com.example.kanshi.kernel.failure_message
 import com.example.kanshi.media_list.MediaListViewModel
 import com.example.kanshi.media_list.media_details_view
 import com.example.kanshi.media_list.media_list_screen
+import com.example.kanshi.settings.settings_screen
 
-private enum class KanshiScreen { LISTS, CATEGORIES, AFFINITIES }
+/** The lists screen and the ones opened from it. */
+enum class KanshiScreen { LISTS, CATEGORIES, AFFINITIES, SETTINGS }
 
 /** The screen in view, under the last failure. A screen keeps its scroll position while another covers it. */
 @Composable
@@ -38,15 +40,12 @@ fun kanshi_screens(view_model: MediaListViewModel) {
         screen_states.SaveableStateProvider(shown_screen) {
             when (shown_screen) {
                 KanshiScreen.LISTS -> Box {
-                    media_list_screen(
-                        view_model,
-                        on_open_categories = { shown_screen = KanshiScreen.CATEGORIES },
-                        on_open_affinities = { shown_screen = KanshiScreen.AFFINITIES },
-                    )
+                    media_list_screen(view_model) { shown_screen = it }
                     opened_details?.let { media_details_view(it, view_model.media_details) }
                 }
                 KanshiScreen.CATEGORIES -> category_screen(view_model, show_lists)
                 KanshiScreen.AFFINITIES -> affinities_screen(view_model.affinities, view_model.runner, show_lists)
+                KanshiScreen.SETTINGS -> settings_screen(view_model.settings, view_model.runner, show_lists)
             }
         }
     }

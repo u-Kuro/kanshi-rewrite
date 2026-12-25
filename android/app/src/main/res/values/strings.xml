@@ -113,6 +113,7 @@
     <string name="restore_backup">Restore Backup</string>
     <string name="back_up_data">Back Up Data</string>
     <string name="change_backup_folder">Change Folder</string>
+    <string name="choose_backup_folder">Choose Folder</string>
     <string name="backup_failure_not_a_backup">This file is not a backup</string>
     <string name="backup_failure_damaged">This backup file is damaged</string>
     <string name="backup_failure_incomplete">This backup file is incomplete</string>
