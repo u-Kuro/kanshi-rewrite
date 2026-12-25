@@ -2,7 +2,9 @@
 import * as valibot from 'valibot';
 import release_record_text from '../../../../../contracts/version/release.json?raw';
 import { format_release_label } from '../../../../../tools/release/release_record.mjs';
-import { create_timer_time_source, LINE_FEED, read_release_record, release_label_schema, create_global_fetch_anilist_pipeline } from '../../../kernel';
+import { create_timer_time_source, LINE_FEED, read_release_record, release_label_schema, create_global_fetch_anilist_pipeline, resolve_label, start_stage_progress } from '../../../kernel';
+import { BOOTSTRAP_STATUS_LABELS } from '../core/catalog_bootstrap_constants';
+import { window_progress_reporter } from '../core/catalog_reading';
 import { media_id_schema } from '../core/catalog_record';
 import { LAST_MEDIA_ID_OPTION, OUTPUT_DIRECTORY_OPTION, PREVIOUS_FILE_OPTION, USAGE_MESSAGE } from './catalog_build_constants';
 import { build_catalog_file } from './catalog_build_file';
@@ -21,7 +23,16 @@ const {
   USAGE_MESSAGE,
 );
 const request_time = create_timer_time_source(setTimeout);
+// The job log shows how far a long run got and how long it still needs, also when the job is cut off.
+const progress = start_stage_progress({
+  status_message: resolve_label(BOOTSTRAP_STATUS_LABELS.local_build),
+  read_clock_milliseconds: request_time.read_clock_milliseconds,
+  show_status_text: (status_text) => {
+    console.log(status_text);
+  },
+});
 const build_result = await build_catalog_file({
+  report_window_read: window_progress_reporter(progress),
   pipeline: create_global_fetch_anilist_pipeline(request_time),
   log_error_messages: (error_messages) => {
     console.warn(error_messages.join(LINE_FEED));

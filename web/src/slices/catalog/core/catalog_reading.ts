@@ -1,4 +1,4 @@
-import { MEDIA_TYPE_VALUES, type anilist_question_options } from '../../../kernel';
+import { MEDIA_TYPE_VALUES, type anilist_question_options, type stage_progress } from '../../../kernel';
 import { LOCAL_BUILD_ERROR_NAME, LOCAL_BUILD_NO_ENTRIES_MESSAGE, LOCAL_BUILD_PAGE_SIZE } from './local_catalog_build_constants';
 import type { media_page_report } from './media_page_adapter';
 import { fetch_media_pages, is_failed_fetch, request_latest_change_time, type completed_media_page_fetch, type failed_media_page_fetch, type media_page_fetch_options, type media_run_summary } from './media_page_fetch';
@@ -41,6 +41,15 @@ export function successful_fetch<fetch_outcome extends completed_media_page_fetc
 export interface catalog_read_options extends anilist_question_options, Pick<media_page_fetch_options, 'receive_page_entries' | 'last_media_id'> {
   /** Told after each finished id window; the total is an estimate until the last type's windows end. */
   readonly report_window_read?: (window_id_count: number, estimated_total_id_count: number) => void;
+}
+
+/** Feeds each finished id window into the estimated time and shows it. */
+export function window_progress_reporter({ tracker, publish_progress }: stage_progress): NonNullable<catalog_read_options['report_window_read']> {
+  return (window_id_count, estimated_total_id_count) => {
+    tracker.set_total_units(estimated_total_id_count);
+    tracker.record_completed_units(window_id_count);
+    publish_progress();
+  };
 }
 
 /** Reads every media type page by page. It throws when an id window fails or nothing usable arrives. */
