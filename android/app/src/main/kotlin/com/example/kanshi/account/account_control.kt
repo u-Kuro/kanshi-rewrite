@@ -40,7 +40,7 @@ fun account_control(account: AccountStateHolder) {
         if (account_state.has_sign_in_failed) {
             failure_banner(R.string.sign_in_failed, R.string.close_action, account::dismiss_sign_in_failure)
         }
-        if (summary?.isExpired == true) {
+        if (account_state.needs_sign_in_again) {
             failure_banner(R.string.reauthentication_notice, R.string.sign_in_again, sign_in)
         }
         Row(

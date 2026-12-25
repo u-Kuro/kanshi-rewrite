@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.kanshi.R
 import com.example.kanshi.core.ListStatusKind
 import com.example.kanshi.core.MediaKind
@@ -32,6 +35,7 @@ import com.example.kanshi.kernel.screen_spacing
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun list_entry_drawer(opened: OpenedListEntryDrawer, holder: ListEntryDrawerStateHolder) {
+    val save_notice by holder.save_notice.collectAsStateWithLifecycle()
     ModalBottomSheet(onDismissRequest = holder::close) {
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(screen_spacing),
@@ -58,7 +62,13 @@ fun list_entry_drawer(opened: OpenedListEntryDrawer, holder: ListEntryDrawerStat
             if (opened.check.isInvalid) {
                 Text(text = stringResource(R.string.draft_invalid), color = MaterialTheme.colorScheme.error)
             }
-            close_button(holder::close)
+            save_notice?.let { Text(text = stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Row(horizontalArrangement = Arrangement.spacedBy(screen_spacing)) {
+                Button(enabled = opened.check.canSave && !opened.is_saving, onClick = holder::save) {
+                    Text(text = stringResource(R.string.save_entry))
+                }
+                close_button(holder::close)
+            }
         }
     }
 }

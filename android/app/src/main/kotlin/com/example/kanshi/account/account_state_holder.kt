@@ -18,7 +18,11 @@ data class AccountUiState(
     /** `null` when nobody is signed in. */
     val summary: AccountSummary? = null,
     val has_sign_in_failed: Boolean = false,
-)
+    /** AniList refused the token although it has not run out. */
+    val is_token_refused: Boolean = false,
+) {
+    val needs_sign_in_again: Boolean get() = summary != null && (summary.isExpired || is_token_refused)
+}
 
 /** Who is signed in, and the AniList sign-in through the browser. */
 class AccountStateHolder(
@@ -45,12 +49,24 @@ class AccountStateHolder(
     fun complete_sign_in(redirect_fragment: String) {
         runner.launch_request({ account_sign_in.completeSignIn(redirect_fragment) }) { result ->
             if (result == SignInResult.FAILED) report_sign_in_failure()
+            if (result == SignInResult.SIGNED_IN) forget_token_refusal()
             load()
         }
     }
 
     fun sign_out() {
-        runner.launch(core::signOutAccount) { load() }
+        runner.launch(core::signOutAccount) {
+            forget_token_refusal()
+            load()
+        }
+    }
+
+    fun require_sign_in() {
+        mutable_state.update { it.copy(is_token_refused = true) }
+    }
+
+    private fun forget_token_refusal() {
+        mutable_state.update { it.copy(is_token_refused = false) }
     }
 
     fun report_sign_in_failure() {

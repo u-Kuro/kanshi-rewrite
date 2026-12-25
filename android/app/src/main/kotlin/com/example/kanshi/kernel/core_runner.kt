@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +36,12 @@ class CoreRunner(
     /** For a call that waits for the network, so that the screen's reads do not queue behind it. */
     fun <Result> launch_request(call: () -> Result, on_result: (Result) -> Unit): Job =
         launch_on(Dispatchers.IO, call, on_result)
+
+    /** Runs `action` after a wait. Cancelling the job before then drops it. */
+    fun launch_after(wait_milliseconds: Long, action: () -> Unit): Job = scope.launch {
+        delay(wait_milliseconds)
+        action()
+    }
 
     private fun <Result> launch_on(
         dispatcher: CoroutineDispatcher,

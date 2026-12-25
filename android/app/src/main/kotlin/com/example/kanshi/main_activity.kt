@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
                                 val loader = kanshi_application.initial_data_loader
                                 val backup_place = DocumentBackupPlace(kanshi_application, core)
                                 val sign_in = kanshi_application.account_sign_in
-                                MediaListViewModel(core, default_category_name, loader, backup_place, sign_in)
+                                val saving = kanshi_application.list_saving
+                                MediaListViewModel(core, default_category_name, loader, backup_place, sign_in, saving)
                             }
                         },
                     )

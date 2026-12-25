@@ -30,6 +30,7 @@ enum class KanshiScreen { LISTS, CATEGORIES, AFFINITIES, SETTINGS }
 fun kanshi_screens(view_model: MediaListViewModel) {
     var shown_screen by rememberSaveable { mutableStateOf(KanshiScreen.LISTS) }
     val failure by view_model.runner.failure.collectAsStateWithLifecycle()
+    val save_notice by view_model.list_entry_drawer.save_notice.collectAsStateWithLifecycle()
     val screen_states = rememberSaveableStateHolder()
     val opened_details by view_model.media_details.state.collectAsStateWithLifecycle()
     val opened_drawer by view_model.list_entry_drawer.state.collectAsStateWithLifecycle()
@@ -37,6 +38,10 @@ fun kanshi_screens(view_model: MediaListViewModel) {
     Column(modifier = Modifier.fillMaxSize()) {
         failure?.let { shown_failure ->
             failure_banner(failure_message(shown_failure), R.string.close_action, view_model.runner::dismiss_failure)
+        }
+        // An open drawer covers this banner and says the same itself.
+        save_notice?.takeIf { opened_drawer == null }?.let { notice ->
+            failure_banner(notice, R.string.close_action, view_model.list_entry_drawer::dismiss_save_notice)
         }
         if (shown_screen != KanshiScreen.LISTS) BackHandler(onBack = show_lists)
         screen_states.SaveableStateProvider(shown_screen) {

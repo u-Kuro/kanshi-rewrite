@@ -11,6 +11,7 @@ import com.example.kanshi.account.KeystoreTokenVault
 import com.example.kanshi.catalog.InitialDataLoader
 import com.example.kanshi.core.AccountSignIn
 import com.example.kanshi.core.KanshiCore
+import com.example.kanshi.core.ListSaving
 import com.example.kanshi.kernel.HttpTransport
 import com.example.kanshi.kernel.SystemClock
 import java.io.File
@@ -26,7 +27,13 @@ class KanshiApplication : Application(), SingletonImageLoader.Factory {
         InitialDataLoader(open_core(), cacheDir, listOf(getString(R.string.initial_data_url)))
     }
 
-    val account_sign_in by lazy { AccountSignIn(open_core(), HttpTransport(), SystemClock(), KeystoreTokenVault()) }
+    private val transport = HttpTransport()
+    private val platform_clock = SystemClock()
+    private val token_vault = KeystoreTokenVault()
+    val account_sign_in by lazy { AccountSignIn(open_core(), transport, platform_clock, token_vault) }
+
+    /** One for the process, so that edits close together are checked once. */
+    val list_saving by lazy { ListSaving(open_core(), transport, platform_clock, token_vault) }
 
     /**
      * The one core of the process, opened by the first caller and kept open, because a second handle

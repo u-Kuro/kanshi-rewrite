@@ -11,6 +11,7 @@ import com.example.kanshi.categories.CategoryChanges
 import com.example.kanshi.categories.HiddenMediaChanges
 import com.example.kanshi.core.AccountSignInInterface
 import com.example.kanshi.core.KanshiCoreInterface
+import com.example.kanshi.core.ListSavingInterface
 import com.example.kanshi.kernel.CoreRunner
 import com.example.kanshi.list_editing.ListEntryDrawerStateHolder
 import com.example.kanshi.settings.SettingsStateHolder
@@ -25,6 +26,7 @@ class MediaListViewModel(
     initial_data_loader: InitialDataLoader,
     backup_place: BackupPlace,
     account_sign_in: AccountSignInInterface,
+    list_saving: ListSavingInterface,
 ) : ViewModel() {
     val runner = CoreRunner(viewModelScope, Dispatchers.IO.limitedParallelism(ONE_CALL_AT_A_TIME))
     val media_list = MediaListStateHolder(core, runner, default_category_name)
@@ -32,7 +34,8 @@ class MediaListViewModel(
     val media_details = MediaDetailsStateHolder(core, runner, media_list::reload)
     val affinities = AffinitiesStateHolder(core, runner)
     val account = AccountStateHolder(core, account_sign_in, runner)
-    val list_entry_drawer = ListEntryDrawerStateHolder(core, runner)
+    val list_entry_drawer =
+        ListEntryDrawerStateHolder(core, runner, list_saving, media_list::reload, account::require_sign_in)
     val settings = SettingsStateHolder(core, runner, backup_place, media_list::reload)
     val category_changes = CategoryChanges(core, run_change)
     val hidden_media_changes = HiddenMediaChanges(core, run_change)
