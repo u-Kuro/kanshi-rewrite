@@ -225,6 +225,7 @@ export const LABEL_TEXTS = {
   // Media filter panel
   filter_apply: 'Apply',
   filter_reset: 'Reset',
+  filter_match_any_filter: 'Match Any Filter',
   filter_relative_seasons: 'Relative Seasons',
   filter_user_status: 'User Status',
   filter_shown_list: 'Shown List',

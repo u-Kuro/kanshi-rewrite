@@ -3,11 +3,13 @@ import type { media_entry_record } from '../../catalog';
 import { USER_LIST_STATUS_VALUES } from '../../user_list';
 import { RELATIVE_SEASONS, SHOWN_LIST_NON_CUSTOM_DISLIKED, SHOWN_LIST_NON_CUSTOM_SEMI_DISLIKED, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import type { media_filter_subject } from './media_filter_subject';
+import { SET_FACET_FIELD_NAMES } from './media_filter_facets';
 import type { set_filter_field_name } from './media_filter_field_lists';
 import { list_credited_studio_names, list_main_studio_names, list_tag_names } from './media_entry_names';
 
 /** The set fields whose values are a closed vocabulary, offered whether or not the library holds them. */
 const FIXED_VALUE_OPTIONS = {
+  match_any_filter: SET_FACET_FIELD_NAMES,
   type: MEDIA_TYPE_VALUES,
   format: MEDIA_FORMAT_VALUES,
   release_status: MEDIA_RELEASE_STATUS_VALUES,

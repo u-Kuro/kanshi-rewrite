@@ -22,6 +22,7 @@ export function create_off_text_condition(): text_condition {
 export function create_default_media_filters(): media_filter_record {
   return {
     title: create_off_text_condition(),
+    match_any_filter: create_off_set_condition(),
     type: create_off_set_condition(),
     format: create_off_set_condition(),
     release_status: create_off_set_condition(),

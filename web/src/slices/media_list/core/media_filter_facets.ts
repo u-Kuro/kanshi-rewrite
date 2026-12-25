@@ -1,4 +1,4 @@
-import { type number_condition, type set_condition, type switch_condition } from '../../../kernel';
+import { type number_condition, type switch_condition } from '../../../kernel';
 import type { media_entry_record } from '../../catalog';
 import { UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import { list_credited_studio_names, list_main_studio_names, list_tag_names } from './media_entry_names';
@@ -8,16 +8,12 @@ import { has_anime_adaptation, has_unseen_prequel, has_unseen_progress, is_next_
 import type { media_filter_record } from './media_filter_record';
 import { adjusted_score_of, predicted_score_of, type media_filter_subject } from './media_filter_subject';
 
-interface set_facet_input {
+export interface set_facet_input {
   readonly subject: media_filter_subject;
-  readonly filters: media_filter_record;
   readonly context: media_filter_context;
 }
 
-interface set_facet {
-  readonly condition_of: (filters: media_filter_record) => set_condition;
-  readonly values_of: (input: set_facet_input) => readonly string[] | null;
-}
+type set_values_reader = (input: set_facet_input) => readonly string[] | null;
 
 interface number_facet {
   readonly condition_of: (filters: media_filter_record) => number_condition;
@@ -39,29 +35,33 @@ function read_scored_user_score_or_null(subject: media_filter_subject): number |
   return user_entry === null || user_entry.score === UNSCORED_USER_SCORE ? null : user_entry.score;
 }
 
-function entry_facet(condition_of: set_facet['condition_of'], list_values: (entry: media_entry_record) => readonly string[] | null): set_facet {
-  return { condition_of, values_of: ({ subject }) => list_values(subject.entry) };
+function entry_reader(list_values: (entry: media_entry_record) => readonly string[] | null): set_values_reader {
+  return ({ subject }) => list_values(subject.entry);
 }
 
-function single_value_facet(condition_of: set_facet['condition_of'], value_of: (entry: media_entry_record) => string | null): set_facet {
-  return entry_facet(condition_of, (entry) => single_entry_value_or_null(value_of(entry)));
+function single_value_reader(value_of: (entry: media_entry_record) => string | null): set_values_reader {
+  return entry_reader((entry) => single_entry_value_or_null(value_of(entry)));
 }
 
-/** Set facets. Most read the hot record; the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
-export const SET_FACETS: readonly set_facet[] = [
-  { condition_of: (filters) => filters.type, values_of: ({ subject }) => [subject.entry.type] },
-  single_value_facet((filters) => filters.format, (entry) => entry.format),
-  single_value_facet((filters) => filters.release_status, (entry) => entry.release_status),
-  single_value_facet((filters) => filters.country_of_origin, (entry) => entry.country_of_origin),
-  single_value_facet((filters) => filters.season, (entry) => entry.season),
-  single_value_facet((filters) => filters.source, (entry) => entry.source),
-  entry_facet((filters) => filters.genres, (entry) => entry.genres),
-  entry_facet((filters) => filters.tags, list_tag_names),
-  entry_facet((filters) => filters.main_studios, list_main_studio_names),
-  entry_facet((filters) => filters.credited_studios, list_credited_studio_names),
-  { condition_of: (filters) => filters.relative_seasons, values_of: ({ subject, context }) => list_relative_seasons(subject.entry, context) },
-  { condition_of: (filters) => filters.user_status, values_of: ({ subject }) => [subject.user_entry?.list_status ?? USER_STATUS_NOT_ON_LIST] },
-];
+/** What each set facet reads, by filter field. Most read the hot record; the relative seasons the context clock (P7d3) and the user status the user's list entry (P7d5a). */
+export const SET_FACET_VALUE_READERS = {
+  type: ({ subject }) => [subject.entry.type],
+  format: single_value_reader((entry) => entry.format),
+  release_status: single_value_reader((entry) => entry.release_status),
+  country_of_origin: single_value_reader((entry) => entry.country_of_origin),
+  season: single_value_reader((entry) => entry.season),
+  source: single_value_reader((entry) => entry.source),
+  genres: entry_reader((entry) => entry.genres),
+  tags: entry_reader(list_tag_names),
+  main_studios: entry_reader(list_main_studio_names),
+  credited_studios: entry_reader(list_credited_studio_names),
+  relative_seasons: ({ subject, context }) => list_relative_seasons(subject.entry, context),
+  user_status: ({ subject }) => [subject.user_entry?.list_status ?? USER_STATUS_NOT_ON_LIST],
+} satisfies Partial<Record<keyof media_filter_record, set_values_reader>>;
+
+export type set_facet_field_name = keyof typeof SET_FACET_VALUE_READERS;
+
+export const SET_FACET_FIELD_NAMES = Object.keys(SET_FACET_VALUE_READERS) as readonly set_facet_field_name[];
 
 /** Number facets. The duration comes from the detail facts and the user score from the user's list entry. */
 export const NUMBER_FACETS: readonly number_facet[] = [

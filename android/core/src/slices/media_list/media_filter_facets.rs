@@ -1,12 +1,13 @@
 //! Which column or subquery each filter reads, as `media_filter_facets.ts` does for the web.
 //! The condition reads one `media_entry` row under the alias `e`.
+use super::media_filter_clause::set_test;
 use super::media_filter_clause::{Conditions, SqlFragment};
 use super::media_filter_constants::{UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST};
 use super::media_filter_context::MediaFilterContext;
 use super::media_filter_relations::{anime_adapted_flag, next_sequel_flag, unseen_prequel_flag, unseen_progress_flag};
 use super::media_filter_relative_season::relative_season_values;
 use super::media_title_search::title_test;
-use crate::kernel::media_list_choices::MediaFilterRecord;
+use crate::kernel::media_list_choices::{MediaFilterRecord, SetAction, SetCondition, SetMode};
 use crate::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE};
 use crate::slices::recommendations::RECOMMENDATION_ENTRY_TABLE;
 use crate::slices::user_list::USER_LIST_ENTRY_TABLE;
@@ -49,12 +50,35 @@ fn details_value(column: &str) -> String {
 
 /// The title, set, number and switch filters as one condition. The Shown List is not part of it: it reads the custom
 /// dislikes.
+/// The set facets named by Match Any Filter pool their include values: one hit in any is enough.
+fn require_set_facets<'filters>(
+    conditions: &mut Conditions,
+    match_any_filter: &SetCondition,
+    facets: impl IntoIterator<Item = (&'filters str, &'filters SetCondition, SqlFragment)>,
+) {
+    let mut pooled_tests = Vec::new();
+    for (field_name, condition, entry_values) in facets {
+        let is_pooled = condition.action == SetAction::Include
+            && !condition.values.is_empty()
+            && match_any_filter.values.iter().any(|named| named.as_str() == field_name);
+        if is_pooled {
+            let mut any_of = condition.clone();
+            any_of.mode = SetMode::Any;
+            pooled_tests.extend(set_test(&any_of, entry_values));
+        } else {
+            conditions.require_set(condition, entry_values);
+        }
+    }
+    conditions.require_any(pooled_tests);
+}
+
 #[must_use]
 pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilterContext) -> SqlFragment {
     // Every field is named, so that a new filter cannot be left out without a compile error.
     let MediaFilterRecord {
         title,
         shown_list: _,
+        match_any_filter,
         media_type,
         format,
         release_status,
@@ -91,22 +115,28 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         unseen_progress,
     } = filters;
     let mut conditions = Conditions::default();
-    for (condition, entry_values) in [
-        (media_type, own_column("media_type")),
-        (format, own_column("format")),
-        (release_status, own_column("release_status")),
-        (country_of_origin, own_column("country_of_origin")),
-        (season, own_column("season")),
-        (source, own_column("source")),
-        (genres, listed(MEDIA_GENRE_TABLE, "genre")),
-        (tags, listed(MEDIA_TAG_TABLE, "name")),
-        (main_studios, studios_listed(true)),
-        (credited_studios, studios_listed(false)),
-        (relative_seasons, relative_season_values(context.reference_season_index)),
-        (user_status, user_status_value()),
-    ] {
-        conditions.require_set(condition, entry_values);
-    }
+    require_set_facets(
+        &mut conditions,
+        match_any_filter,
+        [
+            ("type", media_type, own_column("media_type")),
+            ("format", format, own_column("format")),
+            ("release_status", release_status, own_column("release_status")),
+            ("country_of_origin", country_of_origin, own_column("country_of_origin")),
+            ("season", season, own_column("season")),
+            ("source", source, own_column("source")),
+            ("genres", genres, listed(MEDIA_GENRE_TABLE, "genre")),
+            ("tags", tags, listed(MEDIA_TAG_TABLE, "name")),
+            ("main_studios", main_studios, studios_listed(true)),
+            ("credited_studios", credited_studios, studios_listed(false)),
+            (
+                "relative_seasons",
+                relative_seasons,
+                relative_season_values(context.reference_season_index),
+            ),
+            ("user_status", user_status, user_status_value()),
+        ],
+    );
     let scored = format!("nullif(score, {UNSCORED_USER_SCORE})");
     for (condition, number) in [
         (episodes, "e.episodes".to_owned()),

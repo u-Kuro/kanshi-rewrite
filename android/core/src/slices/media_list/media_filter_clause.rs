@@ -69,6 +69,26 @@ pub(super) fn number_test(condition: &NumberCondition, number: &str) -> Option<S
 }
 
 /// The conditions that all have to hold.
+/// The test of one set condition; an empty one tests nothing.
+pub(super) fn set_test(condition: &SetCondition, entry_values: SqlFragment) -> Option<SqlFragment> {
+    if condition.values.is_empty() {
+        return None;
+    }
+    let test = match (condition.action, condition.mode) {
+        (SetAction::Exclude, _) => "= 0".to_owned(),
+        (SetAction::Include, SetMode::Any) => "> 0".to_owned(),
+        (SetAction::Include, SetMode::All) => format!("= {}", condition.values.len()),
+    };
+    let chosen: Vec<&str> = condition.values.iter().map(NonEmptyText::as_str).collect();
+    let mut parameters = vec![Value::Text(serde_json::Value::from(chosen).to_string())];
+    parameters.extend(entry_values.parameters);
+    let values = entry_values.text;
+    Some(SqlFragment {
+        text: format!("(SELECT count(*) FROM json_each(?) AS chosen WHERE chosen.value IN ({values})) {test}"),
+        parameters,
+    })
+}
+
 #[derive(Default)]
 pub(super) struct Conditions {
     texts: Vec<String>,
@@ -84,21 +104,23 @@ impl Conditions {
     /// `entry_values` selects the values one media has, none when it has no value. Include needs one chosen value
     /// among them (all of them in mode all), exclude needs none.
     pub(super) fn require_set(&mut self, condition: &SetCondition, entry_values: SqlFragment) {
-        if condition.values.is_empty() {
+        if let Some(test) = set_test(condition, entry_values) {
+            self.require(test);
+        }
+    }
+
+    /// At least one of the tests must hold; no test requires nothing.
+    pub(super) fn require_any(&mut self, alternatives: Vec<SqlFragment>) {
+        if alternatives.is_empty() {
             return;
         }
-        let test = match (condition.action, condition.mode) {
-            (SetAction::Exclude, _) => "= 0".to_owned(),
-            (SetAction::Include, SetMode::Any) => "> 0".to_owned(),
-            (SetAction::Include, SetMode::All) => format!("= {}", condition.values.len()),
-        };
-        let chosen: Vec<&str> = condition.values.iter().map(NonEmptyText::as_str).collect();
-        let mut parameters = vec![Value::Text(serde_json::Value::from(chosen).to_string())];
-        parameters.extend(entry_values.parameters);
-        let values = entry_values.text;
+        let (texts, parameters): (Vec<String>, Vec<Vec<Value>>) = alternatives
+            .into_iter()
+            .map(|test| (format!("({})", test.text), test.parameters))
+            .unzip();
         self.require(SqlFragment {
-            text: format!("(SELECT count(*) FROM json_each(?) AS chosen WHERE chosen.value IN ({values})) {test}"),
-            parameters,
+            text: texts.join(" OR "),
+            parameters: parameters.concat(),
         });
     }
 

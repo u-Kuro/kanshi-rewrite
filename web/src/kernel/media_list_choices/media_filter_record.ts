@@ -8,6 +8,7 @@ import { number_condition_schema, set_condition_schema, switch_condition_schema,
  */
 export const media_filter_record_schema = valibot.strictObject({
   title: text_condition_schema,
+  match_any_filter: set_condition_schema,
   type: set_condition_schema,
   format: set_condition_schema,
   release_status: set_condition_schema,

@@ -4,6 +4,12 @@
       "condition_kind": "text",
       "needle": ""
     },
+    "match_any_filter": {
+      "condition_kind": "set",
+      "action": "include",
+      "mode": "any",
+      "values": []
+    },
     "type": {
       "condition_kind": "set",
       "action": "include",

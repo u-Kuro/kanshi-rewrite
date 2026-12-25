@@ -81,6 +81,24 @@ fn set_filters_pass_what_the_web_passes() {
     let scratch = ScratchDirectory::new("engine-sets");
     Library::new(&scratch, subjects()).check(&[
         ("default filters pass everything", json!({}), &[1, 2, 3, 4, 5, 6]),
+        (
+            "match any filter pools the named genres and format",
+            json!({
+                "match_any_filter": include(&["genres", "format"]),
+                "genres": include(&["Action", "Drama"]),
+                "format": include(&["TV", "MOVIE"])
+            }),
+            &[1, 2, 3, 4, 6],
+        ),
+        (
+            "match any filter keeps a named exclusion on its own",
+            json!({
+                "match_any_filter": include(&["genres", "format"]),
+                "genres": include(&["Action", "Drama"]),
+                "format": exclude(&["TV", "MOVIE"])
+            }),
+            &[3, 6],
+        ),
         ("type include", json!({ "type": include(&["ANIME"]) }), &[1, 2, 4, 6]),
         ("type exclude", json!({ "type": exclude(&["ANIME"]) }), &[3, 5]),
         ("format", json!({ "format": include(&["TV", "MOVIE"]) }), &[1, 2, 4]),

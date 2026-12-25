@@ -182,9 +182,20 @@ const FORMAT_VALUES_TV_AND_MOVIE: readonly string[] = ['TV', 'MOVIE'];
 const SEASON_VALUES_SPRING_AND_FALL: readonly string[] = ['SPRING', 'FALL'];
 const GENRE_VALUES_ACTION_AND_DRAMA: readonly string[] = ['Action', 'Drama'];
 
+/** Both filters are named by Match Any Filter; the format condition includes or excludes. */
+function pooled_genres_and_format(format_action: Parameters<typeof set_choice>[0]): media_filter_record {
+  return filters_with({
+    match_any_filter: set_choice(SET_ACTION_INCLUDE, ['genres', 'format']),
+    genres: set_choice(SET_ACTION_INCLUDE, GENRE_VALUES_ACTION_AND_DRAMA),
+    format: set_choice(format_action, FORMAT_VALUES_TV_AND_MOVIE),
+  });
+}
+
 const ENGINE_CASES: Readonly<Record<string, engine_case_entry>> = {
   type_include_anime: [MEDIA_IDS_ALPHA_BETA_DELTA_ZETA, filters_with({ type: set_choice(SET_ACTION_INCLUDE, ['ANIME']) })],
   type_exclude_anime: [[GAMMA_ID, EPSILON_ID], filters_with({ type: set_choice(SET_ACTION_EXCLUDE, ['ANIME']) })],
+  match_any_filter_pools_the_named_genres_and_format: [[ALPHA_ID, BETA_ID, GAMMA_ID, DELTA_ID, ZETA_ID], pooled_genres_and_format(SET_ACTION_INCLUDE)],
+  match_any_filter_keeps_a_named_exclusion_on_its_own: [[GAMMA_ID, ZETA_ID], pooled_genres_and_format(SET_ACTION_EXCLUDE)],
   format_include_tv_and_movie: [[ALPHA_ID, BETA_ID, DELTA_ID], filters_with({ format: set_choice(SET_ACTION_INCLUDE, FORMAT_VALUES_TV_AND_MOVIE) })],
   release_status_include_releasing: [[GAMMA_ID, DELTA_ID], filters_with({ release_status: set_choice(SET_ACTION_INCLUDE, ['RELEASING']) })],
   country_include_jp: [[ALPHA_ID, BETA_ID, DELTA_ID, EPSILON_ID], filters_with({ country_of_origin: set_choice(SET_ACTION_INCLUDE, ['JP']) })],

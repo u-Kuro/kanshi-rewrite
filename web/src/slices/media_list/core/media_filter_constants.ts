@@ -1,4 +1,6 @@
 import { MEDIA_FORMAT, MEDIA_RELATION_TYPE, MEDIA_RELEASE_STATUS } from '../../../kernel';
+/** The set filter whose values are other set filters: their include values form one union. */
+export const MATCH_ANY_FILTER_FIELD = 'match_any_filter';
 import { USER_LIST_STATUSES } from '../../user_list';
 
 // The relative season choices of the old app (work/notes/workers_media_filters.md items 8 and 12): the values of the relative_seasons facet.

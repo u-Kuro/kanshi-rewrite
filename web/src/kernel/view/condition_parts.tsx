@@ -37,18 +37,28 @@ const SWITCH_CHOICES = [
   { value: SWITCH_STATE_NO, label: CONDITION_LABEL_KEYS.switch_no },
 ] as const;
 
-export function SetPart(props: draft_part_props & { readonly options: readonly string[] }) {
+type set_part_props = draft_part_props & {
+  readonly options: readonly string[];
+  /** Names an option whose value is not readable as it is. */
+  readonly option_label?: ((value: string) => string) | undefined;
+  /** For a set that only names things, where including and excluding mean nothing. */
+  readonly is_choice_hidden?: boolean;
+};
+
+export function SetPart(props: set_part_props) {
   const toggle_value = (value: string) =>
     props.on_change({ values: props.draft.values.includes(value) ? props.draft.values.filter((kept) => kept !== value) : [...props.draft.values, value] });
   return (
     <>
-      <ChoiceRow choices={SET_CHOICE_OPTIONS} selected={props.draft.set_choice} on_choose={(picked) => props.on_change({ set_choice: picked })} />
+      <Show when={!props.is_choice_hidden}>
+        <ChoiceRow choices={SET_CHOICE_OPTIONS} selected={props.draft.set_choice} on_choose={(picked) => props.on_change({ set_choice: picked })} />
+      </Show>
       <div class={CONDITION_PART_CLASS_NAMES.values}>
         <For each={props.options}>
           {(value) => (
             <label>
               <input type="checkbox" checked={props.draft.values.includes(value)} onChange={() => toggle_value(value)} />
-              {value}
+              {props.option_label?.(value) ?? value}
             </label>
           )}
         </For>

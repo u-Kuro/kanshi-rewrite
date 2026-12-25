@@ -42,6 +42,7 @@ export const FILTER_FIELD_LABEL_KEYS = {
   source: FEATURE_LABEL_KEYS.origin,
   genre_count: FEATURE_LABEL_KEYS.genres_count,
   tag_count: FEATURE_LABEL_KEYS.tags_count,
+  match_any_filter: 'filter_match_any_filter',
   relative_seasons: 'filter_relative_seasons',
   user_status: 'filter_user_status',
   shown_list: 'filter_shown_list',

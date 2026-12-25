@@ -7,6 +7,7 @@ use super::filter_condition::{NumberCondition, SetCondition, SwitchCondition, Te
 #[serde(deny_unknown_fields)]
 pub struct MediaFilterRecord {
     pub title: TextCondition,
+    pub match_any_filter: SetCondition,
     #[serde(rename = "type")]
     pub media_type: SetCondition,
     pub format: SetCondition,
