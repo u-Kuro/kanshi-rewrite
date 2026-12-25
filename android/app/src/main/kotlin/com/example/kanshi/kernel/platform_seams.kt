@@ -24,7 +24,7 @@ class HttpTransport : PlatformTransport {
             connection.disconnect()
         }
     } catch (failure: IOException) {
-        throw PlatformTransportException.Unreachable(failure.toString())
+        throw PlatformTransportException.Unreachable(failure.toString()).apply { initCause(failure) }
     }
 
     private fun exchange(connection: HttpURLConnection, request: PlatformHttpRequest): PlatformHttpResponse {
