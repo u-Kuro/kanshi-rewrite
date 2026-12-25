@@ -1,5 +1,6 @@
 use std::fmt;
 
+use crate::backup_exports::BackupFailure;
 use crate::category_exports::CategoryRefusal;
 
 /// `detail` is for the log; the app words its own message from the variant.
@@ -19,6 +20,7 @@ pub enum FacadeError {
         detail: String,
     },
     BackupRefused {
+        failure: BackupFailure,
         detail: String,
     },
     InvalidArgument {
@@ -38,7 +40,7 @@ impl fmt::Display for FacadeError {
             Self::Store { detail } => write!(formatter, "the store failed: {detail}"),
             Self::FileUnreadable { detail } => write!(formatter, "the file is unreadable: {detail}"),
             Self::ImportRefused { detail } => write!(formatter, "the import was refused: {detail}"),
-            Self::BackupRefused { detail } => write!(formatter, "the backup was refused: {detail}"),
+            Self::BackupRefused { detail, .. } => write!(formatter, "the backup was refused: {detail}"),
             Self::InvalidArgument { detail } => write!(formatter, "invalid argument: {detail}"),
             Self::CategoryRefused { refusal } => write!(formatter, "the category change was refused: {refusal:?}"),
         }

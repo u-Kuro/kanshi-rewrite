@@ -3,6 +3,7 @@
 #![allow(unsafe_code, clippy::needless_pass_by_value)]
 
 mod affinity_exports;
+mod backup_exports;
 mod category_exports;
 mod core_facade;
 mod details_exports;
@@ -10,8 +11,10 @@ mod diagnostics_exports;
 mod facade_error;
 mod media_list_exports;
 mod platform_seams;
+mod settings_exports;
 
 pub use affinity_exports::{AffinityBarItem, AffinityGroupBars, AffinityTaste};
+pub use backup_exports::BackupFailure;
 pub use category_exports::{CategoryHiddenEntry, CategoryHiddenMode, CategoryListItem, CategoryRefusal};
 pub use core_facade::{KanshiCore, SkippedRecordCount};
 pub use details_exports::{MediaDetailsItem, MediaDetailsTagItem, MediaFormatKind, ReleaseStatusKind, SeasonKind};
@@ -22,9 +25,12 @@ pub use platform_seams::{
     ClockAdapter, PlatformClock, PlatformClockError, PlatformHttpRequest, PlatformHttpResponse, PlatformResponseHeader,
     PlatformTransport, PlatformTransportError, TransportAdapter,
 };
+pub use settings_exports::{AppSettings, ColorSchemeChoice};
 
 uniffi::setup_scaffolding!();
 
+#[cfg(test)]
+mod backup_exports_tests;
 #[cfg(test)]
 mod category_exports_tests;
 #[cfg(test)]
@@ -37,5 +43,7 @@ mod diagnostics_exports_tests;
 mod media_list_exports_tests;
 #[cfg(test)]
 mod platform_seams_tests;
+#[cfg(test)]
+mod settings_exports_tests;
 #[cfg(test)]
 mod test_support;

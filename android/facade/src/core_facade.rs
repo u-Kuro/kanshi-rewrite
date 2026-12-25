@@ -1,13 +1,10 @@
 use std::fs::File;
 use std::io::BufReader;
-use std::num::NonZeroU64;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use kanshi_core::database::open_store;
-use kanshi_core::kernel::contracts::ReleaseLabel;
 use kanshi_core::kernel::storage::OpenedStore;
-use kanshi_core::slices::backup::{ReleaseIdentity, export_backup, restore_backup};
 use kanshi_core::slices::catalog::{has_media_entries, import_initial_data};
 use rusqlite::Connection;
 
@@ -25,7 +22,7 @@ pub struct KanshiCore {
     connection: Mutex<Connection>,
 }
 
-fn open_compressed(file_path: &str) -> Result<BufReader<File>, FacadeError> {
+pub(crate) fn open_compressed(file_path: &str) -> Result<BufReader<File>, FacadeError> {
     File::open(file_path)
         .map(BufReader::new)
         .map_err(|error| FacadeError::FileUnreadable {
@@ -79,37 +76,5 @@ impl KanshiCore {
             .into_iter()
             .map(|(reason, count)| SkippedRecordCount { reason, count })
             .collect())
-    }
-
-    /// # Errors
-    /// When the release identity is invalid or the file cannot be written.
-    pub fn export_backup(
-        &self,
-        file_path: String,
-        release_label: String,
-        release_number: u64,
-    ) -> Result<(), FacadeError> {
-        let release = ReleaseIdentity {
-            release_label: ReleaseLabel::try_from(release_label).map_err(|error| FacadeError::InvalidArgument {
-                detail: format!("{error:?}"),
-            })?,
-            written_by_release_number: NonZeroU64::new(release_number).ok_or_else(|| FacadeError::InvalidArgument {
-                detail: String::from("the release number is zero"),
-            })?,
-        };
-        export_backup(&mut self.locked_connection(), &release, Path::new(&file_path)).map_err(|error| {
-            FacadeError::BackupRefused {
-                detail: format!("{error:?}"),
-            }
-        })
-    }
-
-    /// # Errors
-    /// When the file is unreadable or is not a valid backup; the store is then unchanged.
-    pub fn restore_backup(&self, file_path: String) -> Result<(), FacadeError> {
-        let compressed = open_compressed(&file_path)?;
-        restore_backup(&mut self.locked_connection(), compressed).map_err(|error| FacadeError::BackupRefused {
-            detail: format!("{error:?}"),
-        })
     }
 }
