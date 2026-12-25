@@ -12,12 +12,12 @@ export const FRAGMENT_PREFIX = '#';
 
 /**
  * One AniList application per web host: an application has one redirect address, and the implicit grant request sends
- * only the client id. redirect_url is what gets registered; client_id stays null until the user has registered it.
+ * only the client id. redirect_url is what gets registered.
  */
 export const ACCOUNT_WEB_HOSTS = [
   { host_name: 'vercel', redirect_url: WEB_APP_ADDRESSES.vercel, client_id: '60608' },
   { host_name: 'github_pages', redirect_url: WEB_APP_ADDRESSES.github_pages, client_id: '61198' },
-  { host_name: 'localhost', redirect_url: 'http://localhost:5173/', client_id: null },
+  { host_name: 'localhost', redirect_url: 'http://localhost:5173/', client_id: '61474' },
 ] as const;
 
 /** How complete_sign_in ended. */
