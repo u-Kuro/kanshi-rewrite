@@ -2,15 +2,19 @@
 // The generated scaffolding is unsafe code and takes every argument by value.
 #![allow(unsafe_code, clippy::needless_pass_by_value)]
 
+mod affinity_exports;
 mod category_exports;
 mod core_facade;
+mod details_exports;
 mod diagnostics_exports;
 mod facade_error;
 mod media_list_exports;
 mod platform_seams;
 
+pub use affinity_exports::{AffinityBarItem, AffinityGroupBars, AffinityTaste};
 pub use category_exports::{CategoryHiddenEntry, CategoryHiddenMode, CategoryListItem, CategoryRefusal};
 pub use core_facade::{KanshiCore, SkippedRecordCount};
+pub use details_exports::{MediaDetailsItem, MediaDetailsTagItem, MediaFormatKind, ReleaseStatusKind, SeasonKind};
 pub use diagnostics_exports::{DiagnosticsFileNames, DiagnosticsLevel, add_diagnostics_entry, diagnostics_file_names};
 pub use facade_error::FacadeError;
 pub use media_list_exports::{CategoryPage, LocalMoment, MediaCardItem, MediaKind};
@@ -25,6 +29,8 @@ uniffi::setup_scaffolding!();
 mod category_exports_tests;
 #[cfg(test)]
 mod core_facade_tests;
+#[cfg(test)]
+mod details_exports_tests;
 #[cfg(test)]
 mod diagnostics_exports_tests;
 #[cfg(test)]

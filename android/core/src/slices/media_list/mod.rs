@@ -2,6 +2,7 @@
 mod entry_refresh_fetch;
 mod entry_refresh_write;
 mod media_card;
+mod media_details;
 mod media_filter_clause;
 mod media_filter_constants;
 mod media_filter_context;
@@ -39,6 +40,7 @@ mod media_title_search_tests;
 pub use entry_refresh_fetch::{EntryRefreshFailure, RefreshedEntries, entry_refresh_query, fetch_entry_refresh};
 pub use entry_refresh_write::write_entry_refresh;
 pub use media_card::{MediaCard, read_media_cards};
+pub use media_details::{MediaDetails, MediaDetailsTag, read_media_details};
 pub use media_filter_clause::SqlFragment;
 pub use media_filter_context::{MediaFilterContext, RelationAiringRow};
 pub use media_filter_facets::media_filter_condition;

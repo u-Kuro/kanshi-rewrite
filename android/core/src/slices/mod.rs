@@ -10,4 +10,5 @@ pub mod list_editing;
 pub mod media_list;
 pub mod recommendations;
 pub mod settings;
+pub mod trailers;
 pub mod user_list;

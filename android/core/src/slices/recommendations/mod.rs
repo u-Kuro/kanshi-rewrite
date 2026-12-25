@@ -10,6 +10,7 @@ mod affinity_kind;
 mod affinity_ranking;
 #[cfg(test)]
 mod affinity_ranking_tests;
+mod affinity_view;
 mod base_sources;
 mod booster_prediction;
 mod booster_split_check;
@@ -86,4 +87,6 @@ mod work_observer;
 #[cfg(test)]
 mod work_observer_test_support;
 
+pub use affinity_kind::AffinityKind;
+pub use affinity_view::{AffinityBar, GroupBars, read_group_bars, read_title_bars};
 pub use recommendation_tables::{RECOMMENDATION_ENTRY_TABLE, create_recommendation_tables};

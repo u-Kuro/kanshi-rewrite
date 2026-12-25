@@ -119,7 +119,7 @@ fn parse_category_name(text: &str) -> Result<CategoryName, FacadeError> {
     CategoryName::new(text).ok_or_else(|| invalid_argument("a category name is empty"))
 }
 
-fn parse_media_id(number: u32) -> Result<MediaId, FacadeError> {
+pub(crate) fn parse_media_id(number: u32) -> Result<MediaId, FacadeError> {
     MediaId::new(number).ok_or_else(|| invalid_argument("a media id is zero"))
 }
 

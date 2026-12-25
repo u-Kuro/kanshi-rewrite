@@ -152,12 +152,20 @@ pub fn read_recommendations(connection: &Connection) -> rusqlite::Result<StoredR
                 level: row.get("recommendation_level")?,
             })
         })?,
-        rankings: read_ordered(&snapshot, AFFINITY_RANKING_TABLE, "group_name", |row| {
-            Ok(StoredRanking {
-                group_name: row.get("group_name")?,
-                entries: row.get::<_, JsonColumn<Vec<AffinityEntry>>>("entries")?.0,
-            })
-        })?,
+        rankings: read_affinity_rankings(&snapshot)?,
+    })
+}
+
+/// In group name order.
+///
+/// # Errors
+/// `SQLite` fails, or a stored value cannot be read.
+pub fn read_affinity_rankings(connection: &Connection) -> rusqlite::Result<Vec<StoredRanking>> {
+    read_ordered(connection, AFFINITY_RANKING_TABLE, "group_name", |row| {
+        Ok(StoredRanking {
+            group_name: row.get("group_name")?,
+            entries: row.get::<_, JsonColumn<Vec<AffinityEntry>>>("entries")?.0,
+        })
     })
 }
 
