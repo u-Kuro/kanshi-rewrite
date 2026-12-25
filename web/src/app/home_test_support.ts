@@ -1,3 +1,6 @@
+import airing_answer_text from '../../../contracts/anilist/fixtures/airing_schedules.handwritten.json?raw';
+import { vi } from 'vitest';
+import { create_log_channel } from '../kernel';
 import { replace_user_list } from '../slices/user_list';
 import type { recommendation_summary_input } from '../slices/recommendations';
 import 'fake-indexeddb/auto';
@@ -48,3 +51,24 @@ export async function sign_in(database: IDBDatabase): Promise<void> {
     now_milliseconds: Date.now(),
   });
 }
+
+/** A log channel whose entries a test can count. */
+export function create_watched_log_channel() {
+  const log_channel = create_log_channel();
+  const on_log = vi.fn();
+  log_channel.install_sink(on_log);
+  return { log_channel, on_log };
+}
+
+export type scripted_outcome = Parameters<typeof scripted_pipeline_of>[0][number];
+
+/** What an on-demand refresh needs, over a pipeline that answers once: the request and the log are watched. */
+export function create_refreshing_inputs(database: Awaited<ReturnType<typeof open_home_database>>, outcome: scripted_outcome, now_milliseconds: () => number) {
+  const pipeline = scripted_pipeline_of([outcome]);
+  const send_request = vi.spyOn(pipeline, 'send_request');
+  const { log_channel, on_log } = create_watched_log_channel();
+  return { inputs: { database, account: { pipeline, now_milliseconds }, write_log: log_channel.write_log }, send_request, on_log };
+}
+
+/** An AniList answer to the airing query: one episode of media 1, far in the future. */
+export const AIRING_ANSWER = JSON.parse(airing_answer_text) as object;

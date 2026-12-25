@@ -1,4 +1,6 @@
-export { AIRING_FAILURE_KIND, AIRING_FETCH_KIND } from './core/airing_fetch_constants';
+export { AIRING_FAILURE_KIND, AIRING_FETCH_KIND, AIRING_WINDOW_AHEAD_SECONDS } from './core/airing_fetch_constants';
+export { AIRING_QUERY_VARIABLE } from './core/airing_query';
+export { is_airing_window_stale } from './core/airing_window';
 export { fetch_airing_schedules } from './core/airing_schedule_fetch';
 export { create_airing_store, read_airing_rows, replace_airing_rows } from './browser/airing_store';
 export { refresh_airing_schedules } from './browser/airing_refresh';

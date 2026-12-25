@@ -12,6 +12,7 @@ import {
 import { create_account_browser_page, create_noticed_reauthentication_state, find_account_web_host, watch_refused_tokens } from '../slices/account';
 import type { account_control_props } from '../slices/account/ui';
 import { create_update_lock_runner } from '../slices/update_runner';
+import { create_airing_refreshing } from './airing_refreshing';
 import { create_app_update_start } from './app_update_start';
 import { create_catalog_startup } from './catalog_startup';
 import { create_entry_refreshing } from './entry_refreshing';
@@ -89,6 +90,7 @@ export function create_home_services(database: IDBDatabase, page_window: Window 
     data_changes,
     watch_data_changes: data_changes.watch,
     refresh_scheduler: entry_refreshing.scheduler,
+    refresh_airing_window: create_airing_refreshing({ database, account, write_log: log_channel.write_log }),
     watch_refreshed_entries: entry_refreshing.watch_refreshed_entries,
     updates,
     notice_board,

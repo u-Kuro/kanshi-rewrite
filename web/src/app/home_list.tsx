@@ -16,7 +16,7 @@ import { MONTH_NUMBER_OFFSET } from './home_constants';
 import type { home_data, home_screen_props } from './home_types';
 import { create_media_entry_sources } from './media_entry_sources';
 
-export interface home_list_props extends home_screen_props {
+export interface home_list_props extends Omit<home_screen_props, 'refresh_airing_window'> {
   /** As last loaded: decides which entries are listed and in what order. */
   readonly data: home_data;
   /** The same with later quiet refreshes laid over it: what the cards and popups read. */

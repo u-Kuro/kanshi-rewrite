@@ -44,6 +44,7 @@ export function HomeScreen(props: watching_home_screen_props) {
         read_now: props.read_now,
         save_list_change: props.save_list_change,
         refresh_scheduler: props.refresh_scheduler,
+        refresh_airing_window: props.refresh_airing_window,
         home_contents: views.shown,
         chosen_category_id: chosen_category_id(),
       }

@@ -7,6 +7,7 @@ import { install_dialog_stand_in } from '../kernel/view/dialog_test_support';
 import { install_presence_observer_stand_in } from '../kernel/view/view_presence_test_support';
 import { mount_view, press_labelled_button, query_labelled_button } from '../kernel/view/mounted_view_test_support';
 import { replace_airing_rows } from '../slices/airing';
+import { create_airing_refreshing } from './airing_refreshing';
 import { begin_catalog_import, INITIAL_DATA_RECORD_KINDS, CATALOG_STORE_KINDS, media_entry_details_record_schema, media_entry_record_schema } from '../slices/catalog';
 import { ensure_category_list, read_category_list, set_category_media_filters, set_category_sort_choice } from '../slices/categories';
 import { CUSTOM_DISLIKE_FIELDS, CUSTOM_DISLIKE_STRENGTH, read_custom_dislikes, save_custom_dislike } from '../slices/custom_dislikes';
@@ -17,7 +18,7 @@ import { create_entry_refreshing } from './entry_refreshing';
 import { DEFAULT_CATEGORY_ID } from './home_constants';
 import { HomeScreen } from './home_screen';
 import { create_home_services } from './home_services';
-import { BARE_SUMMARY, open_home_database } from './home_test_support';
+import { AIRING_ANSWER, BARE_SUMMARY, open_home_database } from './home_test_support';
 
 const UNKNOWN_DATE = { year: null, month: null, day: null };
 const TITLES = ['Sousou no Frieren', 'Vinland Saga'];
@@ -218,7 +219,7 @@ test('the menu opens the released episodes, and an entry hidden there leaves the
   install_observer_stand_in();
   const database = await open_seeded_database();
   const released_episode = { schedule_id: 1, media_id: TRAILER_ENTRY_ID, episode: 5, airing_at_seconds: 100 };
-  await replace_airing_rows(database, { schedule_records: [released_episode], scope: {}, fetched_at_ms: 0 });
+  await replace_airing_rows(database, { schedule_records: [released_episode], scope: {}, fetched_at_ms: Date.now() });
   const { container_element, dispose } = mount_view(() => <HomeScreen {...create_home_services(database)} />);
   const find_episodes = () => Array.from(container_element.querySelectorAll('dialog li button'));
   const fire = (element: Element | null | undefined, event_name: string) => {
@@ -236,6 +237,29 @@ test('the menu opens the released episodes, and an entry hidden there leaves the
       const [first_category] = await read_category_list(database);
       expect(first_category?.hidden_media_ids).toEqual([TRAILER_ENTRY_ID]);
     });
+  } finally {
+    dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('opening the schedules fetches the coming episodes and shows them', async () => {
+  install_dialog_stand_in();
+  install_observer_stand_in();
+  const database = await open_seeded_database();
+  const services = create_home_services(database);
+  const refresh_airing_window = create_airing_refreshing({
+    database,
+    account: { pipeline: scripted_pipeline_of([answered_of(AIRING_ANSWER)]), now_milliseconds: () => Date.now() },
+    write_log: services.log_channel.write_log,
+  });
+  const { container_element, dispose } = mount_view(() => <HomeScreen {...services} refresh_airing_window={refresh_airing_window} />);
+  try {
+    await vi.waitFor(() => expect(container_element.querySelectorAll('li')).toHaveLength(TITLES.length));
+    press_labelled_button(container_element, 'released_and_schedules_view');
+    await vi.waitFor(() => expect(container_element.querySelector('dialog')?.textContent).toContain(resolve_label('schedules_view')));
+    press_labelled_button(container_element, 'schedules_view');
+    await vi.waitFor(() => expect(container_element.querySelector('dialog li button')?.textContent).toContain('Frieren'));
   } finally {
     dispose();
     vi.unstubAllGlobals();

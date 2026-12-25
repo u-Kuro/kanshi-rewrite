@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vitest';
 import answers_text from '../../../contracts/anilist/fixtures/entry_refresh.handwritten.json?raw';
-import { create_log_channel, REFRESH_PRIORITY, RESPONSE_CLASS_AUTHENTICATION_FAILED } from '../kernel';
-import { answered_of, failed_of, scripted_pipeline_of } from '../kernel/anilist_request/anilist_pipeline_outcome_test_support';
+import { REFRESH_PRIORITY, RESPONSE_CLASS_AUTHENTICATION_FAILED } from '../kernel';
+import { answered_of, failed_of } from '../kernel/anilist_request/anilist_pipeline_outcome_test_support';
 import type { account_session_record } from '../slices/account';
 import { read_user_list } from '../slices/user_list';
 import { create_entry_refreshing } from './entry_refreshing';
-import { open_home_database_with_list } from './home_test_support';
+import { create_refreshing_inputs, open_home_database_with_list, type scripted_outcome } from './home_test_support';
 
 const { signed_in: LIST_ANSWER, signed_out: MEDIA_ONLY_ANSWER } = JSON.parse(answers_text) as Record<'signed_in' | 'signed_out', object>;
 /** The fixture answers two media: the first is on the list, the second is not. */
@@ -17,7 +17,7 @@ const SIGNED_IN_TOKEN = 'refreshing_token';
 const LIVE_SESSION = { user_name: SIGNED_IN_NAME, access_token: SIGNED_IN_TOKEN, expires_at_milliseconds: Number.MAX_SAFE_INTEGER } as account_session_record;
 
 interface refresh_setup {
-  readonly outcome: Parameters<typeof scripted_pipeline_of>[0][number];
+  readonly outcome: scripted_outcome;
   readonly list_owner: string;
   readonly is_signed_in: boolean;
 }
@@ -25,15 +25,9 @@ interface refresh_setup {
 /** Asks for one opened entry and waits until the refresh either announced an answer or logged a failure. */
 async function refresh_opened_entry({ outcome, list_owner, is_signed_in }: refresh_setup) {
   const database = await open_home_database_with_list(list_owner);
-  const pipeline = scripted_pipeline_of([outcome]);
-  const send_request = vi.spyOn(pipeline, 'send_request');
-  const log_channel = create_log_channel();
-  const on_log = vi.fn();
-  log_channel.install_sink(on_log);
+  const { inputs, send_request, on_log } = create_refreshing_inputs(database, outcome, () => Date.now());
   const refreshing = create_entry_refreshing({
-    database,
-    account: { pipeline, now_milliseconds: () => Date.now() },
-    write_log: log_channel.write_log,
+    ...inputs,
     read_session: () => Promise.resolve(is_signed_in ? LIVE_SESSION : null),
   });
   const on_refreshed = vi.fn();

@@ -14,7 +14,14 @@ export interface airing_menu_screen_props extends menu_screen_props {
 /** The released and schedules views over the stored episodes, with the entry actions of the home list. */
 export function AiringMenuScreen(props: airing_menu_screen_props) {
   const database = props.database;
-  const [airing_rows] = create_stored_value(() => read_airing_rows(database));
+  const [airing_rows, reload_airing_rows] = create_stored_value(() => read_airing_rows(database));
+  // The stored rows show at once; an old window is fetched behind them (D20).
+  void props.shown_home.refresh_airing_window().then(async (has_new_rows) => {
+    if (has_new_rows) {
+      await reload_airing_rows();
+      props.on_change();
+    }
+  });
   const sources = create_media_entry_sources({
     database,
     read_data: () => props.shown_home.home_contents,

@@ -28,7 +28,7 @@ export function AppShell(props: app_shell_props) {
             <NoticeArea board={services().notice_board} />
             <Show when={services().catalog_startup.status_text()}>{(status_text) => <p role="status">{status_text()}</p>}</Show>
             <UpdateStatusLine state={services().updates.state()} on_update_now={() => void services().updates.run_now()} on_cancel={services().updates.cancel} />
-            <HomeScreen database={services().database} trailer_services={services().trailer_services} read_now={services().read_now} save_list_change={services().save_list_change} watch_data_changes={services().watch_data_changes} refresh_scheduler={services().refresh_scheduler} watch_refreshed_entries={services().watch_refreshed_entries} />
+            <HomeScreen database={services().database} trailer_services={services().trailer_services} read_now={services().read_now} refresh_airing_window={services().refresh_airing_window} save_list_change={services().save_list_change} watch_data_changes={services().watch_data_changes} refresh_scheduler={services().refresh_scheduler} watch_refreshed_entries={services().watch_refreshed_entries} />
           </>
         )}
       </Show>

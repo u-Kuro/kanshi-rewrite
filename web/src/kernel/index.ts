@@ -176,7 +176,7 @@ export {
   ANILIST_STATUS_FIELD,
   ANILIST_UPDATED_AT_FIELD, ANILIST_EPISODE_FIELD
 } from './anilist_fields/anilist_field_names';
-export { LONGEST_MONTH_DAY_COUNT, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, MONTHS_PER_YEAR } from './time/time_constants';
+export { HOURS_PER_DAY, LONGEST_MONTH_DAY_COUNT, MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, MONTHS_PER_YEAR } from './time/time_constants';
 export { MEDIA_SEASONS_IN_YEAR_ORDER, MONTHS_PER_SEASON, SEASONS_PER_YEAR } from './time/season_calendar_constants';
 export type { store_opening } from './storage/store_opener';
 export type { database_work } from './storage/transaction_helper';

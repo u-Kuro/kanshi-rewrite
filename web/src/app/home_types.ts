@@ -3,6 +3,7 @@ import type { category_record } from '../slices/categories';
 import type { custom_dislike_record } from '../slices/custom_dislikes';
 import type { media_library, relation_airing_row } from '../slices/media_list';
 import type { trailer_services } from '../slices/trailers';
+import type { refresh_airing_window } from './airing_refreshing';
 import type { entry_refreshing } from './entry_refreshing';
 import type { save_list_change } from './list_saving';
 
@@ -14,6 +15,8 @@ export interface home_screen_props {
   readonly save_list_change: save_list_change;
   /** Screens ask here for the newest data of an entry. */
   readonly refresh_scheduler: entry_refresh_scheduler;
+  /** Fetches the coming episodes again when the stored ones are old. */
+  readonly refresh_airing_window: refresh_airing_window;
 }
 
 export interface watching_home_screen_props extends home_screen_props {
@@ -31,7 +34,7 @@ export interface home_data {
 }
 
 /** What the home list shows, for a screen that acts on the same entries. */
-export interface home_selection extends Pick<home_screen_props, 'trailer_services' | 'read_now' | 'save_list_change' | 'refresh_scheduler'> {
+export interface home_selection extends Pick<home_screen_props, 'trailer_services' | 'read_now' | 'save_list_change' | 'refresh_scheduler' | 'refresh_airing_window'> {
   readonly home_contents: home_data;
   readonly chosen_category_id: string;
 }
