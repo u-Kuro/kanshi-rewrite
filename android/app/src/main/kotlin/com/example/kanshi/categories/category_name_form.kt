@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.kanshi.R
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
+import com.example.kanshi.kernel.labelled_text_field
 import com.example.kanshi.kernel.screen_spacing
 
 /** A name field and its button. A blank name is kept in the field and saves nothing. */
@@ -31,11 +31,10 @@ fun category_name_form(
         modifier = Modifier.fillMaxWidth().padding(horizontal = screen_spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedTextField(
-            value = typed_name,
-            onValueChange = { typed_name = it },
-            label = { Text(text = stringResource(R.string.category_name)) },
-            singleLine = true,
+        labelled_text_field(
+            label = R.string.category_name,
+            typed_text = typed_name,
+            on_type = { typed_name = it },
             modifier = Modifier.weight(FILL_REMAINING_WEIGHT),
         )
         TextButton(

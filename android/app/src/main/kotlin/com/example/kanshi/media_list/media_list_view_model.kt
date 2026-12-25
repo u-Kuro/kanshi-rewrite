@@ -10,6 +10,7 @@ import com.example.kanshi.categories.CategoryChanges
 import com.example.kanshi.categories.HiddenMediaChanges
 import com.example.kanshi.core.KanshiCoreInterface
 import com.example.kanshi.kernel.CoreRunner
+import com.example.kanshi.list_editing.ListEntryDrawerStateHolder
 import com.example.kanshi.settings.SettingsStateHolder
 import kotlinx.coroutines.Dispatchers
 
@@ -27,6 +28,7 @@ class MediaListViewModel(
     private val run_change: (() -> Unit) -> Unit = { change -> runner.launch(change) { media_list.reload() } }
     val media_details = MediaDetailsStateHolder(core, runner, media_list::reload)
     val affinities = AffinitiesStateHolder(core, runner)
+    val list_entry_drawer = ListEntryDrawerStateHolder(core, runner)
     val settings = SettingsStateHolder(core, runner, backup_place, media_list::reload)
     val category_changes = CategoryChanges(core, run_change)
     val hidden_media_changes = HiddenMediaChanges(core, run_change)

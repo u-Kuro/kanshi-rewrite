@@ -46,7 +46,11 @@ private val details_cover_width = 200.dp
 
 /** The details of one entry over the screen it was opened from: facts, actions and, on request, its affinities. */
 @Composable
-fun media_details_view(opened: OpenedMediaDetails, holder: MediaDetailsStateHolder) {
+fun media_details_view(
+    opened: OpenedMediaDetails,
+    holder: MediaDetailsStateHolder,
+    on_edit_entry: () -> Unit,
+) {
     BackHandler { holder.close() }
     val details = opened.details
     val media_id = details.card.mediaId.toInt()
@@ -63,7 +67,7 @@ fun media_details_view(opened: OpenedMediaDetails, holder: MediaDetailsStateHold
             details.description?.let { description ->
                 item { Text(text = AnnotatedString.fromHtml(description)) }
             }
-            item { details_actions(details, opened.affinity_groups != null, holder) }
+            item { details_actions(details, opened.affinity_groups != null, holder, on_edit_entry) }
             opened.affinity_groups?.let { groups ->
                 affinity_items(groups, affinity_choice) { affinity_choice = it }
             }
@@ -150,9 +154,11 @@ private fun details_actions(
     details: MediaDetailsItem,
     is_showing_affinities: Boolean,
     holder: MediaDetailsStateHolder,
+    on_edit_entry: () -> Unit,
 ) {
     val uri_handler = LocalUriHandler.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(screen_spacing)) {
+        TextButton(onClick = on_edit_entry) { Text(text = stringResource(R.string.edit_entry)) }
         TextButton(onClick = holder::toggle_hidden) {
             val label = if (details.card.isHiddenInCategory) R.string.show_entry else R.string.hide_entry
             Text(text = stringResource(label))

@@ -16,6 +16,7 @@ import com.example.kanshi.affinities.affinities_screen
 import com.example.kanshi.categories.category_screen
 import com.example.kanshi.kernel.failure_banner
 import com.example.kanshi.kernel.failure_message
+import com.example.kanshi.list_editing.list_entry_drawer
 import com.example.kanshi.media_list.MediaListViewModel
 import com.example.kanshi.media_list.media_details_view
 import com.example.kanshi.media_list.media_list_screen
@@ -31,6 +32,7 @@ fun kanshi_screens(view_model: MediaListViewModel) {
     val failure by view_model.runner.failure.collectAsStateWithLifecycle()
     val screen_states = rememberSaveableStateHolder()
     val opened_details by view_model.media_details.state.collectAsStateWithLifecycle()
+    val opened_drawer by view_model.list_entry_drawer.state.collectAsStateWithLifecycle()
     val show_lists = { shown_screen = KanshiScreen.LISTS }
     Column(modifier = Modifier.fillMaxSize()) {
         failure?.let { shown_failure ->
@@ -41,7 +43,13 @@ fun kanshi_screens(view_model: MediaListViewModel) {
             when (shown_screen) {
                 KanshiScreen.LISTS -> Box {
                     media_list_screen(view_model) { shown_screen = it }
-                    opened_details?.let { media_details_view(it, view_model.media_details) }
+                    opened_details?.let { opened ->
+                        val card = opened.details.card
+                        media_details_view(opened, view_model.media_details) {
+                            view_model.list_entry_drawer.open(card.mediaId, card.mediaKind)
+                        }
+                    }
+                    opened_drawer?.let { list_entry_drawer(it, view_model.list_entry_drawer) }
                 }
                 KanshiScreen.CATEGORIES -> category_screen(view_model, show_lists)
                 KanshiScreen.AFFINITIES -> affinities_screen(view_model.affinities, view_model.runner, show_lists)

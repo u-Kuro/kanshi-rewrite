@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import com.example.kanshi.R
 import com.example.kanshi.core.CategoryListItem
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
 import com.example.kanshi.kernel.first_read_indicator
+import com.example.kanshi.kernel.labelled_text_field
 import com.example.kanshi.kernel.screen_spacing
 
 /** The lists screen: the categories, the title search and one page of cards. */
@@ -105,14 +105,13 @@ private fun category_chips(
 @Composable
 private fun title_search_field(initial_text: String, on_search: (String) -> Unit) {
     var typed_text by remember { mutableStateOf(initial_text) }
-    OutlinedTextField(
-        value = typed_text,
-        onValueChange = {
+    labelled_text_field(
+        label = R.string.search_titles,
+        typed_text = typed_text,
+        on_type = {
             typed_text = it
             on_search(it)
         },
-        label = { Text(text = stringResource(R.string.search_titles)) },
-        singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(horizontal = screen_spacing),
     )
 }
