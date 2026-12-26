@@ -4,7 +4,10 @@ use serde_json::{Value, json};
 use super::media_filter_constants::{
     SHOWN_LIST_NON_DISLIKES as NON_DISLIKES, SHOWN_LIST_NON_MILD_DISLIKES as NON_MILD_DISLIKES,
 };
-use super::media_filter_test_support::{Library, exclude, include, include_all, inside, subject, switch};
+use super::media_filter_test_support::{
+    Library, anime_and_manga, exclude, include, include_all, inside, subject, switch,
+};
+use crate::kernel::storage::StoredName;
 use crate::slices::custom_dislikes::{ConditionKind, CustomDislikeField, CustomDislikeRecord, DislikeStrength};
 use crate::test_support::ScratchDirectory;
 
@@ -83,6 +86,28 @@ fn every_dislike_field_is_a_filter_field() {
         library.check_with_dislikes(
             &dislikes,
             &[("unmarked", json!({ "shown_list": include(&[NON_DISLIKES]) }), &[1])],
+        );
+    }
+}
+
+#[test]
+fn a_dislike_on_a_number_only_one_media_type_has_never_marks_the_other() {
+    let scratch = ScratchDirectory::new("one-type-dislikes");
+    let mut library = Library::new(&scratch, anime_and_manga(6));
+    for (field, unmarked_id) in [
+        (CustomDislikeField::Episodes, 2),
+        (CustomDislikeField::Duration, 2),
+        (CustomDislikeField::Chapters, 1),
+        (CustomDislikeField::Volumes, 1),
+    ] {
+        let dislikes = [dislike(field, DislikeStrength::Strong, inside(1, 8))];
+        library.check_with_dislikes(
+            &dislikes,
+            &[(
+                field.wire_name(),
+                json!({ "shown_list": include(&[NON_DISLIKES]) }),
+                &[unmarked_id],
+            )],
         );
     }
 }

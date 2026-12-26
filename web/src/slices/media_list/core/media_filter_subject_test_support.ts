@@ -102,3 +102,14 @@ export function make_tag(tag_name: string, tag_rank: number): media_entry_record
 export function make_details_record(media_id: number, record_overrides: Partial<media_entry_details_record> = {}): media_entry_details_record {
   return { media_id, ...NO_MEDIA_DETAILS_FACTS, ...record_overrides };
 }
+
+export const TYPED_ANIME_ID = 1;
+export const TYPED_MANGA_ID = 2;
+
+/** An anime with episodes and a duration, and a manga with chapters and volumes, every number equal to `count`. */
+export function make_anime_and_manga(count: number): readonly media_filter_subject[] {
+  return [
+    make_subject({ media_id: TYPED_ANIME_ID, episodes: count }, { duration_minutes: count, has_trailer: false }),
+    make_subject({ media_id: TYPED_MANGA_ID, type: MEDIA_TYPE.manga, chapters: count, volumes: count }),
+  ];
+}

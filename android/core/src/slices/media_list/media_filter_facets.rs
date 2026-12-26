@@ -7,6 +7,7 @@ use super::media_filter_context::MediaFilterContext;
 use super::media_filter_relations::{anime_adapted_flag, next_sequel_flag, unseen_prequel_flag, unseen_progress_flag};
 use super::media_filter_relative_season::relative_season_values;
 use super::media_title_search::title_test;
+use crate::kernel::anilist_enums::MediaType;
 use crate::kernel::media_list_choices::{MediaFilterRecord, SetAction, SetCondition, SetMode};
 use crate::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_GENRE_TABLE, MEDIA_STUDIO_TABLE, MEDIA_TAG_TABLE};
 use crate::slices::recommendations::RECOMMENDATION_ENTRY_TABLE;
@@ -72,8 +73,30 @@ fn require_set_facets<'filters>(
     conditions.require_any(pooled_tests);
 }
 
+/// Episodes, chapters, volumes and duration each exist on one media type only.
+fn require_one_type_numbers(conditions: &mut Conditions, filters: &MediaFilterRecord, skips_other_type_numbers: bool) {
+    for (condition, number, never_on) in [
+        (&filters.episodes, "e.episodes".to_owned(), MediaType::Manga),
+        (&filters.chapters, "e.chapters".to_owned(), MediaType::Anime),
+        (&filters.volumes, "e.volumes".to_owned(), MediaType::Anime),
+        (&filters.duration, details_value("duration"), MediaType::Manga),
+    ] {
+        if skips_other_type_numbers {
+            conditions.require_number_unless(condition, &number, never_on);
+        } else {
+            conditions.require_number(condition, &number);
+        }
+    }
+}
+
+/// `skips_other_type_numbers` lets a media pass a number its type cannot have. Only the media filters ask for it, so a
+/// choice made for the other type hides nothing. A dislike marks what passes, so it needs a real number.
 #[must_use]
-pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilterContext) -> SqlFragment {
+pub fn media_filter_condition(
+    filters: &MediaFilterRecord,
+    context: &MediaFilterContext,
+    skips_other_type_numbers: bool,
+) -> SqlFragment {
     // Every field is named, so that a new filter cannot be left out without a compile error.
     let MediaFilterRecord {
         title,
@@ -91,10 +114,10 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         main_studios,
         credited_studios,
         user_status,
-        episodes,
-        chapters,
-        volumes,
-        duration,
+        episodes: _,
+        chapters: _,
+        volumes: _,
+        duration: _,
         score,
         adjusted_score,
         weighted_score,
@@ -138,11 +161,8 @@ pub fn media_filter_condition(filters: &MediaFilterRecord, context: &MediaFilter
         ],
     );
     let scored = format!("nullif(score, {UNSCORED_USER_SCORE})");
+    require_one_type_numbers(&mut conditions, filters, skips_other_type_numbers);
     for (condition, number) in [
-        (episodes, "e.episodes".to_owned()),
-        (chapters, "e.chapters".to_owned()),
-        (volumes, "e.volumes".to_owned()),
-        (duration, details_value("duration")),
         (score, single_value(RECOMMENDATION_ENTRY_TABLE, "predicted_score")),
         (
             adjusted_score,

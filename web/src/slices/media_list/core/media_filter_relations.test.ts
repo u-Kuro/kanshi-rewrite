@@ -101,7 +101,7 @@ const CONTEXT = create_media_filter_context({ year: REFERENCE_CLOCK_YEAR, month:
 });
 
 function list_ids_with(changes: Partial<media_filter_record>): readonly number[] {
-  return list_media_ids_of(SUBJECTS.filter((subject) => does_subject_pass_facet_conditions(filters_with(changes), subject, CONTEXT)));
+  return list_media_ids_of(SUBJECTS.filter((subject) => does_subject_pass_facet_conditions(filters_with(changes), subject, CONTEXT, true)));
 }
 
 const SWITCH_ON = { condition_kind: CONDITION_KIND_SWITCH, state: SWITCH_STATE_YES } as const;

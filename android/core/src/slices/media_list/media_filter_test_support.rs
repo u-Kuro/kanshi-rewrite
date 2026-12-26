@@ -93,6 +93,14 @@ impl Subject {
     }
 }
 
+/// The cases of `make_anime_and_manga`: anime 1 has episodes and a duration, manga 2 has chapters and volumes.
+pub(super) fn anime_and_manga(count: u32) -> Vec<Subject> {
+    vec![
+        subject(1, json!({ "episodes": count })).with_details(Some(count), false),
+        subject(2, json!({ "type": "MANGA", "chapters": count, "volumes": count })),
+    ]
+}
+
 pub(super) fn category() -> CategoryRecord {
     CategoryRecord {
         category_id: NonEmptyText::try_from("fixture".to_owned()).unwrap(),
@@ -154,7 +162,7 @@ impl Library {
     }
 
     fn passing_ids(&self, filters: &MediaFilterRecord) -> Vec<u32> {
-        let condition = media_filter_condition(filters, &self.context);
+        let condition = media_filter_condition(filters, &self.context, true);
         let query = format!(
             "SELECT e.media_id FROM {MEDIA_ENTRY_TABLE} AS e WHERE {} ORDER BY e.media_id",
             condition.text

@@ -42,12 +42,22 @@ function does_subject_pass_set_facets(facet_filters: media_filter_record, facet_
   );
 }
 
-/** A subject passes when every facet condition passes it. The Shown List condition is not a facet: it reads the dislike values that this check produces for the dislike filters. A condition that is off passes every subject. */
-export function does_subject_pass_facet_conditions(facet_filters: media_filter_record, subject: media_filter_subject, context: media_filter_context): boolean {
+/** A subject passes when every facet condition passes it. The Shown List condition is not a facet: it reads the dislike values that this check produces for the dislike filters. A condition that is off passes every subject.
+ * `skips_other_type_numbers` lets a subject pass a number its media type cannot have. Only the media filters ask for it, so a choice made
+ * for the other type hides nothing. A dislike marks what passes, so it needs a real number.
+ */
+export function does_subject_pass_facet_conditions(
+  facet_filters: media_filter_record,
+  subject: media_filter_subject,
+  context: media_filter_context,
+  skips_other_type_numbers: boolean,
+): boolean {
   return (
     does_title_pass(facet_filters.title, subject.entry) &&
     does_subject_pass_set_facets(facet_filters, { subject, context }) &&
-    NUMBER_FACETS.every((facet) => matches_number_condition(facet.condition_of(facet_filters), facet.number_of(subject))) &&
+    NUMBER_FACETS.every(
+      (facet) => (skips_other_type_numbers && facet.never_on === subject.entry.type) || matches_number_condition(facet.condition_of(facet_filters), facet.number_of(subject)),
+    ) &&
     SWITCH_FACETS.every((facet) => matches_switch_condition(facet.condition_of(facet_filters), facet.flag_of(subject, context)))
   );
 }

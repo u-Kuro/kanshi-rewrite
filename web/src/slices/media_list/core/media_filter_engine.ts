@@ -7,7 +7,7 @@ import { list_shown_list_values, skip_unconfigured_exclusions } from './media_fi
 
 /** A subject passes when every facet condition passes it and the Shown List condition passes the dislike values it carries. The dislike filters only run while the Shown List condition filters something. */
 export function does_subject_pass_media_filters(filters: media_filter_record, subject: media_filter_subject, context: media_filter_context): boolean {
-  if (!does_subject_pass_facet_conditions(filters, subject, context)) {
+  if (!does_subject_pass_facet_conditions(filters, subject, context, true)) {
     return false;
   }
   const shown_list_condition = skip_unconfigured_exclusions(filters.shown_list, context);

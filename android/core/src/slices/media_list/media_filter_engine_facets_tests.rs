@@ -2,7 +2,8 @@
 use serde_json::{Value, json};
 
 use super::media_filter_test_support::{
-    Library, REFERENCE_CLOCK_YEAR, Subject, exclude, include, include_all, inside, season_index_of_month, subject,
+    Library, REFERENCE_CLOCK_YEAR, Subject, anime_and_manga, exclude, include, include_all, inside,
+    season_index_of_month, subject,
 };
 use crate::test_support::ScratchDirectory;
 
@@ -147,5 +148,18 @@ fn the_model_result_filters_leave_out_a_media_without_a_result() {
     library.check(&[
         ("score", json!({ "score": inside(8, 8) }), &[1]),
         ("adjusted score", json!({ "adjusted_score": inside(8, 8) }), &[]),
+    ]);
+}
+
+#[test]
+fn a_number_only_one_media_type_has_hides_nothing_of_the_other() {
+    let scratch = ScratchDirectory::new("facet-one-type-numbers");
+    let library = Library::new(&scratch, anime_and_manga(12));
+    let unreached = || inside(100, 200);
+    library.check(&[
+        ("episodes", json!({ "episodes": unreached() }), &[2]),
+        ("duration", json!({ "duration": unreached() }), &[2]),
+        ("chapters", json!({ "chapters": unreached() }), &[1]),
+        ("volumes", json!({ "volumes": unreached() }), &[1]),
     ]);
 }

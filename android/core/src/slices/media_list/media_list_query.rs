@@ -60,7 +60,7 @@ fn category_condition(
     if let Some(test) = title_test(searched_text) {
         conditions.require(test);
     }
-    conditions.require(media_filter_condition(filters, context));
+    conditions.require(media_filter_condition(filters, context, true));
     require_shown_list(&mut conditions, &filters.shown_list, custom_dislikes, context)?;
     Ok(conditions.all())
 }

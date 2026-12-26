@@ -1,4 +1,4 @@
-import { type number_condition, type switch_condition } from '../../../kernel';
+import { MEDIA_TYPE, type number_condition, type switch_condition } from '../../../kernel';
 import type { media_entry_record } from '../../catalog';
 import { UNSCORED_USER_SCORE, USER_STATUS_NOT_ON_LIST } from './media_filter_constants';
 import { list_credited_studio_names, list_main_studio_names, list_tag_names } from './media_entry_names';
@@ -18,6 +18,8 @@ type set_values_reader = (input: set_facet_input) => readonly string[] | null;
 interface number_facet {
   readonly condition_of: (filters: media_filter_record) => number_condition;
   readonly number_of: (subject: media_filter_subject) => number | null;
+  /** The media type that cannot have this number. The media filters let its titles pass the condition. */
+  readonly never_on?: media_entry_record['type'];
 }
 
 interface switch_facet {
@@ -63,12 +65,20 @@ export type set_facet_field_name = keyof typeof SET_FACET_VALUE_READERS;
 
 export const SET_FACET_FIELD_NAMES = Object.keys(SET_FACET_VALUE_READERS) as readonly set_facet_field_name[];
 
+function never_on_type(never_on: media_entry_record['type'], facets: readonly number_facet[]): readonly number_facet[] {
+  return facets.map((facet) => ({ ...facet, never_on }));
+}
+
 /** Number facets. The duration comes from the detail facts and the user score from the user's list entry. */
 export const NUMBER_FACETS: readonly number_facet[] = [
-  { condition_of: (filters) => filters.episodes, number_of: (subject) => subject.entry.episodes },
-  { condition_of: (filters) => filters.chapters, number_of: (subject) => subject.entry.chapters },
-  { condition_of: (filters) => filters.volumes, number_of: (subject) => subject.entry.volumes },
-  { condition_of: (filters) => filters.duration, number_of: (subject) => subject.detail_facts?.duration_minutes ?? null },
+  ...never_on_type(MEDIA_TYPE.manga, [
+    { condition_of: (filters) => filters.episodes, number_of: (subject) => subject.entry.episodes },
+    { condition_of: (filters) => filters.duration, number_of: (subject) => subject.detail_facts?.duration_minutes ?? null },
+  ]),
+  ...never_on_type(MEDIA_TYPE.anime, [
+    { condition_of: (filters) => filters.chapters, number_of: (subject) => subject.entry.chapters },
+    { condition_of: (filters) => filters.volumes, number_of: (subject) => subject.entry.volumes },
+  ]),
   { condition_of: (filters) => filters.score, number_of: predicted_score_of },
   { condition_of: (filters) => filters.adjusted_score, number_of: adjusted_score_of },
   { condition_of: (filters) => filters.weighted_score, number_of: (subject) => subject.entry.weighted_score },

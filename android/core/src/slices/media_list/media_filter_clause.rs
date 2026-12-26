@@ -1,5 +1,7 @@
 //! One SQL template per kind of filter, with the pass rules of `filter_condition_match.ts`.
 //! Every value the user chose is a bound parameter, never part of the text.
+use crate::kernel::anilist_enums::MediaType;
+use crate::kernel::storage::StoredName;
 use rusqlite::types::Value;
 
 use crate::kernel::contracts::NonEmptyText;
@@ -126,6 +128,14 @@ impl Conditions {
 
     pub(super) fn require_number(&mut self, condition: &NumberCondition, number: &str) {
         if let Some(test) = number_test(condition, number) {
+            self.require(test);
+        }
+    }
+
+    /// As `require_number`, for a number that titles of `never_on` cannot have: they pass the condition.
+    pub(super) fn require_number_unless(&mut self, condition: &NumberCondition, number: &str, never_on: MediaType) {
+        if let Some(mut test) = number_test(condition, number) {
+            test.text = format!("e.media_type = '{}' OR ({})", never_on.wire_name(), test.text);
             self.require(test);
         }
     }

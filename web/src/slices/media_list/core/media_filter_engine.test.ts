@@ -165,6 +165,8 @@ function list_passing_media_ids(filters: media_filter_record): readonly number[]
 const MEDIA_IDS_ALPHA_BETA_DELTA_ZETA: readonly number[] = [ALPHA_ID, BETA_ID, DELTA_ID, ZETA_ID];
 const MEDIA_IDS_ALPHA_DELTA_ZETA: readonly number[] = [ALPHA_ID, DELTA_ID, ZETA_ID];
 const MEDIA_IDS_ALPHA_DELTA: readonly number[] = [ALPHA_ID, DELTA_ID];
+const MEDIA_IDS_ALPHA_GAMMA_EPSILON_ZETA: readonly number[] = [ALPHA_ID, GAMMA_ID, EPSILON_ID, ZETA_ID];
+const MEDIA_IDS_ALPHA_GAMMA_DELTA_EPSILON: readonly number[] = [ALPHA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID];
 const MEDIA_IDS_ALPHA: readonly number[] = [ALPHA_ID];
 const MEDIA_IDS_BETA_EPSILON: readonly number[] = [BETA_ID, EPSILON_ID];
 const MEDIA_IDS_BETA_GAMMA_DELTA_EPSILON_ZETA: readonly number[] = [BETA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID, ZETA_ID];
@@ -206,16 +208,16 @@ const ENGINE_CASES: Readonly<Record<string, engine_case_entry>> = {
   genres_include_any_of_action_and_drama: [[ALPHA_ID, BETA_ID, GAMMA_ID, ZETA_ID], filters_with({ genres: set_choice(SET_ACTION_INCLUDE, GENRE_VALUES_ACTION_AND_DRAMA) })],
   genres_include_all_of_action_and_comedy: [MEDIA_IDS_ALPHA, filters_with({ genres: set_choice(SET_ACTION_INCLUDE, ['Action', 'Comedy'], SET_MODE_ALL) })],
   genres_exclude_comedy_passes_an_entry_without_genres: [[BETA_ID, GAMMA_ID, EPSILON_ID, ZETA_ID], filters_with({ genres: set_choice(SET_ACTION_EXCLUDE, ['Comedy']) })],
-  episodes_inside_10_to_24_includes_both_edges: [MEDIA_IDS_ALPHA_DELTA, filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_10_TO_24) })],
-  episodes_inside_10_to_24_with_include_missing: [[ALPHA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID], filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_10_TO_24, true) })],
-  episodes_outside_4_to_20: [[BETA_ID, DELTA_ID, ZETA_ID], filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_OUTSIDE, BOUNDS_4_TO_20) })],
+  episodes_inside_10_to_24_includes_both_edges_and_keeps_manga: [MEDIA_IDS_ALPHA_GAMMA_DELTA_EPSILON, filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_10_TO_24) })],
+  episodes_inside_10_to_24_with_include_missing: [MEDIA_IDS_ALPHA_GAMMA_DELTA_EPSILON, filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_10_TO_24, true) })],
+  episodes_outside_4_to_20_keeps_manga: [MEDIA_IDS_BETA_GAMMA_DELTA_EPSILON_ZETA, filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_OUTSIDE, BOUNDS_4_TO_20) })],
   episodes_outside_4_to_20_with_include_missing: [MEDIA_IDS_BETA_GAMMA_DELTA_EPSILON_ZETA, filters_with({ episodes: range_choice(NUMBER_RANGE_MODE_OUTSIDE, BOUNDS_4_TO_20, true) })],
   weighted_score_inside_80_to_90: [[ALPHA_ID, BETA_ID, ZETA_ID], filters_with({ weighted_score: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_80_TO_90) })],
   start_year_inside_2015_to_2020: [[ALPHA_ID, BETA_ID, GAMMA_ID], filters_with({ start_year: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2015_TO_2020) })],
   end_year_inside_2000_to_2030_skips_a_missing_end: [[ALPHA_ID, BETA_ID, EPSILON_ID, ZETA_ID], filters_with({ end_year: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2000_TO_2030) })],
   end_year_inside_2000_to_2030_with_include_missing_passes_all: [ALL_MEDIA_IDS, filters_with({ end_year: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2000_TO_2030, true) })],
   genre_count_inside_2_to_2: [[ALPHA_ID, GAMMA_ID, ZETA_ID], filters_with({ genre_count: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2_TO_2) })],
-  duration_inside_24_to_60_reads_the_detail_facts: [[ALPHA_ID, ZETA_ID], filters_with({ duration: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_24_TO_60) })],
+  duration_inside_24_to_60_reads_the_detail_facts_and_keeps_manga: [MEDIA_IDS_ALPHA_GAMMA_EPSILON_ZETA, filters_with({ duration: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_24_TO_60) })],
   duration_inside_24_to_60_with_include_missing_passes_unknown_durations: [[ALPHA_ID, GAMMA_ID, DELTA_ID, EPSILON_ID, ZETA_ID], filters_with({ duration: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_24_TO_60, true) })],
   trending_inside_0_to_0: [MEDIA_IDS_BETA_EPSILON, filters_with({ trending: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_0_TO_0) })],
   tag_count_inside_2_to_5: [MEDIA_IDS_ALPHA, filters_with({ tag_count: range_choice(NUMBER_RANGE_MODE_INSIDE, BOUNDS_2_TO_5) })],

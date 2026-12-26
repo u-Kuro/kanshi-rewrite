@@ -23,7 +23,7 @@ import {
 import { create_media_filter_context } from './media_filter_context';
 import type { media_filter_record } from './media_filter_record';
 import type { media_filter_subject } from './media_filter_subject';
-import { filters_with, list_media_ids_passing, make_subject, range_choice, REFERENCE_CLOCK_YEAR, set_choice } from './media_filter_subject_test_support';
+import { type range_bounds, filters_with, list_media_ids_passing, make_subject, range_choice, REFERENCE_CLOCK_YEAR, set_choice, make_anime_and_manga, TYPED_ANIME_ID, TYPED_MANGA_ID } from './media_filter_subject_test_support';
 
 type facet_case_entry = readonly [expected_passing_ids: readonly number[], facet_filters: media_filter_record];
 type fixture_tag = media_entry_record['tags'][number];
@@ -237,4 +237,15 @@ describe('the model result conditions', () => {
   ])('reads the %s and leaves out a media without a result', (case_name, filters, kept_ids) => {
     expect(list_media_ids_passing(filters, scored_and_unscored), case_name).toEqual(kept_ids);
   });
+});
+
+const TYPED_COUNT = 12;
+const UNREACHED_BOUNDS: range_bounds = { lower_edge: 100, upper_edge: 200 };
+const UNREACHED_CHOICE = range_choice(NUMBER_RANGE_MODE_INSIDE, UNREACHED_BOUNDS);
+
+register_facet_cases('a number only one media type has hides nothing of the other type', make_anime_and_manga(TYPED_COUNT), {
+  episodes_keep_manga: [[TYPED_MANGA_ID], filters_with({ episodes: UNREACHED_CHOICE })],
+  duration_keeps_manga: [[TYPED_MANGA_ID], filters_with({ duration: UNREACHED_CHOICE })],
+  chapters_keep_anime: [[TYPED_ANIME_ID], filters_with({ chapters: UNREACHED_CHOICE })],
+  volumes_keep_anime: [[TYPED_ANIME_ID], filters_with({ volumes: UNREACHED_CHOICE })],
 });

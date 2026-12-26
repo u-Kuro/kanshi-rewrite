@@ -34,7 +34,7 @@ fn marks_of_strength(
         .map(|dislike| {
             let filters =
                 dislike_filter(dislike).map_err(|error| rusqlite::Error::ToSqlConversionFailure(error.into()))?;
-            Ok(media_filter_condition(&filters, context))
+            Ok(media_filter_condition(&filters, context, false))
         })
         .collect()
 }

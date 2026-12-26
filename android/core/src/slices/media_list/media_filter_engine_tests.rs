@@ -160,33 +160,41 @@ fn set_filters_pass_what_the_web_passes() {
 fn span_edges_and_single_edge_comparisons_pass_what_the_web_passes() {
     let scratch = ScratchDirectory::new("engine-comparisons");
     Library::new(&scratch, subjects()).check(&[
-        ("inside keeps its edges", json!({ "episodes": inside(12, 24) }), &[1, 4]),
+        (
+            "inside keeps its edges",
+            json!({ "episodes": inside(12, 24) }),
+            &[1, 3, 4, 5],
+        ),
         (
             "exclusive inside",
             json!({ "episodes": exclusive(inside(12, 24)) }),
-            &[],
+            &[3, 5],
         ),
         (
             "outside keeps its edges",
             json!({ "episodes": outside(3, 12) }),
-            &[1, 2, 4, 6],
+            &[1, 2, 3, 4, 5, 6],
         ),
         (
             "exclusive outside",
             json!({ "episodes": exclusive(outside(3, 12)) }),
-            &[2, 4],
+            &[2, 3, 4, 5],
         ),
-        ("greater than", json!({ "episodes": bound("greater_than", 12) }), &[4]),
+        (
+            "greater than",
+            json!({ "episodes": bound("greater_than", 12) }),
+            &[3, 4, 5],
+        ),
         (
             "greater or equal",
             json!({ "episodes": bound("greater_or_equal", 12) }),
-            &[1, 4],
+            &[1, 3, 4, 5],
         ),
-        ("less than", json!({ "episodes": bound("less_than", 3) }), &[2]),
+        ("less than", json!({ "episodes": bound("less_than", 3) }), &[2, 3, 5]),
         (
             "less or equal",
             json!({ "episodes": bound("less_or_equal", 3) }),
-            &[2, 6],
+            &[2, 3, 5, 6],
         ),
     ]);
 }
@@ -195,13 +203,17 @@ fn span_edges_and_single_edge_comparisons_pass_what_the_web_passes() {
 fn number_and_switch_filters_pass_what_the_web_passes() {
     let scratch = ScratchDirectory::new("engine-numbers");
     Library::new(&scratch, subjects()).check(&[
-        ("episodes inside", json!({ "episodes": inside(10, 24) }), &[1, 4]),
+        ("episodes inside", json!({ "episodes": inside(10, 24) }), &[1, 3, 4, 5]),
         (
             "episodes inside or missing",
             json!({ "episodes": or_missing(inside(10, 24)) }),
             &[1, 3, 4, 5],
         ),
-        ("episodes outside", json!({ "episodes": outside(4, 20) }), &[2, 4, 6]),
+        (
+            "episodes outside",
+            json!({ "episodes": outside(4, 20) }),
+            &[2, 3, 4, 5, 6],
+        ),
         (
             "episodes outside or missing",
             json!({ "episodes": or_missing(outside(4, 20)) }),
@@ -220,7 +232,7 @@ fn number_and_switch_filters_pass_what_the_web_passes() {
             &[1, 2, 3, 4, 5, 6],
         ),
         ("genre count", json!({ "genre_count": inside(2, 2) }), &[1, 3, 6]),
-        ("duration", json!({ "duration": inside(24, 60) }), &[1, 6]),
+        ("duration", json!({ "duration": inside(24, 60) }), &[1, 3, 5, 6]),
         (
             "duration or missing",
             json!({ "duration": or_missing(inside(24, 60)) }),

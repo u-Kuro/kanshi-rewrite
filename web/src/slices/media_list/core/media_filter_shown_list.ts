@@ -6,7 +6,7 @@ import type { media_filter_subject } from './media_filter_subject';
 import type { media_filter_record } from './media_filter_record';
 
 function is_subject_free_of_dislikes(dislike_filters: readonly media_filter_record[], subject: media_filter_subject, context: media_filter_context): boolean {
-  return !dislike_filters.some((dislike_filter) => does_subject_pass_facet_conditions(dislike_filter, subject, context));
+  return !dislike_filters.some((dislike_filter) => does_subject_pass_facet_conditions(dislike_filter, subject, context, false));
 }
 
 /** The Shown List values one subject carries (D139): Non-Dislikes when no strong dislike marks it, Non-Mild-Dislikes when no mild dislike does. */
