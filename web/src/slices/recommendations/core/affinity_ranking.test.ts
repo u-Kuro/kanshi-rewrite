@@ -82,7 +82,7 @@ const TAG_GROUP: content_group = {
 };
 
 function entry_of(item_key: affinity_key, affinity_value: number, kind: affinity_kind): affinity_entry {
-  return { item_key, affinity_value, kind };
+  return { item_key, affinity_value, kind, contributes: true };
 }
 
 describe('rank_group_affinities', () => {

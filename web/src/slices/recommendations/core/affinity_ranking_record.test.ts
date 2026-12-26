@@ -15,9 +15,9 @@ const OTHER_AFFINITY_VALUE = 1.5;
 const UNKNOWN_KIND = 'loved';
 const EXTRA_FIELD_NAME = 'note';
 
-const ACTION_ENTRY: affinity_entry_record = { item_key: ACTION_ITEM_KEY, affinity_value: FAVORITE_AFFINITY_VALUE, kind: AFFINITY_KINDS.favorite };
-const DRAMA_ENTRY: affinity_entry_record = { item_key: DRAMA_ITEM_KEY, affinity_value: DISLIKED_AFFINITY_VALUE, kind: AFFINITY_KINDS.disliked };
-const STUDIO_ENTRY: affinity_entry_record = { item_key: STUDIO_ITEM_KEY, affinity_value: OTHER_AFFINITY_VALUE, kind: AFFINITY_KINDS.other };
+const ACTION_ENTRY: affinity_entry_record = { item_key: ACTION_ITEM_KEY, affinity_value: FAVORITE_AFFINITY_VALUE, kind: AFFINITY_KINDS.favorite, contributes: true };
+const DRAMA_ENTRY: affinity_entry_record = { item_key: DRAMA_ITEM_KEY, affinity_value: DISLIKED_AFFINITY_VALUE, kind: AFFINITY_KINDS.disliked, contributes: true };
+const STUDIO_ENTRY: affinity_entry_record = { item_key: STUDIO_ITEM_KEY, affinity_value: OTHER_AFFINITY_VALUE, kind: AFFINITY_KINDS.other, contributes: true };
 
 const VALID_RANKING: affinity_ranking_record = [
   { group_name: GENRES_GROUP_NAME, entries: [ACTION_ENTRY, DRAMA_ENTRY] },

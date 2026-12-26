@@ -14,6 +14,7 @@ export const affinity_entry_record_schema = valibot.strictObject({
   item_key: valibot.union([non_empty_string_schema, finite_number_schema]),
   affinity_value: finite_number_schema,
   kind: valibot.picklist(AFFINITY_KIND_VALUES),
+  contributes: valibot.boolean(),
 });
 export type affinity_entry_record = valibot.InferOutput<typeof affinity_entry_record_schema>;
 

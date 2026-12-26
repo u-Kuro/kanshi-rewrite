@@ -10,7 +10,7 @@ import { BARE_SUMMARY, open_home_database } from './home_test_support';
 const RANKED_GENRE = 'Iyashikei';
 const RANKED_VALUE = 3;
 const RANKINGS: affinity_ranking_record = [
-  { group_name: MEDIA_FIELD_NAMES.genres, entries: [{ item_key: RANKED_GENRE, affinity_value: RANKED_VALUE, kind: AFFINITY_KINDS.favorite }] },
+  { group_name: MEDIA_FIELD_NAMES.genres, entries: [{ item_key: RANKED_GENRE, affinity_value: RANKED_VALUE, kind: AFFINITY_KINDS.favorite, contributes: true }] },
 ];
 
 test('the menu opens the affinities of the stored run', async () => {

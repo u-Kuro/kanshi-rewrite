@@ -10,6 +10,7 @@ use super::feature_row::{FeatureRow, row_keys};
 use super::math::cluster_keys::NumberCluster;
 use super::math::value_statistics::CombinationStatistic;
 use super::pair_entries::{PairEntries, PairEntriesBuilder};
+use super::value_contribution::ValueContribution;
 use crate::slices::algorithm_filter::AlgorithmFeature;
 
 const EVERY_AFFINITY: f64 = 0.5;
@@ -56,7 +57,10 @@ fn bare_media() -> FeatureMedia {
 }
 
 fn layout_of<'media>(row: &FeatureRow<'media>) -> EncoderLayout<'media> {
-    build_layout(collect_vocabularies(std::slice::from_ref(row), &score_clusters()), &[])
+    build_layout(
+        collect_vocabularies(std::slice::from_ref(row), &score_clusters()),
+        ValueContribution::default(),
+    )
 }
 
 fn block_values(layout: &EncoderLayout<'_>, features: &[f64], base: AffinityBase) -> Vec<f64> {

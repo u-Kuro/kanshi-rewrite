@@ -20,6 +20,9 @@ function group_keys_by_text(label_keys: readonly label_key[]): ReadonlyMap<strin
   return keys_by_text;
 }
 
+/** The strong custom dislike group reads like the disliked affinity kind. */
+const KEYS_REPEATING_A_TEXT_ON_PURPOSE: readonly string[] = ['custom_dislike_strong_group'];
+
 describe('labels', () => {
   test('label keys are unique', () => {
     expect(new Set(LABEL_KEYS).size).toBe(LABEL_KEYS.length);
@@ -34,7 +37,8 @@ describe('labels', () => {
   });
 
   test('no two keys share one text', () => {
-    const shared_texts = [...group_keys_by_text(LABEL_KEYS)].filter(([, label_keys]) => label_keys.length > 1);
+    const separately_labelled_keys = LABEL_KEYS.filter((label_key) => !KEYS_REPEATING_A_TEXT_ON_PURPOSE.includes(label_key));
+    const shared_texts = [...group_keys_by_text(separately_labelled_keys)].filter(([, label_keys]) => label_keys.length > 1);
     expect(shared_texts).toEqual([]);
   });
 

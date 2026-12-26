@@ -28,6 +28,33 @@ stored_enum!(AlgorithmFeature {
     StudiosCredited = "studios_credited",
 });
 
+/// The features in which a title has at most one named value.
+pub const SINGLE_VALUE_FEATURES: [AlgorithmFeature; 6] = [
+    AlgorithmFeature::MediaType,
+    AlgorithmFeature::Format,
+    AlgorithmFeature::Season,
+    AlgorithmFeature::Country,
+    AlgorithmFeature::ReleaseStatus,
+    AlgorithmFeature::Origin,
+];
+
+/// The features in which a title can have several named values.
+pub const MULTI_VALUE_FEATURES: [AlgorithmFeature; 5] = [
+    AlgorithmFeature::Genres,
+    AlgorithmFeature::Tags,
+    AlgorithmFeature::Relations,
+    AlgorithmFeature::StudiosMain,
+    AlgorithmFeature::StudiosCredited,
+];
+
+impl AlgorithmFeature {
+    /// Whether single values can be included or excluded; a number feature can only be switched off whole.
+    #[must_use]
+    pub fn has_named_values(self) -> bool {
+        SINGLE_VALUE_FEATURES.contains(&self) || MULTI_VALUE_FEATURES.contains(&self)
+    }
+}
+
 /// A group toggle sets all of its members. A feature may stand in no group.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AlgorithmFeatureGroup {

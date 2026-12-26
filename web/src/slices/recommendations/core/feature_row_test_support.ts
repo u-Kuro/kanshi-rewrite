@@ -8,6 +8,8 @@ import type { multi_value_column, number_column } from './feature_constants';
 import { build_feature_row } from './feature_row';
 import type { feature_row } from './feature_row';
 
+export const NOTHING_FILTERED = { excluded_features: [], value_choices: [] };
+
 export const MEDIA_ID = 7391;
 export const WEIGHTED_SCORE = 80;
 export const POPULARITY = 4321;

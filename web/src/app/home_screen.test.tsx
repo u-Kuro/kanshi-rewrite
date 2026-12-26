@@ -30,7 +30,7 @@ const UNOWNED_GENRE = 'Unowned Genre';
 const SEEDED_RANKINGS = [
   {
     group_name: MEDIA_FIELD_NAMES.genres,
-    entries: [SEEDED_GENRE, UNOWNED_GENRE].map((item_key) => ({ item_key, affinity_value: 1, kind: AFFINITY_KINDS.favorite })),
+    entries: [SEEDED_GENRE, UNOWNED_GENRE].map((item_key) => ({ item_key, affinity_value: 1, kind: AFFINITY_KINDS.favorite, contributes: true })),
   },
 ];
 const SEEDED_TITLE_ITEMS = [{ media_id: TRAILER_ENTRY_ID, groups: [{ group_name: MEDIA_FIELD_NAMES.genres, item_names: [SEEDED_GENRE] }] }];

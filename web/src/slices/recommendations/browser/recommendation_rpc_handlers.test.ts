@@ -3,7 +3,7 @@ import { create_port_transport, create_rpc_caller, serve_rpc, type message_trans
 import type { recommendation_build } from '../core/build_recommendations';
 import { BUILD_STAGE_TRAIN_ROUNDS } from '../core/build_recommendations_constants';
 import { CONTENT_BASES } from '../core/feature_encoder_constants';
-import { media_with } from '../core/feature_row_test_support';
+import { media_with, NOTHING_FILTERED } from '../core/feature_row_test_support';
 import { build_general_recommendations } from '../core/general_fallback';
 import { build_recommendations_method, recommendation_build_schema, recommendation_progress_schema } from '../core/recommendation_rpc_contract';
 import type { build_recommendations_request } from '../core/recommendation_rpc_contract';
@@ -92,7 +92,7 @@ function request_with(listed_row_count: number, booster_options: request_booster
     user_media: pool.slice(0, listed_row_count),
     user_scores: listed_positions.map(score_at),
     params: { model_score_max: TEST_MODEL_SCORE_MAX, num_round: ROUND_COUNT, booster_options },
-    excluded_features: [],
+    ...NOTHING_FILTERED,
     training_entries: listed_positions.map((position) => ({
       media_id: FIRST_MEDIA_ID + position,
       score: score_at(position),

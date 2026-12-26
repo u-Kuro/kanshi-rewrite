@@ -6,7 +6,7 @@ use super::math::cluster_keys::{NumberCluster, cluster_keys};
 use super::math::numeric_array_math::count_as_number;
 use crate::kernel::contracts::{CountryCode, NonEmptyText, PercentScore};
 use crate::kernel::storage::StoredName;
-use crate::slices::algorithm_filter::AlgorithmFeature;
+use crate::slices::algorithm_filter::{AlgorithmFeature, MULTI_VALUE_FEATURES, SINGLE_VALUE_FEATURES};
 use crate::slices::catalog::MediaId;
 
 /// The number columns, in the order a row, its clusterings and the model index by.
@@ -27,23 +27,10 @@ pub const NUMBER_COLUMNS: [AlgorithmFeature; 13] = [
 ];
 
 /// The fields with one value per title.
-pub const CATEGORICAL_COLUMNS: [AlgorithmFeature; 6] = [
-    AlgorithmFeature::MediaType,
-    AlgorithmFeature::Format,
-    AlgorithmFeature::Season,
-    AlgorithmFeature::Country,
-    AlgorithmFeature::ReleaseStatus,
-    AlgorithmFeature::Origin,
-];
+pub const CATEGORICAL_COLUMNS: [AlgorithmFeature; 6] = SINGLE_VALUE_FEATURES;
 
 /// Every multi-value field that gets an affinity.
-pub const MULTI_VALUE_COLUMNS: [AlgorithmFeature; 5] = [
-    AlgorithmFeature::Genres,
-    AlgorithmFeature::Tags,
-    AlgorithmFeature::Relations,
-    AlgorithmFeature::StudiosMain,
-    AlgorithmFeature::StudiosCredited,
-];
+pub const MULTI_VALUE_COLUMNS: [AlgorithmFeature; 5] = MULTI_VALUE_FEATURES;
 
 /// A 0 in these columns is a real value; in every other number column 0 means that nothing is known.
 const ZERO_IS_REAL_NUMBER_COLUMNS: [AlgorithmFeature; 2] =

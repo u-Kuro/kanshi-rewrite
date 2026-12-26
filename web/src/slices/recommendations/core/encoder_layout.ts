@@ -1,3 +1,6 @@
+import type { algorithm_filter_record } from '../../algorithm_filter';
+import { contribution_test_of } from './value_contribution';
+import type { contribution_test } from './value_contribution';
 import { row_keys } from './cluster_keys';
 import type { affinity_key, number_cluster } from './cluster_keys';
 import { CATEGORICAL_COLUMNS, MULTI_VALUE_COLUMNS, NUMBER_COLUMNS, VALUE_COLUMNS } from './feature_constants';
@@ -44,6 +47,7 @@ export interface encoder_layout {
   readonly affinity_offset: number;
   /** The bases the user left out of the model. */
   readonly excluded_names: ReadonlySet<string>;
+  readonly does_contribute: contribution_test;
   /** Where the number columns that stay stand in the numbers of a row. */
   readonly number_positions: readonly number[];
   /** Where the groups that stay stand among AFFINITY_GROUPS. */
@@ -125,14 +129,19 @@ function clean_feature_names(names: readonly string[]): readonly string[] {
 }
 
 /** Lays out the features: the number columns, a value block per base, then the affinities of the bases, then those of the groups. What is excluded gets no column. */
-export function build_layout(vocabularies: readonly base_vocabulary[], excluded_names: ReadonlySet<string> = new Set()): encoder_layout {
+export function build_layout(
+  vocabularies: readonly base_vocabulary[],
+  excluded_names: ReadonlySet<string> = new Set(),
+  value_choices: readonly algorithm_filter_record[] = [],
+): encoder_layout {
+  const does_contribute = contribution_test_of(excluded_names, value_choices);
   const number_positions = NUMBER_COLUMNS.flatMap((column_name, position) => (excluded_names.has(column_name) ? [] : [position]));
   const names: string[] = NUMBER_COLUMNS.filter((column_name) => !excluded_names.has(column_name));
   const blocks: readonly (value_block | null)[] = vocabularies.map((vocabulary, base_position) => {
     if (excluded_names.has(vocabulary.base_name) || (is_multi_base(base_position) && !VALUE_COLUMN_NAMES.has(vocabulary.base_name))) {
       return null;
     }
-    const keys = sorted_keys(vocabulary.keys, base_position);
+    const keys = sorted_keys(vocabulary.keys, base_position).filter((key) => does_contribute(vocabulary.base_name, key));
     const positions = new Map(keys.map((key, key_position): [affinity_key, number] => [key, key_position]));
     const block = { offset: names.length, positions };
     names.push(...keys.map((key) => value_feature_name(vocabulary.base_name, key)));
@@ -145,5 +154,5 @@ export function build_layout(vocabularies: readonly base_vocabulary[], excluded_
   const dropped_groups = new Set(group_entries.filter(([, formula]) => is_formula_excluded(formula, excluded_names)).map(([group_name]) => group_name));
   const group_positions = group_entries.flatMap(([group_name], position) => (dropped_groups.has(group_name) ? [] : [position]));
   names.push(...AFFINITY_GROUP_NAMES.filter((group_name) => !dropped_groups.has(group_name)).flatMap((group_name) => statistic_affinity_names(group_name)));
-  return { bases, blocks, feature_names: clean_feature_names(names), affinity_offset, excluded_names, number_positions, group_positions };
+  return { bases, blocks, feature_names: clean_feature_names(names), affinity_offset, excluded_names, does_contribute, number_positions, group_positions };
 }

@@ -1,5 +1,6 @@
 import { COMBINATION_STATISTICS } from './stat_combination_constants';
-import type { algorithm_feature_name } from '../../algorithm_filter';
+import { filter_record_of } from '../../algorithm_filter';
+import type { algorithm_feature_name, algorithm_filter_record } from '../../algorithm_filter';
 import { build_training_input } from './training_matrix';
 import { describe, expect, it } from 'vitest';
 import { fit_feature_encoder } from './feature_encoder';
@@ -56,7 +57,7 @@ const TRAIN_COUNT = LISTED_COUNT - HELD_OUT_COUNT;
 const TRAIN_POSITIONS = positions_below(TRAIN_COUNT);
 const GROUP_NAMES = Object.keys(CONTENT_BASES);
 
-function fit_with_scores(user_scores: readonly number[], excluded_features: readonly algorithm_feature_name[] = []): feature_encoder {
+function fit_with_scores(user_scores: readonly number[], excluded_features: readonly algorithm_feature_name[] = [], value_choices: readonly algorithm_filter_record[] = []): feature_encoder {
   return fit_feature_encoder({
     statistics: STATISTICS,
     user_rows: USER_ROWS,
@@ -64,6 +65,7 @@ function fit_with_scores(user_scores: readonly number[], excluded_features: read
     train_positions: TRAIN_POSITIONS,
     score_maximum: SCORE_MAXIMUM,
     excluded_features,
+    value_choices,
   });
 }
 
@@ -196,5 +198,28 @@ describe('the items of a row per ranked group', () => {
     for (const group of owned_number_groups) {
       expect(group.range_labels).toEqual(expect.arrayContaining([...(names_by_group.get(group.group_name) ?? [])]));
     }
+  });
+});
+
+describe('values filtered one by one', () => {
+  const genres_choice = filter_record_of('genres', false);
+  const statistic_names = COMBINATION_STATISTICS.map((statistic) => [CONTENT_BASES.genres, statistic, AFFINITY_NAME_SUFFIX].join(FEATURE_NAME_SEPARATOR));
+
+  function values_by_name(encoder: feature_encoder, row_position: number, names: readonly string[]) {
+    const values = encoded_values_of(encoder, listed_row_at(row_position));
+    return names.map((name) => values[encoder.layout.feature_names.indexOf(name)]);
+  }
+
+  it.each([
+    { label: 'an excluded value', choice: { ...genres_choice, excluded_values: [GENRE_DRAMA] } },
+    { label: 'a value outside the included ones', choice: { ...genres_choice, included_values: [GENRE_ACTION] } },
+  ])('leaves out $label, while the genre count still counts it', ({ choice }) => {
+    const narrowed = fit_with_scores(USER_SCORES, [], [choice]);
+    expect(narrowed.layout.feature_names).not.toContain(value_column_name(CONTENT_BASES.genres, GENRE_DRAMA));
+    expect(narrowed.layout.feature_names).toContain(value_column_name(CONTENT_BASES.genres, GENRE_ACTION));
+    expect(values_by_name(narrowed, ACTION_AND_DRAMA_POSITION, ['genres_count'])).toEqual([[GENRE_ACTION, GENRE_DRAMA].length]);
+    // Both genres with one left out reads as the one-genre title, on the same scale as with every value.
+    expect(values_by_name(narrowed, ACTION_AND_DRAMA_POSITION, statistic_names)).toEqual(values_by_name(ENCODER, ACTION_ONLY_POSITION, statistic_names));
+    expect([narrowed.does_contribute('genres', GENRE_ACTION), narrowed.does_contribute('genres', GENRE_DRAMA)]).toEqual([true, false]);
   });
 });

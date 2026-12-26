@@ -11,7 +11,7 @@ use super::list_evidence::{EvidenceLayout, ListEvidence, collect_list_evidence};
 use super::number_groups::{NumberGroup, build_number_groups};
 use super::pool_statistics::PoolStatistics;
 use super::title_items::{TitleItems, TitleItemsSource, list_row_items};
-use crate::slices::algorithm_filter::AlgorithmFeature;
+use super::value_contribution::ValueContribution;
 use crate::slices::catalog::MediaId;
 
 #[derive(Clone, Copy)]
@@ -70,11 +70,11 @@ impl<'fit, 'media> FeatureEncoder<'fit, 'media> {
     pub fn new(
         input: EncoderFitInput<'fit, 'media>,
         values_per_base: &'fit [ItemValues<'fit, 'media>],
-        excluded_features: &[AlgorithmFeature],
+        contribution: ValueContribution,
     ) -> Option<Self> {
         let statistics = input.statistics;
         let vocabularies = collect_vocabularies(input.user_rows, &statistics.clusters);
-        let layout = build_layout(vocabularies, excluded_features);
+        let layout = build_layout(vocabularies, contribution);
         let content_groups = ContentGroupName::ALL
             .iter()
             .map(|&name| {
@@ -135,10 +135,18 @@ impl<'fit, 'media> FeatureEncoder<'fit, 'media> {
     #[must_use]
     pub fn rank_affinities(&self, maximum_score: f64) -> Vec<GroupAffinityRanking> {
         let numbers = self.number_groups.iter().zip(&self.number_sources);
+        let contribution = &self.layout().contribution;
         self.content_groups
             .iter()
-            .map(|group| rank_group_affinities(group, maximum_score))
-            .chain(numbers.filter_map(|(group, source)| rank_number_group_affinities(group, source, maximum_score)))
+            .map(|group| {
+                let base = AffinityBase::Field(group.name.feature());
+                rank_group_affinities(group, maximum_score, |key| contribution.feeds(base, key))
+            })
+            .chain(numbers.filter_map(|(group, source)| {
+                rank_number_group_affinities(group, source, maximum_score, |key| {
+                    contribution.feeds(group.cluster_base, key)
+                })
+            }))
             .collect()
     }
 

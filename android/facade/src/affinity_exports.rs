@@ -1,5 +1,5 @@
 //! The reads of the affinities screen.
-use kanshi_core::slices::recommendations::{AffinityKind, GroupBars, read_group_bars, read_title_bars};
+use kanshi_core::slices::recommendations::{AffinityKind, BarStanding, GroupBars, read_group_bars, read_title_bars};
 
 use crate::category_exports::parse_media_id;
 use crate::core_facade::KanshiCore;
@@ -12,18 +12,48 @@ pub enum AffinityTaste {
     Others,
 }
 
+/// How one bar is drawn: a value the model is not fed has no taste, value or length.
+#[derive(Debug, Clone, Copy, PartialEq, uniffi::Enum)]
+pub enum AffinityStanding {
+    Fed {
+        affinity_value: f64,
+        taste: AffinityTaste,
+        bar_share: f64,
+    },
+    Unfed {
+        tag_rank: Option<u8>,
+    },
+}
+
 #[derive(Debug, PartialEq, uniffi::Record)]
 pub struct AffinityBarItem {
     pub item_name: String,
-    pub affinity_value: f64,
-    pub taste: AffinityTaste,
-    pub bar_share: f64,
+    pub standing: AffinityStanding,
 }
 
 #[derive(Debug, PartialEq, uniffi::Record)]
 pub struct AffinityGroupBars {
     pub group_name: String,
     pub bars: Vec<AffinityBarItem>,
+}
+
+fn shown_standing(standing: BarStanding) -> AffinityStanding {
+    match standing {
+        BarStanding::Fed {
+            affinity_value,
+            kind,
+            bar_share,
+        } => AffinityStanding::Fed {
+            affinity_value,
+            taste: match kind {
+                AffinityKind::Favorite => AffinityTaste::Likes,
+                AffinityKind::Disliked => AffinityTaste::Dislikes,
+                AffinityKind::Other => AffinityTaste::Others,
+            },
+            bar_share,
+        },
+        BarStanding::Unfed { tag_rank } => AffinityStanding::Unfed { tag_rank },
+    }
 }
 
 fn shown_groups(groups: Vec<GroupBars>) -> Vec<AffinityGroupBars> {
@@ -36,13 +66,7 @@ fn shown_groups(groups: Vec<GroupBars>) -> Vec<AffinityGroupBars> {
                 .into_iter()
                 .map(|bar| AffinityBarItem {
                     item_name: bar.item_name,
-                    affinity_value: bar.affinity_value,
-                    taste: match bar.kind {
-                        AffinityKind::Favorite => AffinityTaste::Likes,
-                        AffinityKind::Disliked => AffinityTaste::Dislikes,
-                        AffinityKind::Other => AffinityTaste::Others,
-                    },
-                    bar_share: bar.bar_share,
+                    standing: shown_standing(bar.standing),
                 })
                 .collect(),
         })

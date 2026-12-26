@@ -2,9 +2,9 @@ import { createSignal, Show } from 'solid-js';
 import { ToggleButton } from '../../../kernel/view/toggle_button';
 import { TitleAffinityScreen, type title_affinity_screen_props } from '../../affinities';
 
-/** The affinities one title offers: the stored ranking, and a read of the title's own items, made when the view opens as the pool is large. */
+/** The affinities one title offers: the stored ranking, and a read of the title's own items and tag ranks, made when the view opens as the pool is large. */
 export interface media_item_affinities_source extends Pick<title_affinity_screen_props, 'rankings'> {
-  readonly load_item_names: () => Promise<title_affinity_screen_props['item_names']>;
+  readonly load_title_facts: () => Promise<Pick<title_affinity_screen_props, 'item_names' | 'tag_ranks'>>;
 }
 
 /** The Item Affinities toggle with the view under it, left out while no recommendation result holds rankings. */
@@ -16,8 +16,8 @@ export function MediaItemAffinities(props: { readonly affinities: media_item_aff
       return;
     }
     const { rankings } = source;
-    const item_names = await source.load_item_names();
-    set_opened_affinities({ rankings, item_names });
+    const title_facts = await source.load_title_facts();
+    set_opened_affinities({ rankings, ...title_facts });
   }
   return (
     <Show when={props.affinities}>

@@ -1,5 +1,5 @@
 import { title_items_records_schema } from './title_items_record';
-import { algorithm_feature_names_schema } from '../../algorithm_filter';
+import { algorithm_feature_names_schema, algorithm_filter_records_schema } from '../../algorithm_filter';
 import * as valibot from 'valibot';
 import { define_rpc_method, finite_number_schema, integer_schema, text_keyed_schema } from '../../../kernel';
 import { affinity_ranking_record_schema } from './affinity_ranking_record';
@@ -38,6 +38,7 @@ export const build_recommendations_request_schema = valibot.strictObject({
   params: training_params_schema,
   training_entries: valibot.array(training_entry_schema),
   excluded_features: algorithm_feature_names_schema,
+  value_choices: algorithm_filter_records_schema,
 });
 export type build_recommendations_request = valibot.InferOutput<typeof build_recommendations_request_schema>;
 

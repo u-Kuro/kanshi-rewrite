@@ -86,13 +86,19 @@ impl<'pool, 'media, Values: BandAffinitySource> RowEncoder<'pool, 'media, Values
             .zip(&layout.blocks)
             .zip(&self.sources)
             .zip(&keys_of_bases)
-            .filter(|(((base, _), _), _)| !layout.excluded_features.contains(&base.source_feature()))
+            .filter(|(((base, _), _), _)| layout.contribution.feeds_base(**base))
             .map(|(((&base, block), source), keys)| {
                 let weights = weights_of_base(row, base);
                 if let Some(block) = block {
                     write_value_block(target, block, keys, weights, empty_block_value(keys, base));
                 }
-                let items = item_affinities(source.entries, source.values, keys, weights);
+                // Each item's affinity depends only on its own weight, so the ones not fed are dropped afterwards.
+                let items: Vec<f64> = item_affinities(source.entries, source.values, keys, weights)
+                    .into_iter()
+                    .zip(keys)
+                    .filter(|&(_, &key)| layout.contribution.feeds(base, key))
+                    .map(|(affinity, _)| affinity)
+                    .collect();
                 let statistics =
                     COMBINATION_STATISTICS.map(|statistic| combine_values(items.iter().copied(), statistic));
                 (base, statistics)

@@ -19,7 +19,7 @@ mod settings_exports;
 mod sign_in_exports;
 
 pub use account_exports::AccountSummary;
-pub use affinity_exports::{AffinityBarItem, AffinityGroupBars, AffinityTaste};
+pub use affinity_exports::{AffinityBarItem, AffinityGroupBars, AffinityStanding, AffinityTaste};
 pub use backup_exports::BackupFailure;
 pub use category_exports::{CategoryHiddenEntry, CategoryHiddenMode, CategoryListItem, CategoryRefusal};
 pub use core_facade::{KanshiCore, SkippedRecordCount};

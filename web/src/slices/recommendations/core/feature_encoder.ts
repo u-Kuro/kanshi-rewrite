@@ -1,3 +1,5 @@
+import type { affinity_key } from './cluster_keys';
+import type { algorithm_filter_record } from '../../algorithm_filter';
 import type { algorithm_feature_name } from '../../algorithm_filter';
 import { list_row_contents } from './encoder_contents';
 import { excluded_base_names } from './feature_exclusions';
@@ -20,7 +22,15 @@ import { build_number_groups } from './number_groups';
 import type { number_group } from './number_groups';
 import { number_at } from './number_access';
 
-export interface feature_encoder_fit_input {
+/** What the algorithm filter takes out of the model. */
+export interface algorithm_filter_choices {
+  /** The model columns the user left out (filters.md section 4). */
+  readonly excluded_features: readonly algorithm_feature_name[];
+  /** The values the user included or excluded one by one. */
+  readonly value_choices: readonly algorithm_filter_record[];
+}
+
+export interface feature_encoder_fit_input extends algorithm_filter_choices {
   readonly statistics: pool_statistics;
   /** Every listed title of the user (planning ones included), as feature rows. */
   readonly user_rows: readonly feature_row[];
@@ -28,8 +38,6 @@ export interface feature_encoder_fit_input {
   /** Positions in user_rows whose score the encoder is fitted on. */
   readonly train_positions: readonly number[];
   readonly score_maximum: number;
-  /** The model columns the user left out (filters.md section 4). */
-  readonly excluded_features: readonly algorithm_feature_name[];
 }
 
 function train_only_scores(user_scores: readonly number[], train_positions: readonly number[]): Float64Array {
@@ -69,6 +77,9 @@ export class feature_encoder {
     encode_row(this.row_context, row, target);
   }
 
+  does_contribute(base_name: string, key: affinity_key): boolean {
+    return this.layout.does_contribute(base_name, key);
+  }
   contents_of_row(row: feature_row, max_score: number): row_contents {
     return list_row_contents(this.content_groups, row, max_score);
   }
@@ -81,7 +92,7 @@ export class feature_encoder {
 
 export function fit_feature_encoder(input: feature_encoder_fit_input): feature_encoder {
   const { statistics, user_rows, user_scores, train_positions, score_maximum } = input;
-  const layout = build_layout(collect_vocabularies(user_rows, statistics.clusters), excluded_base_names(input.excluded_features));
+  const layout = build_layout(collect_vocabularies(user_rows, statistics.clusters), excluded_base_names(input.excluded_features), input.value_choices);
   const evidence = collect_list_evidence(
     statistics,
     user_rows.map((row) => row.media_id),

@@ -5,7 +5,7 @@ import { RECOMMENDATION_PROGRESS_STAGES, build_recommendations_method, recommend
 import type { build_recommendations_request } from './recommendation_rpc_contract';
 import type { recommendation_build } from './build_recommendations';
 import { build_general_recommendations } from './general_fallback';
-import { media_with } from './feature_row_test_support';
+import { media_with, NOTHING_FILTERED } from './feature_row_test_support';
 import { TEST_MODEL_SCORE_MAX } from './model_score_scale_test_support';
 
 const FIRST_MEDIA_ID = 8101;
@@ -30,7 +30,7 @@ function request_fixture(): build_recommendations_request {
     user_media: pool.slice(0, 1),
     user_scores: [LISTED_SCORE],
     params: { model_score_max: TEST_MODEL_SCORE_MAX, num_round: ROUND_COUNT, booster_options: { eta: LEARNING_RATE, objective: 'reg:squarederror', verbosity: 0 } },
-    excluded_features: [],
+    ...NOTHING_FILTERED,
     training_entries: [
       {
         media_id: FIRST_MEDIA_ID,

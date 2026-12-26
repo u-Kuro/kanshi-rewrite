@@ -164,6 +164,7 @@
     <string name="algorithm_group_other">Other Features</string>
     <string name="affinities_view">Affinities</string>
     <string name="affinity_likes">Likes</string>
+    <string name="affinity_tag_rank">%1$d%%</string>
     <string name="affinity_dislikes">Dislikes</string>
     <string name="affinity_others">Others</string>
     <string name="affinity_mix">Mix</string>

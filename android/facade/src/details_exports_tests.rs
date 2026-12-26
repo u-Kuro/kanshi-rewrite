@@ -1,6 +1,6 @@
 use kanshi_core::slices::catalog::{MEDIA_ENTRY_DETAILS_TABLE, MEDIA_ENTRY_TABLE, MEDIA_STUDIO_TABLE};
 
-use crate::affinity_exports::AffinityTaste;
+use crate::affinity_exports::{AffinityStanding, AffinityTaste};
 use crate::core_facade::KanshiCore;
 use crate::details_exports::MediaFormatKind;
 use crate::test_support::ScratchDirectory;
@@ -26,8 +26,8 @@ fn open_core(scratch: &ScratchDirectory) -> std::sync::Arc<KanshiCore> {
             INSERT INTO {MEDIA_STUDIO_TABLE} (media_id, position, name, is_main, is_animation_studio)
                 VALUES ({TRAILER_MEDIA_ID}, 0, 'Studio', 1, 1), ({TRAILER_MEDIA_ID}, 1, 'Studio', 0, 1);
             INSERT INTO affinity_ranking (group_name, entries) VALUES ('genres', json_array(
-                json_object('item_key', 'Drama', 'affinity_value', 4.0, 'kind', 'favorite'),
-                json_object('item_key', 'Horror', 'affinity_value', -2.0, 'kind', 'disliked')));
+                json_object('item_key', 'Drama', 'affinity_value', 4.0, 'kind', 'favorite', 'contributes', json('true')),
+                json_object('item_key', 'Horror', 'affinity_value', -2.0, 'kind', 'disliked', 'contributes', json('true'))));
             INSERT INTO title_items (media_id, item_groups) VALUES ({TRAILER_MEDIA_ID}, json_array(
                 json_object('group_name', 'genres', 'item_names', json_array('Horror'))));"
         ))
@@ -65,9 +65,17 @@ fn affinities_give_bars_for_the_whole_ranking_and_for_one_title() {
     let scratch = ScratchDirectory::new("affinity-bars");
     let core = open_core(&scratch);
     let groups = core.read_affinity_groups().unwrap();
-    let shares: Vec<f64> = groups[0].bars.iter().map(|bar| bar.bar_share).collect();
+    let shares_and_tastes: Vec<(f64, AffinityTaste)> = groups[0]
+        .bars
+        .iter()
+        .filter_map(|bar| match bar.standing {
+            AffinityStanding::Fed { bar_share, taste, .. } => Some((bar_share, taste)),
+            AffinityStanding::Unfed { .. } => None,
+        })
+        .collect();
+    let shares: Vec<f64> = shares_and_tastes.iter().map(|(bar_share, _)| *bar_share).collect();
     assert_eq!(shares, [1.0, 0.5]);
-    assert_eq!(groups[0].bars[1].taste, AffinityTaste::Dislikes);
+    assert_eq!(shares_and_tastes[1].1, AffinityTaste::Dislikes);
 
     let title = core.read_title_affinity_groups(TRAILER_MEDIA_ID).unwrap();
     assert_eq!(title[0].bars.len(), 1);

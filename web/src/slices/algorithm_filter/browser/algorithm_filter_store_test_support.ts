@@ -3,15 +3,19 @@ import { expect, it } from 'vitest';
 import { create_named_store_runner, open_versioned_store, request_result, run_transaction, STORE_OPEN_STATUSES, TRANSACTION_MODES } from '../../../kernel';
 import { ALGORITHM_FEATURES } from '../core/algorithm_features';
 import type { algorithm_feature_name } from '../core/algorithm_features';
+import { filter_record_of } from '../core/algorithm_filter_record';
 import type { algorithm_filter_record } from '../core/algorithm_filter_record';
 import { ALGORITHM_FILTER_STORE_NAME } from '../core/algorithm_filter_storage_constants';
 import {
   create_algorithm_filter_stores,
+  read_algorithm_filter_records,
   read_algorithm_filter_records_in_transaction,
   read_excluded_algorithm_features,
   replace_algorithm_filter_records_in_transaction,
   set_algorithm_features_excluded,
+  set_algorithm_value_choice,
 } from './algorithm_filter_store';
+import type { value_choice } from '../core/algorithm_filter_record';
 import type { transaction_mode } from '../../../kernel';
 
 const FILTER_EMPTY_DATABASE_VERSION = 0;
@@ -105,9 +109,46 @@ export async function expect_excluded_features(filter_database: IDBDatabase, exp
   expect(await read_excluded_algorithm_features(filter_database)).toEqual(expected_features);
 }
 
+export const CHOSEN_GENRE = 'Action';
+export const OTHER_GENRE = 'Drama';
+export const NO_CHOSEN_VALUES: readonly string[] = [];
+export const NO_FILTER_RECORDS: readonly algorithm_filter_record[] = [];
+
+/** Value choices the store must refuse as a whole. */
+export const REFUSED_VALUE_CHOICES = [
+  { label: 'a value of a feature without named values', feature_name: ALGORITHM_FEATURES.weighted_score, value: CHOSEN_GENRE },
+  { label: 'an empty value', feature_name: ALGORITHM_FEATURES.genres, value: '' },
+] satisfies readonly { label: string; feature_name: algorithm_feature_name; value: string }[];
+
+export async function expect_filter_records(filter_database: IDBDatabase, expected_records: readonly algorithm_filter_record[]): Promise<void> {
+  expect(await read_algorithm_filter_records(filter_database)).toEqual(expected_records);
+}
+
+export function choose_genre(filter_database: IDBDatabase, genre: string, choice: value_choice): Promise<void> {
+  return set_algorithm_value_choice(filter_database, ALGORITHM_FEATURES.genres, genre, choice);
+}
+
+export function expect_genre_choices(filter_database: IDBDatabase, included_values: readonly string[], excluded_values: readonly string[]): Promise<void> {
+  const genre_record = {
+    ...filter_record_of(ALGORITHM_FEATURES.genres, FEATURES_INCLUDED),
+    included_values: [...included_values],
+    excluded_values: [...excluded_values],
+  };
+  return expect_filter_records(filter_database, [genre_record]);
+}
+
+export function exclude_genres(filter_database: IDBDatabase): Promise<void> {
+  return set_algorithm_features_excluded(filter_database, GENRES_ONLY, FEATURES_EXCLUDED);
+}
+
+export async function switch_genres_off_and_on(filter_database: IDBDatabase): Promise<void> {
+  await exclude_genres(filter_database);
+  await set_algorithm_features_excluded(filter_database, GENRES_ONLY, FEATURES_INCLUDED);
+}
+
 /** The records of the given excluded features, as the store keeps them. */
 export function exclusion_records_of(excluded_features: readonly algorithm_feature_name[]): algorithm_filter_record[] {
-  return excluded_features.map((excluded_feature) => ({ feature_name: excluded_feature }));
+  return excluded_features.map((excluded_feature) => filter_record_of(excluded_feature, true));
 }
 
 function run_filter_transaction<filter_work_output>(
@@ -171,7 +212,7 @@ export async function expect_exclusion_replacement_refused(
   filter_database: IDBDatabase,
   refused_replacement: { readonly attempt: (filter_database: IDBDatabase) => Promise<void> },
 ): Promise<void> {
-  await set_algorithm_features_excluded(filter_database, GENRES_ONLY, FEATURES_EXCLUDED);
+  await exclude_genres(filter_database);
   await expect(refused_replacement.attempt(filter_database)).rejects.toThrow();
   await expect_excluded_features(filter_database, GENRES_ONLY);
 }

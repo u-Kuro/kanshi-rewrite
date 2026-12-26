@@ -3,7 +3,7 @@ use rusqlite::Connection;
 
 use super::BackupError;
 use crate::slices::airing::{AiringUserState, read_airing_user_states};
-use crate::slices::algorithm_filter::{AlgorithmFilterRecord, read_excluded_algorithm_features};
+use crate::slices::algorithm_filter::{AlgorithmFilterRecord, read_algorithm_filter_records};
 use crate::slices::categories::{CategoryRecord, read_category_records};
 use crate::slices::custom_dislikes::{CustomDislikeRecord, read_custom_dislikes};
 use crate::slices::settings::{SettingEntry, read_setting_entries};
@@ -31,10 +31,7 @@ pub(super) fn read_snapshot(connection: &mut Connection) -> Result<BackupSnapsho
     Ok(BackupSnapshot {
         categories: read_category_records(&transaction)?,
         custom_dislikes: read_custom_dislikes(&transaction)?,
-        feature_selections: read_excluded_algorithm_features(&transaction)?
-            .into_iter()
-            .map(|feature_name| AlgorithmFilterRecord { feature_name })
-            .collect(),
+        feature_selections: read_algorithm_filter_records(&transaction)?,
         settings: read_setting_entries(&transaction)?,
         airing_user_states: read_airing_user_states(&transaction)?,
     })

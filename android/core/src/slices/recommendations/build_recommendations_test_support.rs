@@ -61,6 +61,7 @@ impl TasteFixture {
             user_scores: &self.user_scores,
             train_positions: &self.train_positions,
             excluded_features: &[],
+            value_choices: &[],
             settings: &self.settings,
         }
     }

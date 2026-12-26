@@ -96,7 +96,7 @@ export const FALLBACK_RUN_SUMMARY_RECORD = recommendation_summary_record_of(FALL
 
 const STORED_TAG_RANKING: group_affinity_ranking_record = {
   group_name: STORED_TAG_GROUP_NAME,
-  entries: [{ item_key: STORED_TAG_ITEM_KEY, affinity_value: STORED_TAG_AFFINITY_VALUE, kind: AFFINITY_KINDS.favorite }],
+  entries: [{ item_key: STORED_TAG_ITEM_KEY, affinity_value: STORED_TAG_AFFINITY_VALUE, kind: AFFINITY_KINDS.favorite, contributes: true }],
 };
 const STORED_GENRE_RANKING: group_affinity_ranking_record = { group_name: STORED_GENRE_GROUP_NAME, entries: [] };
 /** Handed over out of key order on purpose; the records are what a read gives back. */

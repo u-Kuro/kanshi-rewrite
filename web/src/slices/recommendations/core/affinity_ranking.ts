@@ -10,6 +10,8 @@ export interface affinity_entry {
   readonly item_key: affinity_key;
   readonly affinity_value: number;
   readonly kind: affinity_kind;
+  /** False when the value is not fed to the model; the views grey it. */
+  readonly contributes: boolean;
 }
 
 /** The items of one group that the user has an opinion on, the strongest opinion first (the old stats list, read over the whole pool). */
@@ -36,7 +38,7 @@ function compare_entries(left: affinity_entry, right: affinity_entry): number {
   return magnitude_difference === 0 ? compare_item_keys(left.item_key, right.item_key) : magnitude_difference;
 }
 
-function entry_of_item(item_key: affinity_key, item_code: number, scale: ranking_scale): affinity_entry | null {
+function entry_of_item(item_key: affinity_key, item_code: number, scale: ranking_scale): Omit<affinity_entry, 'contributes'> | null {
   const taste = number_at(scale.tastes, item_code);
   const has_liked_title = number_at(scale.liked_titles_of_item, item_code) > 0;
   const measured = measure_taste(taste, has_liked_title, scale.max_score);
@@ -47,7 +49,11 @@ function entry_of_item(item_key: affinity_key, item_code: number, scale: ranking
  * The items of a group ranked by the same value the old contents gave a title (0.5 neutral, scaled to the top score of the user), for the whole
  * pool: an item under CONTENT_MIN_VALUE is left out, the others come strongest first and equal values by key.
  */
-export function rank_group_affinities(group: affinity_group_source, max_score: number): group_affinity_ranking {
+export function rank_group_affinities(
+  group: affinity_group_source,
+  max_score: number,
+  does_contribute: (item_key: affinity_key) => boolean = () => true,
+): group_affinity_ranking {
   const scale: ranking_scale = {
     tastes: group.values.taste_of_band(RANKING_BAND),
     liked_titles_of_item: group.values.liked_titles_of_item,
@@ -55,7 +61,7 @@ export function rank_group_affinities(group: affinity_group_source, max_score: n
   };
   const entries = [...group.entries.item_codes].flatMap(([item_key, item_code]) => {
     const entry = entry_of_item(item_key, item_code, scale);
-    return entry === null ? [] : [entry];
+    return entry === null ? [] : [{ ...entry, contributes: does_contribute(item_key) }];
   });
   return { group_name: group.group_name, entries: entries.sort(compare_entries) };
 }

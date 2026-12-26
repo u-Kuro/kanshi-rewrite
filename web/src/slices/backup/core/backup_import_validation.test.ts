@@ -10,7 +10,7 @@ import {
   split_utf8_lines,
   write_container_lines, DEFAULT_HIDDEN_MEDIA_MODE } from '../../../kernel';
 import type { container_manifest_line } from '../../../kernel';
-import { ALGORITHM_FEATURES } from '../../algorithm_filter';
+import { ALGORITHM_FEATURES, filter_record_of } from '../../algorithm_filter';
 import { CUSTOM_DISLIKE_FIELDS, CUSTOM_DISLIKE_STRENGTH } from '../../custom_dislikes';
 import { COLOR_SCHEME_ENTRY, COLOR_SCHEME_VALUES } from '../../settings';
 import { backup_import_error, BACKUP_IMPORT_FAILURE_REASONS } from './backup_import_error';
@@ -38,7 +38,7 @@ const VALID_CUSTOM_DISLIKES: backup_snapshot['custom_dislikes'] = [
   { field_name: CUSTOM_DISLIKE_FIELDS.weighted_score, strength: CUSTOM_DISLIKE_STRENGTH.strong, condition: { include_missing: true, condition_kind: CONDITION_KIND_NUMBER, range: null } },
   // jscpd:ignore-end
 ];
-const VALID_FEATURE_SELECTIONS = [{ feature_name: ALGORITHM_FEATURES.weighted_score }];
+const VALID_FEATURE_SELECTIONS = [filter_record_of(ALGORITHM_FEATURES.weighted_score, true)];
 const VALID_SETTINGS = [{ value: COLOR_SCHEME_VALUES.dark, entry_name: COLOR_SCHEME_ENTRY.entry_name }];
 
 const VALID_SNAPSHOT: backup_snapshot = {

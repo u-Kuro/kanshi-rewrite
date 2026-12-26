@@ -54,8 +54,12 @@ export function range_label_of_bin(group: number_group, bin_position: affinity_k
 }
 
 /** The ranking of a number group: the same values and order as a content group, with the bin position of every entry replaced by its range label. */
-export function rank_number_group_affinities(group: number_group, max_score: number): group_affinity_ranking {
-  const ranking = rank_group_affinities(group, max_score);
+export function rank_number_group_affinities(
+  group: number_group,
+  max_score: number,
+  does_contribute?: (item_key: affinity_key) => boolean,
+): group_affinity_ranking {
+  const ranking = rank_group_affinities(group, max_score, does_contribute);
   return {
     group_name: ranking.group_name,
     entries: ranking.entries.map((entry) => ({ ...entry, item_key: range_label_of_bin(group, entry.item_key) })),

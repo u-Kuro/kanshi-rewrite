@@ -13,6 +13,8 @@ export interface affinity_screen_props {
   readonly rankings: Readonly<affinity_ranking_record>;
   /** The home screen's own heading when not given. */
   readonly heading_label?: label_key;
+  /** The tag ranks of the one title the view is about. */
+  readonly tag_ranks?: ReadonlyMap<string, number> | undefined;
 }
 
 /** The ranked affinities: pick one feature group, choose which kinds to see, read one bar per item. */
@@ -31,7 +33,7 @@ export function AffinityScreen(props: affinity_screen_props) {
 
   function shown_bars() {
     const group_name = shown_group_name();
-    return group_name === undefined ? [] : list_affinity_bars(props.rankings, group_name, shown_kinds());
+    return group_name === undefined ? [] : list_affinity_bars(props.rankings, group_name, shown_kinds(), props.tag_ranks);
   }
 
   function toggle_kind(kind: affinity_kind): void {

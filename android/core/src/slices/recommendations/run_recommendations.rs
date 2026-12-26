@@ -14,7 +14,7 @@ use super::general_fallback::{GeneralInput, GeneralStage, build_general_recommen
 use super::recommendation_store::replace_recommendations;
 use super::stored_feature_media::{StoredFeatureMedia, read_stored_feature_media};
 use super::training_rows::{TrainingEntry, TrainingRowOptions, minimum_training_rows, select_training_rows};
-use crate::slices::algorithm_filter::read_excluded_algorithm_features;
+use crate::slices::algorithm_filter::{excluded_features_of, read_algorithm_filter_records};
 use crate::slices::user_list::{UserListEntry, read_user_list};
 
 const CHILD_WEIGHT_OPTION: &str = "min_child_weight";
@@ -137,10 +137,10 @@ pub fn run_recommendations<Store: DerefMut<Target = Connection>>(
     observer: &mut dyn RunObserver,
 ) -> Result<RunReport, RunError> {
     let settings = TrainingSettings::from_contract()?;
-    let (excluded_features, catalog, user_list) = {
+    let (filter_records, catalog, user_list) = {
         let mut store = lend_store();
         (
-            read_excluded_algorithm_features(&store)?,
+            read_algorithm_filter_records(&store)?,
             read_stored_feature_media(&mut store)?,
             read_user_list(&mut store)?,
         )
@@ -155,6 +155,7 @@ pub fn run_recommendations<Store: DerefMut<Target = Connection>>(
         subsample: number_option_of(&settings, SUBSAMPLE_OPTION),
     });
     let train_positions = select_training_rows(&training_entries, minimum_rows);
+    let excluded_features = excluded_features_of(&filter_records);
     let trained_build = match train_positions.as_deref() {
         Some(train_positions) => build_recommendations(
             RecommendationBuildInput {
@@ -163,6 +164,7 @@ pub fn run_recommendations<Store: DerefMut<Target = Connection>>(
                 user_scores: &user_scores,
                 train_positions,
                 excluded_features: &excluded_features,
+                value_choices: &filter_records,
                 settings: &settings,
             },
             &mut ModelStages(&mut *observer),

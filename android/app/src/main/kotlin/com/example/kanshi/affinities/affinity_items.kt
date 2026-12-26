@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.example.kanshi.R
 import com.example.kanshi.core.AffinityBarItem
 import com.example.kanshi.core.AffinityGroupBars
+import com.example.kanshi.core.AffinityStanding
 import com.example.kanshi.core.AffinityTaste
 import com.example.kanshi.kernel.FILL_REMAINING_WEIGHT
 import com.example.kanshi.kernel.screen_spacing
@@ -48,7 +49,7 @@ fun LazyListScope.affinity_items(
         }
     }
     item { taste_chips(choice, on_choose) }
-    val bars = shown?.bars?.bars.orEmpty().filter { it.taste in choice.tastes }
+    val bars = shown?.bars?.bars.orEmpty().filter { is_bar_shown(it.standing, choice.tastes) }
     if (bars.isEmpty()) {
         item { Text(text = stringResource(R.string.affinities_empty)) }
     } else {
@@ -69,28 +70,52 @@ private fun taste_chips(choice: AffinityChoice, on_choose: (AffinityChoice) -> U
             )
         }
         FilterChip(
-            selected = choice.tastes.containsAll(AffinityTaste.entries),
+            selected = shows_every_taste(choice.tastes),
             onClick = { on_choose(choice.copy(tastes = AffinityTaste.entries.toSet())) },
             label = { Text(text = stringResource(R.string.affinity_mix)) },
         )
     }
 }
 
+private fun shows_every_taste(tastes: Set<AffinityTaste>): Boolean = tastes.containsAll(AffinityTaste.entries)
+
+/** A value the model is not fed has no taste, so it lists only while every taste is shown. */
+private fun is_bar_shown(standing: AffinityStanding, tastes: Set<AffinityTaste>): Boolean = when (standing) {
+    is AffinityStanding.Fed -> standing.taste in tastes
+    is AffinityStanding.Unfed -> shows_every_taste(tastes)
+}
+
 @Composable
 private fun affinity_bar_row(bar: AffinityBarItem) {
-    val bar_color = when (bar.taste) {
+    when (val standing = bar.standing) {
+        is AffinityStanding.Fed -> fed_bar_row(bar.itemName, standing)
+        is AffinityStanding.Unfed -> bar_label_row(
+            bar.itemName,
+            standing.tagRank?.let { stringResource(R.string.affinity_tag_rank, it.toInt()) },
+        )
+    }
+}
+
+@Composable
+private fun bar_label_row(item_name: String, value_text: String?) {
+    Row(horizontalArrangement = Arrangement.spacedBy(screen_spacing)) {
+        Text(text = item_name, modifier = Modifier.weight(FILL_REMAINING_WEIGHT))
+        value_text?.let { Text(text = it) }
+    }
+}
+
+@Composable
+private fun fed_bar_row(item_name: String, standing: AffinityStanding.Fed) {
+    val bar_color = when (standing.taste) {
         AffinityTaste.LIKES -> MaterialTheme.colorScheme.primary
         AffinityTaste.DISLIKES -> MaterialTheme.colorScheme.error
         AffinityTaste.OTHERS -> MaterialTheme.colorScheme.outline
     }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(screen_spacing)) {
-            Text(text = bar.itemName, modifier = Modifier.weight(FILL_REMAINING_WEIGHT))
-            Text(text = affinity_value_text(bar.affinityValue))
-        }
+        bar_label_row(item_name, affinity_value_text(standing.affinityValue))
         Box(
             modifier = Modifier
-                .fillMaxWidth(bar.barShare.toFloat())
+                .fillMaxWidth(standing.barShare.toFloat())
                 .height(affinity_bar_height)
                 .background(bar_color),
         )

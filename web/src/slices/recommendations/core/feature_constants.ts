@@ -1,5 +1,5 @@
 import { MEDIA_FIELD_NAMES, MEDIA_TYPE } from '../../../kernel';
-import { ALGORITHM_FEATURES } from '../../algorithm_filter';
+import { ALGORITHM_FEATURES, MULTI_VALUE_FEATURE_NAMES, SINGLE_VALUE_FEATURE_NAMES } from '../../algorithm_filter';
 
 export const MEDIA_TYPE_ANIME = MEDIA_TYPE.anime;
 export const MEDIA_TYPE_MANGA = MEDIA_TYPE.manga;
@@ -33,19 +33,12 @@ export const ZERO_IS_REAL_NUMBER_COLUMNS: ReadonlySet<number_column> = new Set<n
 ]);
 
 /** The fields with one value per title; the origin column holds the AniList media.source that replaces the old origin columns (D89). */
-export const CATEGORICAL_COLUMNS = [
-  ALGORITHM_FEATURES.media_type,
-  MEDIA_FIELD_NAMES.format,
-  MEDIA_FIELD_NAMES.season,
-  ALGORITHM_FEATURES.country,
-  MEDIA_FIELD_NAMES.release_status,
-  ALGORITHM_FEATURES.origin,
-] as const;
+export const CATEGORICAL_COLUMNS = SINGLE_VALUE_FEATURE_NAMES;
 export type categorical_column = (typeof CATEGORICAL_COLUMNS)[number];
 
 /** The multi-value fields that get a column per value. */
 export const VALUE_COLUMNS = [MEDIA_FIELD_NAMES.genres, MEDIA_FIELD_NAMES.tags, ALGORITHM_FEATURES.relations] as const;
 
 /** Every multi-value field that gets an affinity; the studio fields have no columns of their own. */
-export const MULTI_VALUE_COLUMNS = [...VALUE_COLUMNS, ALGORITHM_FEATURES.studios_main, ALGORITHM_FEATURES.studios_credited] as const;
+export const MULTI_VALUE_COLUMNS = MULTI_VALUE_FEATURE_NAMES;
 export type multi_value_column = (typeof MULTI_VALUE_COLUMNS)[number];

@@ -11,7 +11,7 @@ import { make_details } from './media_ui_test_support';
 
 const EDITED_MEDIA_ID = 21;
 const TRAILER_SEARCH_URL = 'https://www.youtube.com/results?search_query=footer';
-const EMPTY_AFFINITIES = { rankings: [], load_item_names: () => Promise.resolve(new Map<string, readonly string[]>()) };
+const EMPTY_AFFINITIES = { rankings: [], load_title_facts: () => Promise.resolve({ item_names: new Map<string, readonly string[]>() }) };
 
 function mount_footer(footer_facts: Partial<media_footer_facts> = {}) {
   return mount_view(() => (

@@ -30,7 +30,7 @@ export interface encoder_base {
 }
 
 /** Everything encode_row needs besides the row, built once per fit. */
-export interface encoder_row_context extends Pick<encoder_layout, 'number_positions' | 'group_positions'> {
+export interface encoder_row_context extends Pick<encoder_layout, 'number_positions' | 'group_positions' | 'does_contribute'> {
   readonly clusters: readonly number_cluster[];
   /** Where the affinity features start among the feature names. */
   readonly affinity_offset: number;
@@ -62,7 +62,7 @@ export function build_encoder_row_context(
       values: required_at(values_per_base, base_position),
     }),
   );
-  return { clusters, affinity_offset: layout.affinity_offset, bases, number_positions: layout.number_positions, group_positions: layout.group_positions };
+  return { clusters, affinity_offset: layout.affinity_offset, bases, number_positions: layout.number_positions, group_positions: layout.group_positions, does_contribute: layout.does_contribute };
 }
 
 /** No value: the block is missing, except relations (the title really has 0 of each type). */
@@ -108,13 +108,19 @@ export function evaluate_formula(formula: affinity_formula, affinities: Readonly
   );
 }
 
+function fed_members<member>(members: readonly member[], is_fed: readonly boolean[]): member[] {
+  return members.flatMap((member, position) => (is_fed[position] ? [member] : []));
+}
+
 /** Writes the value columns of one base and returns its mean, min and max affinity. */
-function encode_base(base: encoder_base, keys: readonly affinity_key[], row: feature_row, target: Float64Array): readonly number[] {
+function encode_base(context: encoder_row_context, base: encoder_base, keys: readonly affinity_key[], row: feature_row, target: Float64Array): readonly number[] {
   const weights = weights_of_base(row, base.base_name);
   if (base.block !== null) {
     write_value_block(target, base.block, keys, weights, empty_block_value(keys, base.base_name));
   }
-  return combine_per_statistic(item_affinities(base.entries, base.values, keys, weights));
+  const is_fed = keys.map((key) => context.does_contribute(base.base_name, key));
+  const fed_weights = weights === null ? null : fed_members(weights, is_fed);
+  return combine_per_statistic(item_affinities(base.entries, base.values, fed_members(keys, is_fed), fed_weights));
 }
 
 function group_statistics(affinities: ReadonlyMap<string, readonly number[]>): readonly (readonly number[])[] {
@@ -140,7 +146,7 @@ export function encode_row(context: encoder_row_context, row: feature_row, targe
     if (base.is_excluded) {
       return;
     }
-    const statistics = encode_base(base, keys_per_base[base_position] ?? NO_KEYS, row, target);
+    const statistics = encode_base(context, base, keys_per_base[base_position] ?? NO_KEYS, row, target);
     affinities.set(base.base_name, statistics);
     base_values.push(...(base.is_multi ? statistics : statistics.slice(0, 1)));
   });

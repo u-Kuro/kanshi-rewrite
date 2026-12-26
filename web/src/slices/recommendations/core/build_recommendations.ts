@@ -1,4 +1,3 @@
-import type { algorithm_feature_name } from '../../algorithm_filter';
 import type { training_hooks, training_params } from './xgboost_training';
 import type { boosting_api } from './xgboost_api';
 import { calculate_adjusted_score } from './adjusted_score';
@@ -25,7 +24,8 @@ import { collect_media_score_modes } from './media_score_modes';
 import type { feature_row } from './feature_row';
 import { build_feature_row } from './feature_row';
 import type { feature_media } from './feature_media';
-import type { feature_encoder } from './feature_encoder';
+import type { feature_encoder, algorithm_filter_choices } from './feature_encoder';
+import type { affinity_key } from './cluster_keys';
 import { fit_feature_encoder } from './feature_encoder';
 import type { row_contents } from './encoder_contents';
 import type { title_items_record } from './title_items_record';
@@ -43,13 +43,12 @@ export interface build_hooks {
 }
 
 /** The titles of one run: the pool to rank, the listed titles in list order with their raw scores (UNSCORED_SCORE when a title has no finite score), and the positions that train. */
-export interface recommendation_build_input {
+export interface recommendation_build_input extends algorithm_filter_choices {
   readonly pool: readonly feature_media[];
   readonly params: training_params;
   readonly train_positions: readonly number[];
   readonly user_media: readonly feature_media[];
   readonly user_scores: readonly number[];
-  readonly excluded_features: readonly algorithm_feature_name[];
 }
 
 /** What a run gives: one record per pool title (in pool order), the summary of the run, the contents of every pool title (in pool order) and the affinity ranking of every content group and then of every number group. */
@@ -130,14 +129,15 @@ function rank_pool(model: trained_model, context: ranking_context): recommendati
   const predicted_scores = remap_scores_to_score_range(Array.from(pool_scores), score_range.max);
   const adjusted_scores = remap_scores_to_score_range(adjusted_scores_of(input.pool, pool_scores, modes), score_range.max);
   const candidates = candidates_of(input.pool, predicted_scores, adjusted_scores, user_score_by_media_id(input));
+  const contribution_of_base = (base_name: string) => (key: affinity_key) => encoder.does_contribute(base_name, key);
   return {
     records: assign_recommendation_levels(candidates, context.scored_user_values),
     summary: summary_of(modes, calculate_nmae_percent(context.training_labels, model.training_predictions, model_range)),
     pool_contents: prediction.contents,
     title_items: prediction.title_items,
     rankings: [
-      ...encoder.content_groups.map((group) => rank_group_affinities(group, score_range.max)),
-      ...encoder.number_groups.map((group) => rank_number_group_affinities(group, score_range.max)),
+      ...encoder.content_groups.map((group) => rank_group_affinities(group, score_range.max, contribution_of_base(group.base_name))),
+      ...encoder.number_groups.map((group) => rank_number_group_affinities(group, score_range.max, contribution_of_base(group.cluster_base_name))),
     ],
   };
 }
@@ -154,7 +154,7 @@ export function build_recommendations(api: boosting_api, input: recommendation_b
   const statistics = fit_pool_statistics(input.pool, row_of_media, (stage, fraction) => {
     hooks.on_progress(stage, fraction);
   });
-  const encoder = fit_feature_encoder({ statistics, user_rows, user_scores: input.user_scores, train_positions: input.train_positions, score_maximum: score_range.max, excluded_features: input.excluded_features });
+  const encoder = fit_feature_encoder({ statistics, user_rows, user_scores: input.user_scores, train_positions: input.train_positions, score_maximum: score_range.max, excluded_features: input.excluded_features, value_choices: input.value_choices });
   const scale_factor = model_scale_factor(input.params.model_score_max, score_range.max);
   const training_data = build_training_input(encoder, user_rows, to_model_scale(input.user_scores, scale_factor), input.train_positions);
   const training_progress: training_hooks = {

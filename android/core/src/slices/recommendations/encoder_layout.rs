@@ -6,6 +6,7 @@ use super::affinity_formulas::{group_formula, is_formula_excluded};
 use super::feature_row::{AffinityKey, FeatureRow, NUMBER_COLUMNS, row_keys};
 use super::math::cluster_keys::{CLUSTER_NAME_SEPARATOR, NumberCluster};
 use super::math::value_statistics::COMBINATION_STATISTICS;
+use super::value_contribution::ValueContribution;
 use crate::kernel::storage::StoredName;
 use crate::slices::algorithm_filter::{AlgorithmFeature, AlgorithmFeatureGroup};
 
@@ -48,7 +49,7 @@ pub struct EncoderLayout<'media> {
     pub feature_names: Vec<String>,
     /// Where the affinity features start among the feature names.
     pub affinity_offset: usize,
-    pub excluded_features: Vec<AlgorithmFeature>,
+    pub contribution: ValueContribution,
     /// Where the number columns that stay stand in the numbers of a row.
     pub number_positions: Vec<usize>,
     /// The groups that stay, in feature order; the overall one always follows them.
@@ -108,8 +109,9 @@ fn clean_feature_names(names: Vec<String>) -> Vec<String> {
 #[must_use]
 pub fn build_layout<'media>(
     vocabularies: Vec<BaseVocabulary<'media>>,
-    excluded_features: &[AlgorithmFeature],
+    contribution: ValueContribution,
 ) -> EncoderLayout<'media> {
+    let excluded_features = contribution.excluded_features();
     let is_included = |feature: AlgorithmFeature| !excluded_features.contains(&feature);
     let (number_positions, mut names): (Vec<usize>, Vec<String>) = NUMBER_COLUMNS
         .into_iter()
@@ -129,14 +131,14 @@ pub fn build_layout<'media>(
         }
         let offset = names.len();
         let base_name = base.name();
+        let fed_keys: Vec<AffinityKey<'media>> =
+            keys.into_iter().filter(|&key| contribution.feeds(base, key)).collect();
         names.extend(
-            keys.iter()
+            fed_keys
+                .iter()
                 .map(|key| [base_name.as_str(), &key.to_string()].join(&value_name_separator)),
         );
-        blocks.push(Some(ValueBlock {
-            offset,
-            keys: keys.into_iter().collect(),
-        }));
+        blocks.push(Some(ValueBlock { offset, keys: fed_keys }));
     }
     let affinity_offset = names.len();
     for base in bases.iter().filter(|base| is_included(base.source_feature())) {
@@ -158,7 +160,7 @@ pub fn build_layout<'media>(
         blocks,
         feature_names: clean_feature_names(names),
         affinity_offset,
-        excluded_features: excluded_features.to_vec(),
+        contribution,
         number_positions,
         groups,
     }

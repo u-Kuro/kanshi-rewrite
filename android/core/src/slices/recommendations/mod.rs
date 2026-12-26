@@ -11,6 +11,8 @@ mod affinity_ranking;
 #[cfg(test)]
 mod affinity_ranking_tests;
 mod affinity_view;
+#[cfg(test)]
+mod affinity_view_tests;
 mod base_sources;
 mod booster_prediction;
 mod booster_split_check;
@@ -54,6 +56,7 @@ mod general_fallback_tests;
 mod item_values;
 mod list_evidence;
 mod math;
+mod name_order;
 mod number_groups;
 mod number_range_labels;
 mod pair_entries;
@@ -86,12 +89,13 @@ mod training_matrix_tests;
 mod training_rows;
 #[cfg(test)]
 mod training_rows_tests;
+mod value_contribution;
 mod work_observer;
 #[cfg(test)]
 mod work_observer_test_support;
 
 pub use affinity_kind::AffinityKind;
-pub use affinity_view::{AffinityBar, GroupBars, read_group_bars, read_title_bars};
+pub use affinity_view::{AffinityBar, BarStanding, GroupBars, read_group_bars, read_title_bars};
 pub use build_recommendations::{BuildError, BuildStage};
 pub use general_fallback::GeneralStage;
 pub use pool_statistics::PoolWorkStage;

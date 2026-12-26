@@ -23,7 +23,7 @@ fn a_web_record_is_read_and_written_back_unchanged_and_a_wrong_one_is_refused() 
     };
     let dislike = |condition: Value| json!({ "field_name": "licensed", "strength": "mild", "condition": condition });
     let setting = |name: &str, value: Value| json!({ "entry_name": name, "value": value });
-    let feature = json!({ "feature_name": AlgorithmFeature::WIRE_NAMES[0] });
+    let feature = json!({ "feature_name": AlgorithmFeature::WIRE_NAMES[0], "is_excluded": false, "included_values": [], "excluded_values": [] });
     let cases: [(Rewrite, Value, bool); 10] = [
         (rewritten::<CategoryRecord>, category("Anime"), true),
         (rewritten::<CategoryRecord>, category("  "), false),

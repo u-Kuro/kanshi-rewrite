@@ -9,12 +9,12 @@ import { AffinityScreen } from './affinity_screen';
 import { AFFINITY_SCREEN_CLASS_NAMES } from './affinity_screen_constants';
 
 const RANKINGS: affinity_ranking_record = [
-  { group_name: MEDIA_FIELD_NAMES.tags, entries: [{ item_key: 'Time Skip', affinity_value: 1, kind: AFFINITY_KINDS.other }] },
+  { group_name: MEDIA_FIELD_NAMES.tags, entries: [{ item_key: 'Time Skip', affinity_value: 1, kind: AFFINITY_KINDS.other, contributes: true }] },
   {
     group_name: MEDIA_FIELD_NAMES.genres,
     entries: [
-      { item_key: 'Mystery', affinity_value: 8, kind: AFFINITY_KINDS.favorite },
-      { item_key: 'Sports', affinity_value: -6, kind: AFFINITY_KINDS.disliked },
+      { item_key: 'Mystery', affinity_value: 8, kind: AFFINITY_KINDS.favorite, contributes: true },
+      { item_key: 'Sports', affinity_value: -6, kind: AFFINITY_KINDS.disliked, contributes: true },
     ],
   },
 ];

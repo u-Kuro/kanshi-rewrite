@@ -5,7 +5,7 @@ import { FAKE_EVENTS, create_fake_boosting, event_names_of } from './xgboost_tes
 import { NO_CHILD_INDEX } from './xgboost_constants';
 import { recommendation_entry_records_schema } from './recommendation_record';
 import * as valibot from 'valibot';
-import { GENRE_ACTION, GENRE_DRAMA, STUDIO_FIRST_MAIN, TAG_MECHA_ENTRY, media_with, items_by_position, positions_below } from './feature_row_test_support';
+import { GENRE_ACTION, GENRE_DRAMA, STUDIO_FIRST_MAIN, TAG_MECHA_ENTRY, media_with, items_by_position, positions_below, NOTHING_FILTERED } from './feature_row_test_support';
 import type { feature_media } from './feature_media';
 import { BUILD_STAGE_PREDICT_BATCHES, BUILD_STAGE_TRAIN_ROUNDS } from './build_recommendations_constants';
 import type { build_hooks, build_stage, recommendation_build, recommendation_build_input } from './build_recommendations';
@@ -67,7 +67,7 @@ function build_input_with(num_round: number): recommendation_build_input {
     user_scores: Array.from({ length: LISTED_COUNT }, (_unused, position) => FIRST_LISTED_SCORE + position * LISTED_SCORE_STEP),
     train_positions: positions_below(TRAIN_COUNT),
     params: { model_score_max: TEST_MODEL_SCORE_MAX, num_round, booster_options: {} },
-    excluded_features: [],
+    ...NOTHING_FILTERED,
   };
 }
 

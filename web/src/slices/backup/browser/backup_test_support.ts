@@ -2,7 +2,7 @@ import * as valibot from 'valibot';
 import type { backup_release_identity } from '../core/backup_lines';
 import type { backup_snapshot } from '../core/backup_snapshot';
 import { CONDITION_KIND_NUMBER, release_label_schema, release_number_schema, request_result, split_utf8_lines, DEFAULT_HIDDEN_MEDIA_MODE, create_default_media_filters, create_off_text_condition, SORT_DIRECTION_ASCENDING, SORT_KEY_POPULARITY } from '../../../kernel';
-import { ALGORITHM_FEATURES, create_algorithm_filter_stores } from '../../algorithm_filter';
+import { ALGORITHM_FEATURES, filter_record_of, create_algorithm_filter_stores } from '../../algorithm_filter';
 import { create_categories_stores } from '../../categories';
 import { CUSTOM_DISLIKE_FIELDS, CUSTOM_DISLIKE_STRENGTH, create_custom_dislikes_stores } from '../../custom_dislikes';
 import type { custom_dislike_record } from '../../custom_dislikes';
@@ -31,7 +31,7 @@ export const SEEDED_CUSTOM_DISLIKES: readonly custom_dislike_record[] = [
   { field_name: CUSTOM_DISLIKE_FIELDS.weighted_score, strength: CUSTOM_DISLIKE_STRENGTH.strong, condition: { condition_kind: CONDITION_KIND_NUMBER, range: null, include_missing: false } },
   // jscpd:ignore-end
 ];
-export const SEEDED_FEATURE_SELECTIONS: backup_snapshot['feature_selections'] = [{ feature_name: ALGORITHM_FEATURES.popularity }, { feature_name: ALGORITHM_FEATURES.weighted_score }];
+export const SEEDED_FEATURE_SELECTIONS: backup_snapshot['feature_selections'] = [filter_record_of(ALGORITHM_FEATURES.popularity, true), filter_record_of(ALGORITHM_FEATURES.weighted_score, true)];
 export const SEEDED_SETTINGS: backup_snapshot['settings'] = [{ entry_name: COLOR_SCHEME_ENTRY.entry_name, value: COLOR_SCHEME_VALUES.dark }];
 
 /** Everything the seeded stores hold, as one snapshot. The export and restore tests both start from it. */

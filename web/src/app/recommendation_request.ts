@@ -1,5 +1,5 @@
 import { MEDIA_TYPE_VALUES } from '../kernel';
-import { read_excluded_algorithm_features } from '../slices/algorithm_filter';
+import { excluded_features_of, read_algorithm_filter_records } from '../slices/algorithm_filter';
 import { read_active_catalog_records } from '../slices/catalog';
 import type { media_entry_record } from '../slices/catalog';
 import { DEFAULT_TRAINING_PARAMS } from '../slices/recommendations';
@@ -42,8 +42,8 @@ function to_feature_media(entry: media_entry_record, duration: number | null): f
 
 /** One build request from what is stored: every catalog title is ranked, and the listed ones with their scores teach the model. */
 export async function read_build_request(database: IDBDatabase): Promise<build_recommendations_request> {
-  const [excluded_features, catalog, user_list] = await Promise.all([
-    read_excluded_algorithm_features(database),
+  const [filter_records, catalog, user_list] = await Promise.all([
+    read_algorithm_filter_records(database),
     read_active_catalog_records(database),
     read_user_list(database),
   ]);
@@ -67,6 +67,7 @@ export async function read_build_request(database: IDBDatabase): Promise<build_r
       popularity: media.popularity,
       relation_edges: [...(relations_by_id.get(media.media_id) ?? [])],
     })),
-    excluded_features,
+    excluded_features: excluded_features_of(filter_records),
+    value_choices: filter_records,
   };
 }

@@ -5,7 +5,7 @@ import type { feature_encoder } from './feature_encoder';
 import type { feature_media } from './feature_media';
 import { build_feature_row } from './feature_row';
 import type { feature_row } from './feature_row';
-import { DECIMAL_SEASON_YEAR, positions_below } from './feature_row_test_support';
+import { DECIMAL_SEASON_YEAR, positions_below, NOTHING_FILTERED } from './feature_row_test_support';
 import { fit_pool_statistics } from './pool_statistics';
 
 const SIDE_COUNT = 2;
@@ -33,7 +33,7 @@ export function fit_two_sided_encoder(pool_media: readonly feature_media[]): fea
     user_scores: listed_rows.map((_unused, position) => (is_liked_position(position) ? LIKED_SCORE : DISLIKED_SCORE)),
     train_positions: positions_below(LISTED_COUNT - HELD_OUT_COUNT),
     score_maximum: TWO_SIDED_SCORE_MAXIMUM,
-    excluded_features: [],
+    ...NOTHING_FILTERED,
   });
 }
 

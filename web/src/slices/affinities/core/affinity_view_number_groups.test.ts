@@ -19,8 +19,8 @@ const RANKINGS: affinity_ranking_record = [
   {
     group_name: MEDIA_FIELD_NAMES.episodes,
     entries: [
-      { item_key: SHORT_BIN_LABEL, affinity_value: SHORT_BIN_VALUE, kind: AFFINITY_KINDS.favorite },
-      { item_key: LONG_BIN_LABEL, affinity_value: LONG_BIN_VALUE, kind: AFFINITY_KINDS.disliked },
+      { item_key: SHORT_BIN_LABEL, affinity_value: SHORT_BIN_VALUE, kind: AFFINITY_KINDS.favorite, contributes: true },
+      { item_key: LONG_BIN_LABEL, affinity_value: LONG_BIN_VALUE, kind: AFFINITY_KINDS.disliked, contributes: true },
     ],
   },
   empty_ranking_of(MEDIA_FIELD_NAMES.genres),
@@ -34,6 +34,6 @@ describe('the number groups of the affinity view', () => {
   test('name every bar by its range label, the strongest first, and measure each length against the strongest', () => {
     const range_bars = list_affinity_bars(RANKINGS, MEDIA_FIELD_NAMES.episodes, new Set([AFFINITY_KINDS.favorite, AFFINITY_KINDS.disliked]));
     expect(range_bars.map((range_bar) => range_bar.item_name)).toEqual([SHORT_BIN_LABEL, LONG_BIN_LABEL]);
-    expect(range_bars.map((range_bar) => range_bar.bar_share)).toEqual([1, HALF_BAR_SHARE]);
+    expect(range_bars.map((range_bar) => (range_bar.contributes ? range_bar.bar_share : null))).toEqual([1, HALF_BAR_SHARE]);
   });
 });

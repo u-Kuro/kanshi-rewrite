@@ -14,6 +14,7 @@ mod media_page_fetch;
 mod media_page_fetch_constants;
 mod media_raw_reading;
 mod media_refresh_adapter;
+mod media_tag_ranks;
 mod page_queries;
 mod tag_collection;
 mod tag_collection_store;
@@ -47,6 +48,7 @@ pub use media_page_fetch::{
 pub use media_page_fetch_constants::{MEDIA_IDS_VARIABLE, PAGE_SIZE_VARIABLE};
 pub use media_raw_reading::UnrecognizedValue;
 pub use media_refresh_adapter::{AnsweredEpisode, MediaRefreshPatch, RefreshedMedia, read_media_refresh_page};
+pub use media_tag_ranks::read_tag_ranks;
 pub use page_queries::{MediaFetchDocuments, highest_media_id_query, latest_change_query, media_page_query};
 pub use tag_collection::{TagCollection, fetch_due_tag_collection, tag_collection_query};
 pub use tag_collection_store::{read_tag_collection, write_tag_collection};

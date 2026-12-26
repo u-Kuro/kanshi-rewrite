@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use rusqlite::Connection;
 
 use super::*;
+use crate::kernel::contracts::NonEmptyText;
 use crate::test_support::{ScratchDirectory, open_scratch_store};
 
 const OFFERED_FEATURE_COUNT: usize = 24;
@@ -96,5 +97,55 @@ fn excludes_and_includes_a_whole_group() {
         assert_eq!(included_state_of(members, &excluded(connection)), IncludedState::None);
         set(connection, members, false);
         assert_eq!(excluded(connection), []);
+    });
+}
+
+fn text(value: &str) -> NonEmptyText {
+    value.to_owned().try_into().unwrap()
+}
+
+fn choose(connection: &mut Connection, value: &str, choice: ValueChoice) {
+    set_algorithm_value_choice(connection, AlgorithmFeature::Genres, &text(value), choice).unwrap();
+}
+
+#[test]
+fn keeps_value_choices_until_a_feature_filters_nothing() {
+    with_store("filter-values", |connection| {
+        choose(connection, "Drama", ValueChoice::Included);
+        choose(connection, "Horror", ValueChoice::Excluded);
+        choose(connection, "Drama", ValueChoice::Excluded);
+        let records = read_algorithm_filter_records(connection).unwrap();
+        assert_eq!(records[0].included_values, []);
+        assert_eq!(records[0].excluded_values, [text("Horror"), text("Drama")]);
+        assert_eq!(excluded(connection), []);
+        choose(connection, "Drama", ValueChoice::Ignored);
+        choose(connection, "Horror", ValueChoice::Ignored);
+        assert_eq!(read_algorithm_filter_records(connection).unwrap(), []);
+    });
+}
+
+#[test]
+fn switching_a_feature_back_on_keeps_its_value_choices() {
+    with_store("filter-values-kept", |connection| {
+        choose(connection, "Drama", ValueChoice::Included);
+        set(connection, &[AlgorithmFeature::Genres], true);
+        assert_eq!(excluded(connection), [AlgorithmFeature::Genres]);
+        set(connection, &[AlgorithmFeature::Genres], false);
+        let records = read_algorithm_filter_records(connection).unwrap();
+        assert_eq!(records[0].included_values, [text("Drama")]);
+    });
+}
+
+#[test]
+fn refuses_value_choices_for_a_number_feature() {
+    with_store("filter-number-values", |connection| {
+        let refused = set_algorithm_value_choice(
+            connection,
+            AlgorithmFeature::Episodes,
+            &text("12"),
+            ValueChoice::Excluded,
+        );
+        assert!(refused.is_err());
+        assert_eq!(read_algorithm_filter_records(connection).unwrap(), []);
     });
 }

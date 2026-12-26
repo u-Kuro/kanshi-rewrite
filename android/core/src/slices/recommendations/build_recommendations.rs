@@ -18,8 +18,9 @@ use super::recommendation_record::assign_recommendation_levels;
 use super::score_modes::{ScoreSource, collect_media_score_modes};
 use super::train_and_check::train_and_check;
 use super::training_matrix::build_training_input;
+use super::value_contribution::ValueContribution;
 use super::work_observer::{WorkObserver, share_of};
-use crate::slices::algorithm_filter::AlgorithmFeature;
+use crate::slices::algorithm_filter::{AlgorithmFeature, AlgorithmFilterRecord};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BuildStage {
@@ -67,7 +68,10 @@ pub struct RecommendationBuildInput<'input> {
     pub user_media: &'input [FeatureMedia],
     pub user_scores: &'input [f64],
     pub train_positions: &'input [usize],
+    /// The features switched off whole.
     pub excluded_features: &'input [AlgorithmFeature],
+    /// The values included or excluded one by one.
+    pub value_choices: &'input [AlgorithmFilterRecord],
     pub settings: &'input TrainingSettings,
 }
 
@@ -110,7 +114,8 @@ pub fn build_recommendations<'input>(
     };
     let evidence = fit_list_evidence(fit_input);
     let values = item_values_of_bases(&statistics, &evidence);
-    let encoder = FeatureEncoder::new(fit_input, &values, input.excluded_features).ok_or(BuildError::InvalidInput)?;
+    let contribution = ValueContribution::new(input.excluded_features, input.value_choices);
+    let encoder = FeatureEncoder::new(fit_input, &values, contribution).ok_or(BuildError::InvalidInput)?;
     let scale_factor = input.settings.model_score_max / score_range.max;
     let model_scores: Vec<f64> = input.user_scores.iter().map(|score| score * scale_factor).collect();
     let training_input = build_training_input(&encoder, &user_rows, &model_scores, input.train_positions)

@@ -16,6 +16,7 @@ fn entry(item_key: &str, kind: AffinityKind, affinity_value: f64) -> AffinityEnt
         item_key: item_key.to_owned(),
         affinity_value,
         kind,
+        contributes: true,
     }
 }
 
@@ -40,7 +41,7 @@ fn ranks_by_strength_then_key_and_leaves_a_neutral_item_out() {
         entries: &entries,
         values: &values,
     };
-    let ranking = rank_group_affinities(&group, MAXIMUM_SCORE);
+    let ranking = rank_group_affinities(&group, MAXIMUM_SCORE, |_| true);
     assert_eq!(ranking.group_name, "genres");
     assert_eq!(
         ranking.entries,
@@ -61,7 +62,7 @@ fn names_each_bin_of_a_number_group_by_its_range_and_reads_the_strong_band() {
         entries: &entries,
         values: &values,
     };
-    let ranking = rank_number_group_affinities(&score_group(&["low", "high"]), &source, MAXIMUM_SCORE);
+    let ranking = rank_number_group_affinities(&score_group(&["low", "high"]), &source, MAXIMUM_SCORE, |_| true);
     let ranking = ranking.expect("every bin has a label");
     assert_eq!(ranking.group_name, "weighted_score");
     assert_eq!(
@@ -72,7 +73,7 @@ fn names_each_bin_of_a_number_group_by_its_range_and_reads_the_strong_band() {
         ]
     );
     assert_eq!(
-        rank_number_group_affinities(&score_group(&["low"]), &source, MAXIMUM_SCORE),
+        rank_number_group_affinities(&score_group(&["low"]), &source, MAXIMUM_SCORE, |_| true),
         None
     );
 }

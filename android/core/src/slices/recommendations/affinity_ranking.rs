@@ -16,6 +16,8 @@ pub struct AffinityEntry {
     pub item_key: String,
     pub affinity_value: f64,
     pub kind: AffinityKind,
+    /// False when the value is not fed to the model; the views grey it.
+    pub contributes: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24,11 +26,12 @@ pub struct GroupAffinityRanking {
     pub entries: Vec<AffinityEntry>,
 }
 
-fn entry_of(item_key: String, measured: MeasuredTaste) -> AffinityEntry {
+fn entry_of(item_key: String, measured: MeasuredTaste, contributes: bool) -> AffinityEntry {
     AffinityEntry {
         item_key,
         affinity_value: measured.affinity_value,
         kind: measured.kind,
+        contributes,
     }
 }
 
@@ -61,12 +64,13 @@ fn ranked_items<'media, Values: BandTasteSource>(
 pub fn rank_group_affinities<Values: BandTasteSource>(
     group: &ContentGroup<'_, '_, Values>,
     maximum_score: f64,
+    does_contribute: impl Fn(AffinityKey<'_>) -> bool,
 ) -> GroupAffinityRanking {
     GroupAffinityRanking {
         group_name: group.name.wire_name(),
         entries: ranked_items(group.entries, group.values, maximum_score)
             .into_iter()
-            .map(|(key, measured)| entry_of(key.to_string(), measured))
+            .map(|(key, measured)| entry_of(key.to_string(), measured, does_contribute(key)))
             .collect(),
     }
 }
@@ -77,10 +81,14 @@ pub fn rank_number_group_affinities<Values: BandTasteSource>(
     group: &NumberGroup,
     source: &BaseSource<'_, '_, Values>,
     maximum_score: f64,
+    does_contribute: impl Fn(AffinityKey<'_>) -> bool,
 ) -> Option<GroupAffinityRanking> {
     let entries = ranked_items(source.entries, source.values, maximum_score)
         .into_iter()
-        .map(|(key, measured)| Some(entry_of(group.range_label_of_bin(key)?.to_owned(), measured)))
+        .map(|(key, measured)| {
+            let range_label = group.range_label_of_bin(key)?.to_owned();
+            Some(entry_of(range_label, measured, does_contribute(key)))
+        })
         .collect::<Option<_>>()?;
     Some(GroupAffinityRanking {
         group_name: group.column.wire_name(),

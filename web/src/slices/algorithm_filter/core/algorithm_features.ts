@@ -35,3 +35,25 @@ export const ALGORITHM_FEATURES = {
 export type algorithm_feature_name = (typeof ALGORITHM_FEATURES)[keyof typeof ALGORITHM_FEATURES];
 
 export const ALGORITHM_FEATURE_NAMES: readonly algorithm_feature_name[] = Object.values(ALGORITHM_FEATURES);
+
+/** The features in which a title has at most one named value. */
+export const SINGLE_VALUE_FEATURE_NAMES = [
+  ALGORITHM_FEATURES.media_type,
+  ALGORITHM_FEATURES.format,
+  ALGORITHM_FEATURES.season,
+  ALGORITHM_FEATURES.country,
+  ALGORITHM_FEATURES.release_status,
+  ALGORITHM_FEATURES.origin,
+] as const;
+
+/** The features in which a title can have several named values. */
+export const MULTI_VALUE_FEATURE_NAMES = [
+  ALGORITHM_FEATURES.genres,
+  ALGORITHM_FEATURES.tags,
+  ALGORITHM_FEATURES.relations,
+  ALGORITHM_FEATURES.studios_main,
+  ALGORITHM_FEATURES.studios_credited,
+] as const;
+
+/** The features whose values can each be included or excluded. A number feature can only be switched off whole. */
+export const VALUE_FEATURE_NAMES: readonly algorithm_feature_name[] = [...SINGLE_VALUE_FEATURE_NAMES, ...MULTI_VALUE_FEATURE_NAMES];

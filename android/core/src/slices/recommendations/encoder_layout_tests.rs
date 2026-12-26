@@ -5,6 +5,7 @@ use super::encoder_layout::{BaseVocabulary, EncoderLayout, build_layout, collect
 use super::encoder_test_support::{SCORE_BASE, score_clusters};
 use super::feature_media_test_support::{base_media, row_of};
 use super::feature_row::{AffinityKey, NUMBER_COLUMNS};
+use super::value_contribution::ValueContribution;
 use crate::kernel::storage::StoredName;
 use crate::slices::algorithm_filter::{AlgorithmFeature, AlgorithmFeatureGroup};
 
@@ -31,7 +32,7 @@ fn tiny_layout(excluded_features: &[AlgorithmFeature]) -> EncoderLayout<'static>
             keys: tiny_keys(vocabulary.base).into_iter().collect(),
         })
         .collect();
-    build_layout(vocabularies, excluded_features)
+    build_layout(vocabularies, ValueContribution::new(excluded_features, &[]))
 }
 
 #[test]
@@ -103,7 +104,7 @@ fn excluded_features_get_no_column_and_a_group_leaves_with_its_last_base() {
     assert!(layout.blocks.last().unwrap().is_none());
     assert!(!layout.groups.contains(&AlgorithmFeatureGroup::Identity));
     assert_eq!(layout.groups.len(), 7);
-    assert_eq!(layout.excluded_features.len(), 3);
+    assert_eq!(layout.contribution.excluded_features().len(), 3);
     assert!(
         !layout
             .feature_names

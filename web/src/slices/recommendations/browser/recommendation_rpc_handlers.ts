@@ -40,7 +40,7 @@ async function build_for_request(
   request: build_recommendations_request,
 ): Promise<recommendation_build> {
   const on_progress = create_progress_reporter(transport);
-  const { pool, user_media, user_scores, params, training_entries, excluded_features } = request;
+  const { pool, user_media, user_scores, params, training_entries, excluded_features, value_choices } = request;
   const minimum_rows = minimum_training_rows({
     min_child_weight: number_option_of(params.booster_options, BOOSTER_OPTION_MIN_CHILD_WEIGHT),
     subsample: number_option_of(params.booster_options, BOOSTER_OPTION_SUBSAMPLE),
@@ -49,7 +49,7 @@ async function build_for_request(
   const trained_build =
     train_positions === null
       ? null
-      : build_recommendations(await load_api(), { pool, params, train_positions, user_media, user_scores, excluded_features }, { is_cancelled: never_cancelled, on_progress });
+      : build_recommendations(await load_api(), { pool, params, train_positions, user_media, user_scores, excluded_features, value_choices }, { is_cancelled: never_cancelled, on_progress });
   return trained_build ?? build_general_recommendations({ pool, user_media, user_scores }, { on_progress });
 }
 

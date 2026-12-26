@@ -10,12 +10,12 @@ const WHOLE_RANKING: affinity_ranking_record = [
   {
     group_name: 'genres',
     entries: [
-      { item_key: 'Mecha', affinity_value: -6.5, kind: AFFINITY_KINDS.disliked },
-      { item_key: 'Drama', affinity_value: 4.25, kind: AFFINITY_KINDS.favorite },
-      { item_key: 'Comedy', affinity_value: 1.5, kind: AFFINITY_KINDS.other },
+      { item_key: 'Mecha', affinity_value: -6.5, kind: AFFINITY_KINDS.disliked, contributes: true },
+      { item_key: 'Drama', affinity_value: 4.25, kind: AFFINITY_KINDS.favorite, contributes: true },
+      { item_key: 'Comedy', affinity_value: 1.5, kind: AFFINITY_KINDS.other, contributes: true },
     ],
   },
-  { group_name: 'studios', entries: [{ item_key: 'Sunrise', affinity_value: 2, kind: AFFINITY_KINDS.other }] },
+  { group_name: 'studios', entries: [{ item_key: 'Sunrise', affinity_value: 2, kind: AFFINITY_KINDS.other, contributes: true }] },
 ];
 const OWNED_NAMES = new Map([['genres', ['Comedy', 'Drama', 'Unranked']]]);
 

@@ -1,4 +1,4 @@
-import { media_with } from '../core/feature_row_test_support';
+import { media_with, NOTHING_FILTERED } from '../core/feature_row_test_support';
 import type { build_recommendations_request } from '../core/recommendation_rpc_contract';
 import type { boosting_api } from '../core/xgboost_api';
 import { BOOSTER_OPTION_MIN_CHILD_WEIGHT, BOOSTER_OPTION_SUBSAMPLE } from './recommendation_rpc_handlers_constants';
@@ -31,7 +31,7 @@ export function one_listed_row_request(): build_recommendations_request {
       num_round: ROUND_TOTAL,
       booster_options: { [BOOSTER_OPTION_MIN_CHILD_WEIGHT]: ONE_ROW_WEIGHT, [BOOSTER_OPTION_SUBSAMPLE]: WHOLE_SAMPLE },
     },
-    excluded_features: [],
+    ...NOTHING_FILTERED,
     training_entries: [{ media_id: FIRST_LISTED_MEDIA_ID, score: LISTED_SCORE_POINTS, popularity: LISTED_POPULARITY_COUNT, relation_edges: [] }],
   };
 }

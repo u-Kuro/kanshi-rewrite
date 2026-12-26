@@ -2,8 +2,14 @@ import * as valibot from 'valibot';
 import { create_keyed_object_store, create_named_store_runner, request_result, TRANSACTION_MODES } from '../../../kernel';
 import type { algorithm_feature_name } from '../core/algorithm_features';
 import { ALGORITHM_FILTER_KEY_PATH, ALGORITHM_FILTER_STORE_NAME } from '../core/algorithm_filter_storage_constants';
-import { algorithm_feature_names_schema, algorithm_filter_record_schema, algorithm_filter_records_schema } from '../core/algorithm_filter_record';
-import type { algorithm_filter_record } from '../core/algorithm_filter_record';
+import {
+  algorithm_feature_names_schema,
+  algorithm_filter_record_schema,
+  algorithm_filter_records_schema,
+  filter_record_of,
+  VALUE_CHOICES,
+} from '../core/algorithm_filter_record';
+import type { algorithm_filter_record, value_choice } from '../core/algorithm_filter_record';
 
 const algorithm_filter_store_runner = create_named_store_runner(ALGORITHM_FILTER_STORE_NAME);
 
@@ -13,20 +19,39 @@ export function create_algorithm_filter_stores(database: IDBDatabase): void {
 }
 
 /** The excluded features in feature name order. Nothing stored means every feature is included. One corrupt record rejects the whole read. */
-export async function read_excluded_algorithm_features(database: IDBDatabase): Promise<algorithm_feature_name[]> {
+export async function read_algorithm_filter_records(database: IDBDatabase): Promise<algorithm_filter_record[]> {
   const stored_filter_candidates: unknown[] = await algorithm_filter_store_runner.run(database, TRANSACTION_MODES.read, (filter_store) =>
     request_result(filter_store.getAll()),
   );
-  return stored_filter_candidates.map(
-    (stored_filter_candidate) => valibot.parse(algorithm_filter_record_schema, stored_filter_candidate).feature_name,
-  );
+  return valibot.parse(algorithm_filter_records_schema, stored_filter_candidates);
 }
 
-/**
- * Sets whether the features are excluded from training, in one write transaction: all of them change or none does.
- * Excluding puts the record of each feature and including deletes it; a feature already in the wanted state is not an error.
- * A name the model does not know rejects the call before anything is written. A group toggle passes the members of the group.
- */
+export function excluded_features_of(records: readonly algorithm_filter_record[]): algorithm_feature_name[] {
+  return records.filter((record) => record.is_excluded).map((record) => record.feature_name);
+}
+
+export async function read_excluded_algorithm_features(database: IDBDatabase): Promise<algorithm_feature_name[]> {
+  return excluded_features_of(await read_algorithm_filter_records(database));
+}
+
+/** A record that filters nothing is not kept. */
+async function change_filter_record(
+  filter_store: IDBObjectStore,
+  feature_name: algorithm_feature_name,
+  change: (record: algorithm_filter_record) => algorithm_filter_record,
+): Promise<void> {
+  const stored_candidate: unknown = await request_result(filter_store.get(feature_name));
+  const stored_record =
+    stored_candidate === undefined ? filter_record_of(feature_name, false) : valibot.parse(algorithm_filter_record_schema, stored_candidate);
+  const changed_record = valibot.parse(algorithm_filter_record_schema, change(stored_record));
+  const filters_nothing = !changed_record.is_excluded && changed_record.included_values.length + changed_record.excluded_values.length === 0;
+  if (filters_nothing) {
+    await request_result(filter_store.delete(feature_name));
+    return;
+  }
+  await request_result(filter_store.put(changed_record));
+}
+
 export async function set_algorithm_features_excluded(
   database: IDBDatabase,
   candidate_feature_names: readonly string[],
@@ -36,12 +61,30 @@ export async function set_algorithm_features_excluded(
   await algorithm_filter_store_runner.run(database, TRANSACTION_MODES.write, async (filter_store) => {
     await Promise.all(
       checked_feature_names.map((checked_feature_name) =>
-        is_excluded
-          ? request_result(filter_store.put({ feature_name: checked_feature_name }))
-          : request_result(filter_store.delete(checked_feature_name)),
+        change_filter_record(filter_store, checked_feature_name, (record) => ({ ...record, is_excluded })),
       ),
     );
   });
+}
+
+function values_after_choice(values: readonly string[], value: string, is_chosen: boolean): string[] {
+  const other_values = values.filter((candidate_value) => candidate_value !== value);
+  return is_chosen ? [...other_values, value] : other_values;
+}
+
+export async function set_algorithm_value_choice(
+  database: IDBDatabase,
+  feature_name: algorithm_feature_name,
+  value: string,
+  choice: value_choice,
+): Promise<void> {
+  await algorithm_filter_store_runner.run(database, TRANSACTION_MODES.write, (filter_store) =>
+    change_filter_record(filter_store, feature_name, (record) => ({
+      ...record,
+      included_values: values_after_choice(record.included_values, value, choice === VALUE_CHOICES.included),
+      excluded_values: values_after_choice(record.excluded_values, value, choice === VALUE_CHOICES.excluded),
+    })),
+  );
 }
 
 function filter_object_store_of(filter_transaction: IDBTransaction): IDBObjectStore {

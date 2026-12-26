@@ -1,4 +1,5 @@
 //! The restore rules of the web's `backup_restore.test.ts` and `backup_import_validation.test.ts`.
+use crate::slices::algorithm_filter::AlgorithmFilterRecord;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
@@ -68,7 +69,8 @@ fn a_backup_replaces_every_record_kind_with_what_it_holds() {
     let (mut exporting, mut restoring) = (open_scratch_store(&source), open_scratch_store(&target));
     let dislike = json!({ "field_name": "licensed", "strength": "strong",
         "condition": { "condition_kind": "switch", "state": "yes" } });
-    let feature = json!({ "feature_name": crate::slices::algorithm_filter::AlgorithmFeature::WIRE_NAMES[0] });
+    let feature = json!({ "feature_name": "genres", "is_excluded": false,
+        "included_values": ["Action"], "excluded_values": ["Horror"] });
     let web_file = file_beside(&source, "web.gzip");
     write_file(
         &web_file,
@@ -76,7 +78,7 @@ fn a_backup_replaces_every_record_kind_with_what_it_holds() {
         &[
             category("kept"),
             ("custom_dislike", dislike),
-            ("feature_selection", feature),
+            ("feature_selection", feature.clone()),
             setting("dark"),
         ],
     );
@@ -95,6 +97,8 @@ fn a_backup_replaces_every_record_kind_with_what_it_holds() {
 
     let restored = read_snapshot(&mut restoring).unwrap();
     assert_eq!(restored, read_snapshot(&mut exporting).unwrap());
+    let chosen_values: AlgorithmFilterRecord = serde_json::from_value(feature).unwrap();
+    assert_eq!(restored.feature_selections, [chosen_values]);
     assert_eq!(
         [
             restored.categories.len(),

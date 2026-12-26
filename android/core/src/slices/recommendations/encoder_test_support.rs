@@ -9,6 +9,7 @@ use super::item_values::Band;
 use super::math::cluster_keys::{ClusterMethod, NumberCluster};
 use super::pair_entries::{PairEntries, PairEntriesBuilder};
 use super::pool_statistics::fit_pool_statistics;
+use super::value_contribution::ValueContribution;
 use crate::slices::algorithm_filter::AlgorithmFeature;
 use crate::slices::catalog::MediaId;
 
@@ -106,6 +107,6 @@ pub(super) fn with_fitted_encoder(check: impl FnOnce(&FeatureEncoder<'_, '_>, &[
     };
     let evidence = fit_list_evidence(input);
     let values = item_values_of_bases(&statistics, &evidence);
-    let encoder = FeatureEncoder::new(input, &values, &[]).unwrap();
+    let encoder = FeatureEncoder::new(input, &values, ValueContribution::default()).unwrap();
     check(&encoder, &user_rows);
 }
